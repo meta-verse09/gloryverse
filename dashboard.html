@@ -62,6 +62,297 @@
 				grid-column: auto;
 			}
 		}
+
+		/* ============================================================
+		   MIDDLE AREA ONLY: INTERACTIVE MAP, WEATHER & COMPACT BOXES
+		   ============================================================ */
+		.dash-map-card {
+			position: relative;
+			width: 100%;
+			margin-bottom: 16px;
+			border-radius: 10px;
+			overflow: hidden;
+			border: 1px solid #d5dbe3;
+			background: #1b2a41;
+			box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+		}
+
+		.dash-map-stage {
+			position: relative;
+			width: 100%;
+			line-height: 0;
+		}
+
+		.dash-map-stage.map-missing {
+			aspect-ratio: 16 / 9;
+			background: #1e293b;
+		}
+
+		.dash-map-img {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: 10px;
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+
+		.dash-map-stage.map-missing .dash-map-img {
+			opacity: 0;
+			height: 100%;
+		}
+
+		.dash-map-fallback-note {
+			display: none;
+			position: absolute;
+			inset: 0;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			padding: 16px;
+			color: #cbd5e1;
+			font-size: 12px;
+			line-height: 1.5;
+			z-index: 1;
+			pointer-events: none;
+		}
+
+		.dash-map-stage.map-missing .dash-map-fallback-note {
+			display: flex;
+		}
+
+		/* Weather & Day/Night Layer: above map image, below labels */
+		.dash-map-tint {
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			pointer-events: none;
+			transition: background-color 0.6s ease;
+		}
+
+		.dash-map-fog {
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			pointer-events: none;
+			background: transparent;
+			transition: background-color 0.6s ease;
+		}
+
+		.dash-map-fog.is-foggy {
+			background: rgba(226, 232, 240, 0.28);
+		}
+
+		.dash-map-particles {
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			overflow: hidden;
+			pointer-events: none;
+		}
+
+		.dash-rain-drop {
+			position: absolute;
+			top: -18px;
+			width: 1.5px;
+			height: 14px;
+			border-radius: 2px;
+			background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.85));
+			animation: dashRainFall linear infinite;
+		}
+
+		.dash-snow-flake {
+			position: absolute;
+			top: -10px;
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.9);
+			box-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
+			animation: dashSnowFall linear infinite;
+		}
+
+		@keyframes dashRainFall {
+			0% { top: -8%; transform: translate3d(0, 0, 0) rotate(12deg); opacity: 0; }
+			15% { opacity: 0.9; }
+			85% { opacity: 0.85; }
+			100% { top: 106%; transform: translate3d(-24px, 0, 0) rotate(12deg); opacity: 0; }
+		}
+
+		@keyframes dashSnowFall {
+			0% { top: -6%; transform: translate3d(0, 0, 0); opacity: 0; }
+			15% { opacity: 0.92; }
+			50% { transform: translate3d(12px, 0, 0); }
+			100% { top: 106%; transform: translate3d(-10px, 0, 0); opacity: 0; }
+		}
+
+		/* Season & Weather Badge (top-left) */
+		.dash-weather-badge {
+			position: absolute;
+			top: 10px;
+			left: 10px;
+			z-index: 4;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 5px 10px;
+			border-radius: 6px;
+			background: rgba(15, 23, 42, 0.78);
+			border: 1px solid rgba(240, 173, 78, 0.55);
+			color: #f8fafc;
+			font-size: 11.5px;
+			font-weight: 600;
+			line-height: 1.2;
+			backdrop-filter: blur(4px);
+			-webkit-backdrop-filter: blur(4px);
+			pointer-events: none;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+		}
+
+		.dash-weather-badge i {
+			color: #f0ad4e;
+			font-size: 12px;
+		}
+
+		/* Clickable Map Building Labels */
+		.dash-map-label {
+			position: absolute;
+			z-index: 3;
+			transform: translate(-50%, -50%);
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 4px 9px;
+			border-radius: 6px;
+			background: rgba(15, 23, 42, 0.84);
+			border: 1px solid rgba(255, 255, 255, 0.42);
+			color: #ffffff !important;
+			font-size: 11px;
+			font-weight: 600;
+			line-height: 1.2;
+			text-decoration: none !important;
+			white-space: nowrap;
+			cursor: pointer;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+			transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+		}
+
+		.dash-map-label i {
+			color: #f0ad4e;
+			font-size: 11px;
+		}
+
+		.dash-map-label:hover,
+		.dash-map-label:focus {
+			transform: translate(-50%, -56%);
+			background: rgba(15, 23, 42, 0.96);
+			border-color: #f0ad4e;
+			outline: none;
+		}
+
+		/* Toast Notification inside Map */
+		.dash-map-toast {
+			position: absolute;
+			bottom: 12px;
+			left: 50%;
+			transform: translateX(-50%) translateY(8px);
+			z-index: 5;
+			padding: 7px 14px;
+			border-radius: 6px;
+			background: rgba(15, 23, 42, 0.92);
+			border: 1px solid #f0ad4e;
+			color: #f8fafc;
+			font-size: 12px;
+			font-weight: 500;
+			line-height: 1.3;
+			white-space: nowrap;
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.2s ease, transform 0.2s ease;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+		}
+
+		.dash-map-toast.is-visible {
+			opacity: 1;
+			transform: translateX(-50%) translateY(0);
+		}
+
+		/* Compact Bottom Info Boxes Side by Side */
+		.dash-bottom-grid {
+			display: grid;
+			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+			gap: 14px;
+			align-items: start;
+		}
+
+		.dash-compact-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			margin-bottom: 6px;
+			min-height: 28px;
+		}
+
+		.dash-compact-head h5 {
+			margin: 0;
+			font-size: 13px;
+			font-weight: 700;
+		}
+
+		.dash-compact-table-wrap {
+			padding: 0;
+			overflow-x: auto;
+			background: #ffffff;
+			margin-bottom: 0;
+		}
+
+		.dash-compact-table-wrap .table {
+			margin: 0;
+			font-size: 11.5px;
+		}
+
+		.dash-compact-table-wrap .table th,
+		.dash-compact-table-wrap .table td {
+			padding: 6px 8px;
+			vertical-align: middle;
+		}
+
+		.dash-compact-news .well-sm {
+			margin-bottom: 6px;
+			padding: 8px 10px;
+			font-size: 12px;
+		}
+
+		@media (max-width: 768px) {
+			.dash-bottom-grid {
+				grid-template-columns: 1fr;
+			}
+			.dash-weather-badge {
+				top: 6px;
+				left: 6px;
+				padding: 3px 7px;
+				font-size: 10px;
+				gap: 4px;
+			}
+			.dash-weather-badge i {
+				font-size: 10px;
+			}
+			.dash-map-label {
+				padding: 3px 6px;
+				font-size: 9.5px;
+				gap: 3px;
+				min-height: 22px;
+			}
+			.dash-map-label i {
+				font-size: 9.5px;
+			}
+			.dash-map-toast {
+				font-size: 11px;
+				padding: 5px 10px;
+				bottom: 8px;
+			}
+		}
 	</style>
 </head>
 
@@ -267,118 +558,92 @@
 				</div>
 			</div>
 
-			<!-- MAIN CONTENT: Nationality, Wars, Shouts, Forum, Newspapers -->
+			<!-- MAIN CONTENT: Interactive Map, Weather Layer, Compact Wars & Newspapers -->
 			<div class="main">
 
-				<!-- Nationality & Residence Status -->
-				<div class="row">
-					<div class="col-sm-6">
-						<div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px;">
-							<div style="width: 48px; height: 48px; border-radius: 6px; background: #deeff7; display: flex; align-items: center; justify-content: center; border: 1px solid #bce1f1;">
-								<i class="fa-solid fa-flag" style="font-size: 22px; color: var(--accent);"></i>
-							</div>
-							<div>
-								<div style="font-size: 13.5px;">Kebangsaan: <b><span id="dash-nationality" style="color: var(--text-dark);">Indonesia</span></b></div>
-								<div class="small" style="color: var(--muted);">Lokasi saat ini: <b id="dash-location" style="color: var(--text-dark);">Indonesia (Jakarta)</b></div>
-								<div class="small" style="color: var(--muted); margin-top: 2px;">Lowongan kerja: <span id="dash-jobs">0 dari 0</span></div>
-							</div>
+				<!-- INTERACTIVE MAP -->
+				<div class="dash-map-card">
+					<div class="dash-map-stage" id="dash-map-stage">
+						<img
+							id="dashboard-map-img"
+							class="dash-map-img"
+							src="/Meta_AI_939770306_30073334499023967_5152394596383976376_n_20261221_213035.webp"
+							alt="Peta Wilayah Glory Verse"
+							onerror="this.parentElement.classList.add('map-missing');"
+							onload="this.parentElement.classList.remove('map-missing');"
+						>
+						<div class="dash-map-fallback-note">
+							<span><i class="fa-regular fa-image" style="margin-right: 6px;"></i>Aset peta <b>/Meta_AI_939770306_30073334499023967_5152394596383976376_n_20261221_213035.webp</b> belum ditemukan di server ini.</span>
 						</div>
-						<a class="btn btn-default btn-sm" href="/activity_work.html"><i class="fa-solid fa-location-dot"></i> Pindah Wilayah</a>
-						<a class="btn btn-primary btn-sm" href="/workplaces.html" style="margin-left: 4px;"><i class="fa-solid fa-briefcase"></i> Cari Pekerjaan</a>
-					</div>
 
-					<div class="col-sm-6 text-center">
-						<div style="width: 76px; height: 76px; margin: 0 auto 8px; border-radius: 8px; background: #f4f5f8; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);">
-							<i class="fa-solid fa-landmark" style="font-size: 34px; color: #9aa0ac;"></i>
+						<!-- Weather & Season Layer (above map image, below clickable labels) -->
+						<div id="dash-map-tint" class="dash-map-tint"></div>
+						<div id="dash-map-fog" class="dash-map-fog"></div>
+						<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
+
+						<!-- Season & Weather Badge (top-left corner) -->
+						<div id="dash-weather-badge" class="dash-weather-badge">
+							<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
+							<span id="dash-weather-text">Memuat cuaca...</span>
 						</div>
-						<div class="progress progress-xs center-block" style="width: 140px; margin: 6px auto;">
-							<div id="dash-residence-bar" class="progress-bar progress-bar-warning" style="width: 0%;"></div>
-						</div>
-						<span id="dash-residence-status" class="label label-light" style="background: #e2e8f0; color: #475569;">Belum memiliki tempat tinggal</span>
+
+						<!-- Clickable Location Labels (percent coordinates attached to map) -->
+						<a href="/myfreefarm.html" class="dash-map-label" style="left: 28%; top: 27%;" title="Buka Farm">
+							<i class="fa-solid fa-wheat-awn"></i><span>Farm</span>
+						</a>
+						<a href="/my_companies.html" class="dash-map-label" style="left: 53%; top: 14%;" title="Buka Pabrik">
+							<i class="fa-solid fa-industry"></i><span>Pabrik</span>
+						</a>
+						<a href="/wars.html" class="dash-map-label" style="left: 86%; top: 32%;" title="Buka Arena War">
+							<i class="fa-solid fa-crosshairs"></i><span>Arena War</span>
+						</a>
+						<a href="/market_local.html" class="dash-map-label" style="left: 27%; top: 54%;" title="Buka Pasar">
+							<i class="fa-solid fa-store"></i><span>Pasar</span>
+						</a>
+						<button type="button" class="dash-map-label" data-coming-soon="Pelabuhan" style="left: 43%; top: 62%;" title="Pelabuhan (segera hadir)">
+							<i class="fa-solid fa-anchor"></i><span>Pelabuhan</span>
+						</button>
+						<a href="/country_taxes.html" class="dash-map-label" style="left: 72%; top: 68%;" title="Buka Gedung Pemerintahan">
+							<i class="fa-solid fa-landmark"></i><span>Gedung Pemerintahan</span>
+						</a>
+
+						<!-- Small Toast for "segera hadir" -->
+						<div id="dash-map-toast" class="dash-map-toast" role="status" aria-live="polite"></div>
 					</div>
 				</div>
 
-				<!-- ACTIVE WARS (Dynamic One-Time Fetch / Clean Empty State) -->
-				<div style="margin-top: 24px;" class="row">
-					<div class="col-sm-7">
-						<h5 id="wars-header-title"><i class="fa-solid fa-crosshairs red" style="margin-right: 6px;"></i> Perang Aktif (0)</h5>
-					</div>
-					<div class="col-sm-5 text-right">
-						<select id="check_country_id" class="form-control" style="display: inline-block; width: auto; font-size: 12px; padding: 4px 8px;">
-							<option value="ALL">Semua Negara</option>
-							<option value="ID" selected>Indonesia</option>
-							<option value="PH">Philippines</option>
-							<option value="MY">Malaysia</option>
-							<option value="SG">Singapore</option>
-							<option value="US">United States</option>
-						</select>
-					</div>
-				</div>
-
-				<div class="well well-sm" style="padding: 0; overflow-x: auto; background: #ffffff;">
-					<table class="table table-hover" style="margin: 0;">
-						<thead>
-							<tr>
-								<th width="180">Wilayah / Region</th>
-								<th>Penyerang (Attackers)</th>
-								<th>Bertahan (Defenders)</th>
-								<th width="100">Status</th>
-								<th width="60" class="text-right">Aksi</th>
-							</tr>
-						</thead>
-						<tbody id="dashboard-wars-body">
-							<tr>
-								<td colspan="5" class="text-center" style="padding: 26px 14px; color: #88898b;">
-									<i class="fa-solid fa-shield-halved" style="font-size: 24px; display: block; margin-bottom: 8px; opacity: 0.5; color: var(--accent);"></i>
-									Belum ada perang aktif di database.<br>
-									<small style="color: var(--accent);">Tempat kosong siap diisi data baru dari Firebase saat halaman di-refresh (F5)</small>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-
-				<!-- SHOUTS & FORUMS & NEWSPAPERS ROW -->
-				<div class="row" style="margin-top: 18px;">
-					<!-- Left Column: Local Shouts & Forum -->
-					<div class="col-sm-6">
-						<h5>
-							<i class="fa-solid fa-comment-dots blue" style="margin-right: 6px;"></i> Shout Lokal Wilayah
-							<button type="button" id="toggleNewShout" class="btn btn-default btn-sm pull-right" style="padding: 2px 8px; font-size: 11px;">
-								<i class="fa-solid fa-plus"></i> Tulis Pesan
-							</button>
-						</h5>
-
-						<!-- Input Shout Form (Hidden by default) -->
-						<div id="new_shout_box" class="well hide" style="background: #ffffff; border-color: #ccd0d6;">
-							<form id="form-local-shout">
-								<label for="local_shout_text" style="font-weight: 700; color: var(--text-dark);">Tulis pesan untuk pemain di wilayah ini:</label>
-								<textarea id="local_shout_text" maxlength="255" class="form-control" rows="3" placeholder="Tuliskan pesan Anda di sini..."></textarea>
-								<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-									<small style="color: var(--muted);">Patuhi tata tertib Glory Verse</small>
-									<button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
-								</div>
-							</form>
+				<!-- COMPACT INFO BOXES SIDE BY SIDE: Perang Aktif & Koran & Berita Terbaru -->
+				<div class="dash-bottom-grid">
+					<!-- Perang Aktif -->
+					<div style="min-width: 0;">
+						<div class="dash-compact-head">
+							<h5 id="wars-header-title"><i class="fa-solid fa-crosshairs red" style="margin-right: 6px;"></i> Perang Aktif (0)</h5>
+							<select id="check_country_id" class="form-control" style="display: inline-block; width: auto; font-size: 11px; padding: 2px 6px; height: 26px;">
+								<option value="ALL">Semua Negara</option>
+								<option value="ID" selected>Indonesia</option>
+								<option value="PH">Philippines</option>
+								<option value="MY">Malaysia</option>
+								<option value="SG">Singapore</option>
+								<option value="US">United States</option>
+							</select>
 						</div>
-
-						<!-- Dynamic Local Shouts Container -->
-						<div id="dashboard-local-shouts">
-							<div class="well well-sm" style="text-align: center; padding: 22px 14px; color: #88898b; background: #ffffff;">
-								<i class="fa-solid fa-message" style="font-size: 22px; display: block; margin-bottom: 8px; opacity: 0.5; color: var(--accent);"></i>
-								Belum ada shout lokal di wilayah ini.<br>
-								<small style="color: var(--accent);">Klik "Tulis Pesan" untuk mengirim pesan baru</small>
-							</div>
-						</div>
-
-						<h5 style="margin-top: 24px;"><i class="fa-solid fa-comments" style="margin-right: 6px;"></i> Diskusi Forum Terbaru</h5>
-						<div class="well well-sm" style="padding: 0; background: #ffffff;">
-							<table class="table table-hover" style="margin: 0;">
-								<thead><tr><th>Topik</th><th width="90" class="text-right">Waktu</th></tr></thead>
-								<tbody id="dashboard-forum-posts">
+						<div class="well well-sm dash-compact-table-wrap">
+							<table class="table table-hover">
+								<thead>
 									<tr>
-										<td colspan="2" class="text-center" style="padding: 18px; color: #88898b;">
-											Belum ada kiriman forum terbaru.<br>
-											<a href="/forum.html" class="small" style="color: var(--accent);">Buka forum komunitas &rarr;</a>
+										<th>Wilayah</th>
+										<th>ATK</th>
+										<th>DEF</th>
+										<th width="62">Status</th>
+										<th width="36" class="text-right">Aksi</th>
+									</tr>
+								</thead>
+								<tbody id="dashboard-wars-body">
+									<tr>
+										<td colspan="5" class="text-center" style="padding: 18px 10px; color: #88898b;">
+											<i class="fa-solid fa-shield-halved" style="font-size: 18px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
+											Belum ada perang aktif di database.<br>
+											<small style="color: var(--accent);">Data dimuat saat halaman di-refresh (F5)</small>
 										</td>
 									</tr>
 								</tbody>
@@ -386,37 +651,17 @@
 						</div>
 					</div>
 
-					<!-- Right Column: Offers, Newspapers, Bonuses -->
-					<div class="col-sm-6">
-						<h5><i class="fa-solid fa-chart-pie yellow" style="margin-right: 6px;"></i> Statistik Penawaran (Offers)</h5>
-						<div class="well well-sm" style="background: #ffffff;">
-							<div class="row" style="align-items: center;">
-								<div class="col-sm-8">
-									<b>Terselesaikan:</b> <span id="stat-offers-completed">0</span> Penawaran<br>
-									<b>Total Terbayar:</b> <span id="stat-offers-paid">0.00</span> Euro
-								</div>
-								<div class="col-sm-4 text-right">
-									<a href="/marketplace.html" class="btn btn-warning-bvl btn-sm">Buka Pasar</a>
-								</div>
-							</div>
+					<!-- Koran & Berita Terbaru -->
+					<div style="min-width: 0;">
+						<div class="dash-compact-head">
+							<h5><i class="fa-solid fa-newspaper" style="margin-right: 6px;"></i> Koran &amp; Berita Terbaru</h5>
 						</div>
-
-						<h5><i class="fa-solid fa-newspaper" style="margin-right: 6px;"></i> Koran &amp; Berita Terbaru</h5>
-						<div id="dashboard-newspapers">
-							<div class="well well-sm" style="text-align: center; padding: 18px; color: #88898b; background: #ffffff;">
-								<i class="fa-solid fa-newspaper" style="font-size: 20px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
+						<div id="dashboard-newspapers" class="dash-compact-news">
+							<div class="well well-sm" style="text-align: center; padding: 18px 10px; color: #88898b; background: #ffffff;">
+								<i class="fa-solid fa-newspaper" style="font-size: 18px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
 								Belum ada koran diterbitkan saat ini.<br>
 								<small style="color: var(--accent);">Data dimuat saat halaman di-refresh (F5)</small>
 							</div>
-						</div>
-
-						<h5><i class="fa-solid fa-gift green" style="margin-right: 6px;"></i> Bonus Wilayah &amp; Kerja</h5>
-						<div class="alert alert-info alert-sm" style="margin-bottom: 6px;">Bonus Produktivitas: <b id="bonus-prod">0%</b></div>
-						<div class="alert alert-info alert-sm" style="margin-bottom: 6px;">Bonus Kerusakan Perang: <b id="bonus-war">0%</b></div>
-						<div class="well well-sm text-center" style="margin-top: 8px; background: #ffffff;">
-							<b>Bonus Kerja Berturut-turut</b><br>
-							<small style="color: var(--muted);">Bekerja 3 hari berturut-turut untuk mendapatkan bonus koin.</small><br>
-							<b style="color: var(--gold-dark); font-size: 13px;">0.00 Gold</b>
 						</div>
 					</div>
 				</div>
@@ -483,9 +728,128 @@
 
 <!-- CLIENT-SIDE SCRIPT: London Clock & UI Toggles -->
 <script>
+var _lastMapEnvKey = '';
+
+function updateMapEnvironment(now) {
+	var tintEl = document.getElementById('dash-map-tint');
+	var fogEl = document.getElementById('dash-map-fog');
+	var particlesEl = document.getElementById('dash-map-particles');
+	var badgeText = document.getElementById('dash-weather-text');
+	var badgeIcon = document.getElementById('dash-weather-icon');
+	if (!tintEl || !badgeText || !badgeIcon) return;
+
+	var y = now.getUTCFullYear();
+	var m = now.getUTCMonth(); // 0-11 UTC
+	var d = now.getUTCDate();
+	var h = now.getUTCHours();
+	var envKey = y + '-' + m + '-' + d + '-' + h;
+	if (envKey === _lastMapEnvKey) return;
+	_lastMapEnvKey = envKey;
+
+	// Day/Night overlay strictly from UTC hour
+	var isNight = (h >= 19 || h < 5);
+	var isTwilight = (h >= 5 && h < 7) || (h >= 17 && h < 19);
+	if (isNight) {
+		tintEl.style.backgroundColor = 'rgba(11, 25, 60, 0.44)';
+	} else if (isTwilight) {
+		tintEl.style.backgroundColor = 'rgba(234, 138, 60, 0.24)';
+	} else {
+		tintEl.style.backgroundColor = 'transparent';
+	}
+
+	// Season strictly from UTC date
+	var season = 'autumn';
+	var seasonLabel = 'Musim Gugur';
+	if (m === 11 || m === 0 || m === 1) {
+		season = 'winter';
+		seasonLabel = 'Musim Dingin';
+	} else if (m >= 2 && m <= 4) {
+		season = 'spring';
+		seasonLabel = 'Musim Semi';
+	} else if (m >= 5 && m <= 7) {
+		season = 'summer';
+		seasonLabel = 'Musim Panas';
+	}
+
+	// Deterministic weather hash from UTC date + hour
+	var seed = ((y * 10000 + (m + 1) * 100 + d) * 31 + h) >>> 0;
+	var roll = ((Math.imul(seed, 2654435761) >>> 0) % 100);
+	var weather = 'cerah';
+	if (season === 'winter') {
+		if (roll < 35) weather = 'salju ringan';
+		else if (roll < 55) weather = 'kabut';
+		else if (roll < 70) weather = 'hujan';
+		else weather = 'cerah';
+	} else if (season === 'spring') {
+		if (roll < 30) weather = 'hujan';
+		else if (roll < 45) weather = 'kabut';
+		else weather = 'cerah';
+	} else if (season === 'summer') {
+		if (roll < 15) weather = 'hujan';
+		else if (roll < 25) weather = 'kabut';
+		else weather = 'cerah';
+	} else {
+		if (roll < 30) weather = 'hujan';
+		else if (roll < 55) weather = 'kabut';
+		else weather = 'cerah';
+	}
+
+	var iconClass = isNight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+	if (weather === 'hujan') iconClass = 'fa-solid fa-cloud-rain';
+	else if (weather === 'salju ringan') iconClass = 'fa-regular fa-snowflake';
+	else if (weather === 'kabut') iconClass = 'fa-solid fa-smog';
+
+	badgeIcon.className = iconClass;
+	badgeText.textContent = seasonLabel + ' • ' + weather;
+
+	if (fogEl) {
+		if (weather === 'kabut') fogEl.classList.add('is-foggy');
+		else fogEl.classList.remove('is-foggy');
+	}
+
+	if (particlesEl) {
+		particlesEl.innerHTML = '';
+		if (weather === 'hujan' || weather === 'salju ringan') {
+			var count = weather === 'hujan' ? 28 : 22;
+			var frag = document.createDocumentFragment();
+			for (var i = 0; i < count; i++) {
+				var p = document.createElement('span');
+				p.className = weather === 'hujan' ? 'dash-rain-drop' : 'dash-snow-flake';
+				var leftPct = ((i * 37 + (roll % 17)) % 100);
+				var dur = weather === 'hujan' ? (0.65 + (i % 5) * 0.14) : (3.6 + (i % 6) * 0.7);
+				var delay = -((i * 0.27) % dur);
+				p.style.left = leftPct + '%';
+				p.style.animationDuration = dur.toFixed(2) + 's';
+				p.style.animationDelay = delay.toFixed(2) + 's';
+				frag.appendChild(p);
+			}
+			particlesEl.appendChild(frag);
+		}
+	}
+}
+
+var _mapToastTimer = null;
+function showMapToast(msg) {
+	var toast = document.getElementById('dash-map-toast');
+	if (!toast) return;
+	toast.textContent = msg;
+	toast.classList.add('is-visible');
+	if (_mapToastTimer) clearTimeout(_mapToastTimer);
+	_mapToastTimer = setTimeout(function() {
+		toast.classList.remove('is-visible');
+	}, 2400);
+}
+
+var comingSoonBtns = document.querySelectorAll('.dash-map-label[data-coming-soon]');
+for (var ci = 0; ci < comingSoonBtns.length; ci++) {
+	comingSoonBtns[ci].addEventListener('click', function() {
+		showMapToast(this.getAttribute('data-coming-soon') + ' — segera hadir');
+	});
+}
+
 function displaytime() {
+	var now = new Date();
 	try {
-		var now = new Date();
 		var londonFormatter = new Intl.DateTimeFormat('en-GB', {
 			timeZone: 'Europe/London',
 			hour: '2-digit',
@@ -496,11 +860,11 @@ function displaytime() {
 		var el = document.getElementById('server_time');
 		if (el) el.textContent = londonFormatter.format(now);
 	} catch (e) {
-		var d = new Date();
 		var pad = function(n) { return n < 10 ? '0' + n : n; };
 		var el = document.getElementById('server_time');
-		if (el) el.textContent = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds());
+		if (el) el.textContent = pad(now.getUTCHours()) + ":" + pad(now.getUTCMinutes()) + ":" + pad(now.getUTCSeconds());
 	}
+	updateMapEnvironment(now);
 }
 setInterval(displaytime, 1000);
 displaytime();
