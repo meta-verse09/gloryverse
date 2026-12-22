@@ -4,7 +4,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=1280">
 	<title>Glory Verse - Dashboard</title>
 	<meta name="description" content="Glory Verse - Online Strategy Browser Game Dashboard">
 	<meta name="copyright" content="Glory Verse">
@@ -26,73 +26,104 @@
 
 	<style>
 		/* ============================================================
-		   FIX 3-COLUMN GRID LAYOUT (RATA ATAS)
+		   FIXED 1280px DESKTOP MODE (FORGE OF EMPIRES STYLE HUD)
+		   Only applies to /dashboard.html; other pages untouched.
 		   ============================================================ */
-		.dashboard-wrapper {
-			display: grid;
-			grid-template-columns: 280px 1fr 320px;
-			gap: 20px;
-			align-items: start;
-			margin-top: 18px;
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-strong: rgba(10, 22, 19, 0.86);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
 		}
 
-		.leftbar,
-		.main,
-		.rightbar {
-			align-self: start !important;
-			float: none !important;
-			width: auto !important;
-			margin: 0 !important;
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
 		}
 
-		@media (max-width: 1100px) {
-			.dashboard-wrapper {
-				grid-template-columns: 260px 1fr;
-			}
-			.rightbar {
-				grid-column: 1 / -1;
-			}
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
 		}
 
-		@media (max-width: 768px) {
-			.dashboard-wrapper {
-				grid-template-columns: 1fr;
-			}
-			.rightbar {
-				grid-column: auto;
-			}
+		/* Override /dashboard.css .container & responsive rules */
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .row {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			margin: 0 -4px;
+		}
+		body.foe-desktop .row > [class*="col-"] {
+			flex: 1 1 50% !important;
+			max-width: 50% !important;
+			padding: 0 4px;
+		}
+		body.foe-desktop .row > .col-sm-12 {
+			flex: 0 0 100% !important;
+			max-width: 100% !important;
 		}
 
 		/* ============================================================
-		   MIDDLE AREA ONLY: INTERACTIVE MAP, WEATHER & COMPACT BOXES
+		   HERO MAP STAGE (FULL 1280px, NO SIDE MARGINS OR WHITE BOX)
 		   ============================================================ */
+		.foe-hero {
+			position: relative;
+			width: 1280px;
+			min-width: 1280px;
+			margin: 0;
+			padding: 0;
+			background: #0d1917;
+			overflow: visible;
+		}
+
 		.dash-map-card {
 			position: relative;
-			width: 100%;
-			margin-bottom: 16px;
-			border-radius: 10px;
+			width: 1280px;
+			margin: 0;
+			border: 0;
+			border-radius: 0;
 			overflow: hidden;
-			border: 1px solid #d5dbe3;
-			background: #1b2a41;
-			box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+			background: #10211d;
 		}
 
 		.dash-map-stage {
 			position: relative;
-			width: 100%;
+			width: 1280px;
 			line-height: 0;
 		}
 
 		.dash-map-stage.map-missing {
-			aspect-ratio: 16 / 9;
-			background: #1e293b;
+			aspect-ratio: 4 / 3;
+			background: #142622;
 		}
 
 		.dash-map-img {
 			display: block;
-			width: 100%;
+			width: 1280px;
 			height: auto;
-			border-radius: 10px;
+			border-radius: 0;
 			user-select: none;
 			-webkit-user-drag: none;
 		}
@@ -109,9 +140,9 @@
 			align-items: center;
 			justify-content: center;
 			text-align: center;
-			padding: 16px;
+			padding: 20px;
 			color: #cbd5e1;
-			font-size: 12px;
+			font-size: 13px;
 			line-height: 1.5;
 			z-index: 1;
 			pointer-events: none;
@@ -121,7 +152,7 @@
 			display: flex;
 		}
 
-		/* Weather & Day/Night Layer: above map image, below labels */
+		/* Weather & Day/Night Layer: above map image, below labels & HUD */
 		.dash-map-tint {
 			position: absolute;
 			inset: 0;
@@ -155,7 +186,7 @@
 			position: absolute;
 			top: -18px;
 			width: 1.5px;
-			height: 14px;
+			height: 15px;
 			border-radius: 2px;
 			background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.85));
 			animation: dashRainFall linear infinite;
@@ -186,90 +217,95 @@
 			100% { top: 106%; transform: translate3d(-10px, 0, 0); opacity: 0; }
 		}
 
-		/* Season & Weather Badge (top-left) */
+		/* Season & Weather Badge (clear upper-left of visible map beside sidebar) */
 		.dash-weather-badge {
 			position: absolute;
-			top: 10px;
-			left: 10px;
-			z-index: 4;
+			top: 112px;
+			left: 244px;
+			z-index: 6;
 			display: inline-flex;
 			align-items: center;
 			gap: 6px;
-			padding: 5px 10px;
-			border-radius: 6px;
-			background: rgba(15, 23, 42, 0.78);
-			border: 1px solid rgba(240, 173, 78, 0.55);
-			color: #f8fafc;
-			font-size: 11.5px;
+			padding: 6px 12px;
+			border-radius: 8px;
+			background: var(--foe-bg);
+			border: 1px solid var(--foe-gold-border);
+			color: var(--foe-text);
+			font-size: 12px;
 			font-weight: 600;
 			line-height: 1.2;
-			backdrop-filter: blur(4px);
-			-webkit-backdrop-filter: blur(4px);
+			backdrop-filter: blur(6px);
+			-webkit-backdrop-filter: blur(6px);
 			pointer-events: none;
-			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 		}
 
 		.dash-weather-badge i {
-			color: #f0ad4e;
-			font-size: 12px;
+			color: var(--foe-gold);
+			font-size: 13px;
 		}
 
 		/* Clickable Map Building Labels */
 		.dash-map-label {
 			position: absolute;
-			z-index: 3;
+			z-index: 5;
 			transform: translate(-50%, -50%);
 			display: inline-flex;
 			align-items: center;
-			gap: 5px;
-			padding: 4px 9px;
-			border-radius: 6px;
-			background: rgba(15, 23, 42, 0.84);
-			border: 1px solid rgba(255, 255, 255, 0.42);
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 8px;
+			background: rgba(11, 26, 22, 0.72);
+			border: 1px solid rgba(228, 190, 91, 0.72);
 			color: #ffffff !important;
-			font-size: 11px;
-			font-weight: 600;
+			font-family: 'Roboto Slab', serif;
+			font-size: 12px;
+			font-weight: 700;
 			line-height: 1.2;
 			text-decoration: none !important;
 			white-space: nowrap;
 			cursor: pointer;
-			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+			backdrop-filter: blur(4px);
+			-webkit-backdrop-filter: blur(4px);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
 			transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+			touch-action: manipulation;
 		}
 
 		.dash-map-label i {
-			color: #f0ad4e;
-			font-size: 11px;
+			color: var(--foe-gold);
+			font-size: 12px;
 		}
 
 		.dash-map-label:hover,
 		.dash-map-label:focus {
 			transform: translate(-50%, -56%);
-			background: rgba(15, 23, 42, 0.96);
-			border-color: #f0ad4e;
+			background: rgba(11, 26, 22, 0.92);
+			border-color: #f7d97e;
+			color: #f7d97e !important;
 			outline: none;
 		}
 
 		/* Toast Notification inside Map */
 		.dash-map-toast {
 			position: absolute;
-			bottom: 12px;
+			bottom: 20px;
 			left: 50%;
 			transform: translateX(-50%) translateY(8px);
-			z-index: 5;
-			padding: 7px 14px;
-			border-radius: 6px;
-			background: rgba(15, 23, 42, 0.92);
-			border: 1px solid #f0ad4e;
+			z-index: 30;
+			padding: 8px 16px;
+			border-radius: 8px;
+			background: rgba(11, 26, 22, 0.92);
+			border: 1px solid var(--foe-gold);
 			color: #f8fafc;
-			font-size: 12px;
-			font-weight: 500;
+			font-size: 12.5px;
+			font-weight: 600;
 			line-height: 1.3;
 			white-space: nowrap;
 			opacity: 0;
 			pointer-events: none;
 			transition: opacity 0.2s ease, transform 0.2s ease;
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+			box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 		}
 
 		.dash-map-toast.is-visible {
@@ -277,11 +313,330 @@
 			transform: translateX(-50%) translateY(0);
 		}
 
-		/* Compact Bottom Info Boxes Side by Side */
+		/* ============================================================
+		   FLOATING HUD TOPBAR & MENU (TRANSLUCENT DARK + GOLD BORDER)
+		   ============================================================ */
+		.foe-hud-top {
+			position: absolute;
+			top: 10px;
+			left: 12px;
+			right: 12px;
+			z-index: 25;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			pointer-events: none;
+		}
+
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+
+		body.foe-desktop .foe-hud-top .game-head::before {
+			display: none !important;
+		}
+
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			display: flex !important;
+			flex-direction: row !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			flex-wrap: nowrap !important;
+			gap: 12px;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .foe-hud-top .brand img {
+			max-height: 36px;
+			width: auto;
+			filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+		}
+
+		body.foe-desktop .foe-hud-top .game-head .pull-right {
+			float: none !important;
+			flex-wrap: nowrap !important;
+			gap: 10px !important;
+		}
+
+		body.foe-desktop .foe-hud-top .game-head .label-light {
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			color: #fff6d9;
+		}
+
+		body.foe-desktop .foe-hud-top .game-head .form-control {
+			background: rgba(7, 18, 15, 0.65);
+			border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec;
+			padding: 5px 10px;
+			font-size: 12px;
+			height: 30px;
+			border-radius: 6px;
+		}
+
+		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder {
+			color: rgba(235, 226, 200, 0.72);
+		}
+
+		body.foe-desktop .foe-hud-top .game-head .form-control:focus {
+			border-color: var(--foe-gold);
+			box-shadow: 0 0 0 2px rgba(228, 190, 91, 0.25);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto;
+			position: static !important;
+			background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 9px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			padding: 0 8px !important;
+		}
+
+		body.foe-desktop .foe-hud-top .topnav-nav {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			align-items: center;
+			gap: 2px;
+		}
+
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important;
+			padding: 8px 13px !important;
+			font-size: 11.5px !important;
+			font-weight: 700;
+			letter-spacing: 0.45px;
+			border-bottom: 2px solid transparent;
+			border-radius: 6px;
+			white-space: nowrap;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
+			color: var(--foe-gold) !important;
+			background: rgba(228, 190, 91, 0.14) !important;
+			border-bottom-color: var(--foe-gold) !important;
+		}
+
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu {
+			display: block;
+		}
+
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
+			background: rgba(10, 22, 19, 0.92);
+			border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a {
+			color: #f3eedd;
+		}
+
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover {
+			background: rgba(228, 190, 91, 0.18);
+			color: var(--foe-gold);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider {
+			background: var(--foe-gold-soft);
+		}
+
+		/* ============================================================
+		   FLOATING LEFT SIDEBAR OVER MAP (TRANSLUCENT DARK + GOLD)
+		   ============================================================ */
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute;
+			top: 112px;
+			left: 12px;
+			width: 222px !important;
+			z-index: 20;
+			float: none !important;
+			margin: 0 !important;
+			padding: 12px 11px !important;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
+			color: var(--foe-text) !important;
+			font-size: 11.5px;
+		}
+
+		body.foe-desktop .foe-hero .leftbar #player-username {
+			color: var(--foe-gold) !important;
+			font-size: 13px;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+		}
+
+		body.foe-desktop .foe-hero .leftbar #player-avatar {
+			border-color: var(--foe-gold-border) !important;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+		}
+
+		body.foe-desktop .foe-hero .leftbar .small,
+		body.foe-desktop .foe-hero .leftbar #player-location-text {
+			color: var(--foe-muted) !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val {
+			color: #86efac !important;
+		}
+		body.foe-desktop .foe-hero .leftbar #stat-health-val {
+			color: #fca5a5 !important;
+		}
+		body.foe-desktop .foe-hero .leftbar #stat-level-val {
+			color: #7dd3fc !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .progress {
+			background: rgba(255, 255, 255, 0.16);
+			border-color: rgba(228, 190, 91, 0.35);
+			margin-bottom: 8px;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 10px 0 !important;
+			padding: 7px 9px !important;
+			background: rgba(6, 15, 13, 0.52) !important;
+			border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px;
+			color: #f8f5ec;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .well > div {
+			border-bottom-color: rgba(228, 190, 91, 0.22) !important;
+			padding: 3px 0 !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .well b {
+			color: var(--foe-gold);
+		}
+
+		body.foe-desktop .foe-hero .leftbar .list-group {
+			margin: 9px 0 !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .list-group-item {
+			background: rgba(6, 15, 13, 0.48) !important;
+			border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px;
+			padding: 6px 9px !important;
+			margin-bottom: 4px;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .list-group-item a {
+			color: #f8f5ec !important;
+			font-size: 11.5px;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover {
+			background: rgba(228, 190, 91, 0.18) !important;
+			border-color: var(--foe-gold) !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a {
+			color: var(--foe-gold) !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar .btn-default {
+			background: rgba(255, 255, 255, 0.14);
+			color: #f8f5ec;
+			border-color: rgba(228, 190, 91, 0.45);
+		}
+
+		body.foe-desktop .foe-hero .leftbar .btn-default:hover {
+			background: rgba(228, 190, 91, 0.22);
+			color: #ffffff;
+			border-color: var(--foe-gold);
+		}
+
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar {
+			margin-top: 9px !important;
+		}
+
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well {
+			background: rgba(253, 245, 223, 0.94) !important;
+			color: #5c3a06 !important;
+		}
+
+		/* Slim Refresh Bar directly below the Map */
+		body.foe-desktop .refresh-notice-bar {
+			width: 1280px;
+			background: #0f1f1c;
+			border-top: 2px solid var(--foe-gold-border);
+			border-bottom: 1px solid #d5dbe3;
+			padding: 7px 18px;
+			color: #e9e4d3;
+			font-size: 12px;
+			flex-wrap: nowrap;
+		}
+
+		body.foe-desktop .refresh-notice-bar b {
+			color: var(--foe-gold);
+		}
+
+		body.foe-desktop .refresh-notice-bar .btn-default {
+			background: rgba(255, 255, 255, 0.12);
+			color: #f8f5ec;
+			border-color: rgba(228, 190, 91, 0.45);
+		}
+
+		body.foe-desktop .refresh-notice-bar .btn-default:hover {
+			background: rgba(228, 190, 91, 0.22);
+			border-color: var(--foe-gold);
+		}
+
+		/* ============================================================
+		   BELOW MAP SECTIONS: WARS + NEWS, THEN FRIENDS + GLOBAL SHOUT
+		   ============================================================ */
+		.dash-below-sections {
+			width: 1280px;
+			padding: 18px 18px 20px;
+			background: #f4f5f8;
+			display: flex;
+			flex-direction: column;
+			gap: 18px;
+		}
+
+		body.foe-desktop .dash-below-sections .main {
+			float: none !important;
+			width: 100% !important;
+			margin: 0 !important;
+			padding: 16px !important;
+			background: #ffffff;
+			border: 1px solid #dddedf;
+			border-radius: 8px;
+		}
+
 		.dash-bottom-grid {
 			display: grid;
 			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-			gap: 14px;
+			gap: 16px;
 			align-items: start;
 		}
 
@@ -296,8 +651,10 @@
 
 		.dash-compact-head h5 {
 			margin: 0;
-			font-size: 13px;
+			font-size: 13.5px;
 			font-weight: 700;
+			border-bottom: 0;
+			padding-bottom: 0;
 		}
 
 		.dash-compact-table-wrap {
@@ -309,12 +666,12 @@
 
 		.dash-compact-table-wrap .table {
 			margin: 0;
-			font-size: 11.5px;
+			font-size: 12px;
 		}
 
 		.dash-compact-table-wrap .table th,
 		.dash-compact-table-wrap .table td {
-			padding: 6px 8px;
+			padding: 7px 10px;
 			vertical-align: middle;
 		}
 
@@ -324,49 +681,285 @@
 			font-size: 12px;
 		}
 
-		@media (max-width: 768px) {
-			.dash-bottom-grid {
-				grid-template-columns: 1fr;
-			}
-			.dash-weather-badge {
-				top: 6px;
-				left: 6px;
-				padding: 3px 7px;
-				font-size: 10px;
-				gap: 4px;
-			}
-			.dash-weather-badge i {
-				font-size: 10px;
-			}
-			.dash-map-label {
-				padding: 3px 6px;
-				font-size: 9.5px;
-				gap: 3px;
-				min-height: 22px;
-			}
-			.dash-map-label i {
-				font-size: 9.5px;
-			}
-			.dash-map-toast {
-				font-size: 11px;
-				padding: 5px 10px;
-				bottom: 8px;
-			}
+		body.foe-desktop .dash-below-sections .rightbar {
+			float: none !important;
+			width: 100% !important;
+			margin: 0 !important;
+			padding: 16px !important;
+			background: #ffffff;
+			border: 1px solid #dddedf;
+			border-radius: 8px;
+		}
+
+		.dash-social-grid {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+			gap: 18px;
+			align-items: start;
+		}
+
+		.dash-social-grid h6 {
+			margin-top: 0 !important;
+		}
+
+		body.foe-desktop .footer {
+			width: 1280px;
+			min-width: 1280px;
+			margin-top: 0 !important;
+			padding: 20px 18px;
 		}
 	</style>
 <link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
 <meta name="theme-color" content="#0b1e3a">
 </head>
 
-<body>
+<body class="foe-desktop">
 <div class="viewport">
 <div class="page">
 <div class="contents">
 
-	<!-- REFRESH ARCHITECTURE NOTICE BAR (INDEX.HTML STYLE) -->
+	<!-- ============================================================
+	     FORGE OF EMPIRES STYLE: FULL 1280px MAP WITH FLOATING HUD
+	     ============================================================ -->
+	<div class="foe-hero">
+
+		<!-- FULL-WIDTH 1280px INTERACTIVE MAP -->
+		<div class="dash-map-card">
+			<div class="dash-map-stage" id="dash-map-stage">
+				<img
+					id="dashboard-map-img"
+					class="dash-map-img"
+					src="/Meta_AI_939770306_30073334499023967_5152394596383976376_n_20261221_213035.webp"
+					alt="Peta Wilayah Glory Verse"
+					onerror="this.parentElement.classList.add('map-missing');"
+					onload="this.parentElement.classList.remove('map-missing');"
+				>
+				<div class="dash-map-fallback-note">
+					<span><i class="fa-regular fa-image" style="margin-right: 6px;"></i>Aset peta <b>/Meta_AI_939770306_30073334499023967_5152394596383976376_n_20261221_213035.webp</b> belum ditemukan di server ini.</span>
+				</div>
+
+				<!-- Weather & Season Layer (above map image, below clickable labels) -->
+				<div id="dash-map-tint" class="dash-map-tint"></div>
+				<div id="dash-map-fog" class="dash-map-fog"></div>
+				<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
+
+				<!-- Season & Weather Badge -->
+				<div id="dash-weather-badge" class="dash-weather-badge">
+					<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
+					<span id="dash-weather-text">Memuat cuaca...</span>
+				</div>
+
+				<!-- Clickable Location Labels (percent coordinates attached to map) -->
+				<a href="/myfreefarm.html" class="dash-map-label" style="left: 28%; top: 27%;" title="Buka Farm">
+					<i class="fa-solid fa-wheat-awn"></i><span>Farm</span>
+				</a>
+				<a href="/my_companies.html" class="dash-map-label" style="left: 53%; top: 14%;" title="Buka Pabrik">
+					<i class="fa-solid fa-industry"></i><span>Pabrik</span>
+				</a>
+				<a href="/wars.html" class="dash-map-label" style="left: 86%; top: 32%;" title="Buka Arena War">
+					<i class="fa-solid fa-crosshairs"></i><span>Arena War</span>
+				</a>
+				<a href="/market_local.html" class="dash-map-label" style="left: 27%; top: 54%;" title="Buka Pasar">
+					<i class="fa-solid fa-store"></i><span>Pasar</span>
+				</a>
+				<button type="button" class="dash-map-label" data-coming-soon="Pelabuhan" style="left: 43%; top: 62%;" title="Pelabuhan (segera hadir)">
+					<i class="fa-solid fa-anchor"></i><span>Pelabuhan</span>
+				</button>
+				<a href="/country_taxes.html" class="dash-map-label" style="left: 72%; top: 68%;" title="Buka Gedung Pemerintahan">
+					<i class="fa-solid fa-landmark"></i><span>Gedung Pemerintahan</span>
+				</a>
+
+				<!-- Small Toast for "segera hadir" -->
+				<div id="dash-map-toast" class="dash-map-toast" role="status" aria-live="polite"></div>
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU OVER MAP -->
+		<div class="foe-hud-top">
+			<!-- HEADER AREA (game-head with Gloryverse branding) -->
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<!-- Server Clock Simulation (existing clock, single source of truth) -->
+						<div style="text-align: right;">
+							<span class="label label-light"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+
+						<!-- Quick Search -->
+						<div style="min-width: 220px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Pemain / Negara..." style="width: 220px;">
+							</form>
+						</div>
+
+						<!-- Header Badges & User Status -->
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/index.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TOPNAV (Floating translucent panel below topbar) -->
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li class="active"><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+
+							<li><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_countrymilitary.html"><i class="fa-solid fa-shield"></i>&nbsp;&nbsp;Military Power</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+									<li><a href="/rankings_euro.html"><i class="fa-solid fa-euro-sign"></i>&nbsp;&nbsp;Euros Ranking</a></li>
+								</ul>
+							</li>
+
+							<li><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+									<li><a href="/code_of_conduct.html"><i class="fa-solid fa-scale-balanced"></i>&nbsp;&nbsp;Code of Conduct</a></li>
+								</ul>
+							</li>
+
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/my_profile.html"><i class="fa-solid fa-id-card" style="margin-right: 4px;"></i> My Profile</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div><!-- end .foe-hud-top -->
+
+		<!-- FLOATING LEFT SIDEBAR: Dynamic Player Card over Map -->
+		<div class="leftbar">
+			<!-- Player Avatar & Name -->
+			<div style="position: relative; padding-left: 60px; min-height: 54px; margin-bottom: 10px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="50" height="50" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 13px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+
+			<!-- Energy Bar -->
+			<div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px;">
+				<span><b>Energy:</b></span>
+				<span id="stat-energy-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs">
+				<div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 100%;"></div>
+			</div>
+
+			<!-- Health Bar -->
+			<div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px;">
+				<span><b>Health:</b></span>
+				<span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs">
+				<div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div>
+			</div>
+
+			<!-- Level & XP Bar -->
+			<div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px;">
+				<span><b>XP Level:</b></span>
+				<span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs">
+				<div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div>
+			</div>
+
+			<!-- Currency Balances (Dynamic Firebase) -->
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
+					<b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span>
+					<b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
+					<b><span id="stat-gold">10.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Mata Uang:</span>
+					<b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+
+			<!-- Navigation List Group -->
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-box-archive" style="margin-right: 6px; color: #7dd3fc;"></i> My Inventory</a></li>
+				<li class="list-group-item"><a href="/financial.html"><i class="fa-solid fa-wallet" style="margin-right: 6px; color: #86efac;"></i> My Finances</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-building" style="margin-right: 6px; color: #7dd3fc;"></i> My Companies &amp; Jobs</a></li>
+				<li class="list-group-item"><a href="/wars.html"><i class="fa-solid fa-shield-halved" style="margin-right: 6px; color: #fca5a5;"></i> My Military Status</a></li>
+				<li class="list-group-item"><a href="/referral.html"><i class="fa-solid fa-users" style="margin-right: 6px; color: #e4be5b;"></i> My Recruits</a></li>
+			</ul>
+
+			<!-- Action Buttons -->
+			<div class="row" style="margin: 0 -4px;">
+				<div class="col-sm-6" style="padding: 0 4px;">
+					<a class="btn btn-warning-bvl btn-sm btn-block" href="/topup.html"><i class="fa-solid fa-arrow-down"></i> Top Up</a>
+				</div>
+				<div class="col-sm-6" style="padding: 0 4px;">
+					<a class="btn btn-default btn-sm btn-block" href="/financial.html"><i class="fa-solid fa-arrow-up"></i> Withdraw</a>
+				</div>
+			</div>
+
+			<div id="auth-prompt-sidebar" style="margin-top: 10px; text-align: center;">
+				<!-- Filled dynamically with Login / User status -->
+			</div>
+		</div><!-- end .leftbar -->
+
+	</div><!-- end .foe-hero -->
+
+	<!-- REFRESH ARCHITECTURE NOTICE BAR -->
 	<div class="refresh-notice-bar">
 		<div>
-			<i class="fa-solid fa-cloud-arrow-down" style="color: var(--accent); margin-right: 6px;"></i>
+			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
 			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Data stabil &amp; tidak berkedip.</span>
 		</div>
 		<div>
@@ -379,332 +972,105 @@
 		</div>
 	</div>
 
-	<!-- HEADER AREA (game-head with Gloryverse branding) -->
-	<div class="game-head">
-		<div class="container">
-			<div class="brand">
-				<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
-			</div>
+	<!-- BELOW MAP: 1) Perang Aktif & Koran, 2) Teman Saya & Shout Global -->
+	<div class="dash-below-sections">
 
-			<div class="pull-right" style="display: flex; align-items: center; flex-wrap: wrap; gap: 14px;">
-				<!-- Server Clock Simulation -->
-				<div style="text-align: right;">
-					<span class="label label-light"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
-					<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
-						<div style="height: 100%; width: 50%; border-radius: 2px; background: #f0ad4e;"></div>
+		<!-- Perang Aktif & Koran & Berita Terbaru -->
+		<div class="main">
+			<div class="dash-bottom-grid">
+				<!-- Perang Aktif -->
+				<div style="min-width: 0;">
+					<div class="dash-compact-head">
+						<h5 id="wars-header-title"><i class="fa-solid fa-crosshairs red" style="margin-right: 6px;"></i> Perang Aktif (0)</h5>
+						<select id="check_country_id" class="form-control" style="display: inline-block; width: auto; font-size: 11px; padding: 2px 6px; height: 26px;">
+							<option value="ALL">Semua Negara</option>
+							<option value="ID" selected>Indonesia</option>
+							<option value="PH">Philippines</option>
+							<option value="MY">Malaysia</option>
+							<option value="SG">Singapore</option>
+							<option value="US">United States</option>
+						</select>
+					</div>
+					<div class="well well-sm dash-compact-table-wrap">
+						<table class="table table-hover">
+							<thead>
+								<tr>
+									<th>Wilayah</th>
+									<th>ATK</th>
+									<th>DEF</th>
+									<th width="62">Status</th>
+									<th width="36" class="text-right">Aksi</th>
+								</tr>
+							</thead>
+							<tbody id="dashboard-wars-body">
+								<tr>
+									<td colspan="5" class="text-center" style="padding: 18px 10px; color: #88898b;">
+										<i class="fa-solid fa-shield-halved" style="font-size: 18px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
+										Belum ada perang aktif di database.<br>
+										<small style="color: var(--accent);">Data dimuat saat halaman di-refresh (F5)</small>
+									</td>
+								</tr>
+							</tbody>
+						</table>
 					</div>
 				</div>
 
-				<!-- Quick Search -->
-				<div style="min-width: 220px;">
-					<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
-						<input type="text" class="form-control" placeholder="Cari Pemain / Negara..." style="width: 220px;">
-					</form>
-				</div>
-
-				<!-- Header Badges & User Status -->
-				<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-					<span class="label label-success" id="player-income-badge">Income (0)</span>
-					<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
-					<span class="label label-light" id="player-messages-badge">Messages (0)</span>
-
-					<div id="header-auth-container" style="display: inline-block;">
-						<a href="/index.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+				<!-- Koran & Berita Terbaru -->
+				<div style="min-width: 0;">
+					<div class="dash-compact-head">
+						<h5><i class="fa-solid fa-newspaper" style="margin-right: 6px;"></i> Koran &amp; Berita Terbaru</h5>
 					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<!-- TOPNAV (Clean light bar with uppercase Roboto Slab font matching index.html) -->
-	<nav class="topnav">
-		<div class="topnav-inner">
-			<div class="container">
-				<ul class="nav topnav-nav">
-					<li class="active"><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
-
-					<li><a>Activities <span class="caret"></span></a>
-						<ul class="dropdown-menu">
-							<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
-							<li class="divider"></li>
-							<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
-							<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
-						</ul>
-					</li>
-
-					<li><a>Markets <span class="caret"></span></a>
-						<ul class="dropdown-menu">
-							<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
-							<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
-							<li class="divider"></li>
-							<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
-						</ul>
-					</li>
-
-					<li><a>Rankings <span class="caret"></span></a>
-						<ul class="dropdown-menu">
-							<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
-							<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
-							<li><a href="/rankings_countrymilitary.html"><i class="fa-solid fa-shield"></i>&nbsp;&nbsp;Military Power</a></li>
-							<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
-							<li><a href="/rankings_euro.html"><i class="fa-solid fa-euro-sign"></i>&nbsp;&nbsp;Euros Ranking</a></li>
-						</ul>
-					</li>
-
-					<li><a>Community <span class="caret"></span></a>
-						<ul class="dropdown-menu">
-							<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
-							<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
-							<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
-							<li><a href="/code_of_conduct.html"><i class="fa-solid fa-scale-balanced"></i>&nbsp;&nbsp;Code of Conduct</a></li>
-						</ul>
-					</li>
-
-					<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
-					<li><a href="/my_profile.html"><i class="fa-solid fa-id-card" style="margin-right: 4px;"></i> My Profile</a></li>
-				</ul>
-			</div>
-		</div>
-	</nav>
-
-	<!-- MAIN CONTENT CONTAINER -->
-	<div class="container">
-		<div class="dashboard-wrapper">
-
-			<!-- LEFT SIDEBAR: Clean Dynamic Player Card (Empty slots ready for Firebase) -->
-			<div class="leftbar">
-				<!-- Player Avatar & Name -->
-				<div style="position: relative; padding-left: 78px; min-height: 74px; margin-bottom: 12px;">
-					<div style="position: absolute; left: 0; top: 0;">
-						<img id="player-avatar" title="Avatar Pemain" width="68" height="68" class="img-circle"
-						     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
-						     style="border: 2px solid #dddedf; object-fit: cover;">
+					<div id="dashboard-newspapers" class="dash-compact-news">
+						<div class="well well-sm" style="text-align: center; padding: 18px 10px; color: #88898b; background: #ffffff;">
+							<i class="fa-solid fa-newspaper" style="font-size: 18px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
+							Belum ada koran diterbitkan saat ini.<br>
+							<small style="color: var(--accent);">Data dimuat saat halaman di-refresh (F5)</small>
+						</div>
 					</div>
-					<div style="padding-top: 4px;">
-						<b style="font-size: 14px;"><a href="/my_profile.html" id="player-username" style="color: var(--text-dark);">Tamu (Belum Login)</a></b><br>
-						<span class="small" id="player-location-text">
-							<i class="fa-solid fa-location-dot" style="color: var(--accent); margin-right: 3px;"></i>
-							<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
-						</span>
-					</div>
-				</div>
-
-				<!-- Energy Bar -->
-				<div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px;">
-					<span><b>Energy:</b></span>
-					<span id="stat-energy-val" style="color: var(--green); font-weight: 700;">100%</span>
-				</div>
-				<div class="progress progress-xs">
-					<div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 100%;"></div>
-				</div>
-
-				<!-- Health Bar -->
-				<div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px;">
-					<span><b>Health:</b></span>
-					<span id="stat-health-val" style="color: var(--red); font-weight: 700;">100%</span>
-				</div>
-				<div class="progress progress-xs">
-					<div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div>
-				</div>
-
-				<!-- Level & XP Bar -->
-				<div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px;">
-					<span><b>XP Level:</b></span>
-					<span id="stat-level-val" style="color: var(--accent); font-weight: 700;">Level 1 (0 XP)</span>
-				</div>
-				<div class="progress progress-xs">
-					<div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div>
-				</div>
-
-				<!-- Currency Balances (Ready for Firebase) -->
-				<div class="well well-sm" style="margin: 14px 0; background: #fafbfc; border-color: #e2e5e9;">
-					<div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #e2e5e9;">
-						<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
-						<b><span id="stat-svct">0.00</span></b>
-					</div>
-					<div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #e2e5e9;">
-						<span><i class="fa-solid fa-euro-sign" style="color: var(--accent); margin-right: 4px;"></i> Euro:</span>
-						<b><span id="stat-euro">0.00</span></b>
-					</div>
-					<div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #e2e5e9;">
-						<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
-						<b><span id="stat-gold">10.00</span></b>
-					</div>
-					<div style="display: flex; justify-content: space-between; padding: 4px 0;">
-						<span><i class="fa-solid fa-money-bill-wave green" style="margin-right: 4px;"></i> Mata Uang:</span>
-						<b><span id="stat-currency">0.00</span></b>
-					</div>
-				</div>
-
-				<!-- Navigation List Group -->
-				<ul class="list-group">
-					<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-box-archive" style="margin-right: 6px; color: var(--accent);"></i> My Inventory</a></li>
-					<li class="list-group-item"><a href="/financial.html"><i class="fa-solid fa-wallet" style="margin-right: 6px; color: var(--green);"></i> My Finances</a></li>
-					<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-building" style="margin-right: 6px; color: var(--accent);"></i> My Companies &amp; Jobs</a></li>
-					<li class="list-group-item"><a href="/wars.html"><i class="fa-solid fa-shield-halved" style="margin-right: 6px; color: var(--red);"></i> My Military Status</a></li>
-					<li class="list-group-item"><a href="/referral.html"><i class="fa-solid fa-users" style="margin-right: 6px; color: #f1b21c;"></i> My Recruits</a></li>
-				</ul>
-
-				<!-- Action Buttons -->
-				<div class="row" style="margin: 0 -4px;">
-					<div class="col-sm-6" style="padding: 0 4px;">
-						<a class="btn btn-warning-bvl btn-sm btn-block" href="/topup.html"><i class="fa-solid fa-arrow-down"></i> Top Up</a>
-					</div>
-					<div class="col-sm-6" style="padding: 0 4px;">
-						<a class="btn btn-default btn-sm btn-block" href="/financial.html"><i class="fa-solid fa-arrow-up"></i> Withdraw</a>
-					</div>
-				</div>
-
-				<div id="auth-prompt-sidebar" style="margin-top: 14px; text-align: center;">
-					<!-- Filled dynamically with Login / User status -->
 				</div>
 			</div>
+		</div><!-- end .main -->
 
-			<!-- MAIN CONTENT: Interactive Map, Weather Layer, Compact Wars & Newspapers -->
-			<div class="main">
-
-				<!-- INTERACTIVE MAP -->
-				<div class="dash-map-card">
-					<div class="dash-map-stage" id="dash-map-stage">
-						<img
-							id="dashboard-map-img"
-							class="dash-map-img"
-							src="/Meta_AI_939770306_30073334499023967_5152394596383976376_n_20261221_213035.webp"
-							alt="Peta Wilayah Glory Verse"
-							onerror="this.parentElement.classList.add('map-missing');"
-							onload="this.parentElement.classList.remove('map-missing');"
-						>
-						<div class="dash-map-fallback-note">
-							<span><i class="fa-regular fa-image" style="margin-right: 6px;"></i>Aset peta <b>/Meta_AI_939770306_30073334499023967_5152394596383976376_n_20261221_213035.webp</b> belum ditemukan di server ini.</span>
-						</div>
-
-						<!-- Weather & Season Layer (above map image, below clickable labels) -->
-						<div id="dash-map-tint" class="dash-map-tint"></div>
-						<div id="dash-map-fog" class="dash-map-fog"></div>
-						<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
-
-						<!-- Season & Weather Badge (top-left corner) -->
-						<div id="dash-weather-badge" class="dash-weather-badge">
-							<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
-							<span id="dash-weather-text">Memuat cuaca...</span>
-						</div>
-
-						<!-- Clickable Location Labels (percent coordinates attached to map) -->
-						<a href="/myfreefarm.html" class="dash-map-label" style="left: 28%; top: 27%;" title="Buka Farm">
-							<i class="fa-solid fa-wheat-awn"></i><span>Farm</span>
-						</a>
-						<a href="/my_companies.html" class="dash-map-label" style="left: 53%; top: 14%;" title="Buka Pabrik">
-							<i class="fa-solid fa-industry"></i><span>Pabrik</span>
-						</a>
-						<a href="/wars.html" class="dash-map-label" style="left: 86%; top: 32%;" title="Buka Arena War">
-							<i class="fa-solid fa-crosshairs"></i><span>Arena War</span>
-						</a>
-						<a href="/market_local.html" class="dash-map-label" style="left: 27%; top: 54%;" title="Buka Pasar">
-							<i class="fa-solid fa-store"></i><span>Pasar</span>
-						</a>
-						<button type="button" class="dash-map-label" data-coming-soon="Pelabuhan" style="left: 43%; top: 62%;" title="Pelabuhan (segera hadir)">
-							<i class="fa-solid fa-anchor"></i><span>Pelabuhan</span>
-						</button>
-						<a href="/country_taxes.html" class="dash-map-label" style="left: 72%; top: 68%;" title="Buka Gedung Pemerintahan">
-							<i class="fa-solid fa-landmark"></i><span>Gedung Pemerintahan</span>
-						</a>
-
-						<!-- Small Toast for "segera hadir" -->
-						<div id="dash-map-toast" class="dash-map-toast" role="status" aria-live="polite"></div>
-					</div>
-				</div>
-
-				<!-- COMPACT INFO BOXES SIDE BY SIDE: Perang Aktif & Koran & Berita Terbaru -->
-				<div class="dash-bottom-grid">
-					<!-- Perang Aktif -->
-					<div style="min-width: 0;">
-						<div class="dash-compact-head">
-							<h5 id="wars-header-title"><i class="fa-solid fa-crosshairs red" style="margin-right: 6px;"></i> Perang Aktif (0)</h5>
-							<select id="check_country_id" class="form-control" style="display: inline-block; width: auto; font-size: 11px; padding: 2px 6px; height: 26px;">
-								<option value="ALL">Semua Negara</option>
-								<option value="ID" selected>Indonesia</option>
-								<option value="PH">Philippines</option>
-								<option value="MY">Malaysia</option>
-								<option value="SG">Singapore</option>
-								<option value="US">United States</option>
-							</select>
-						</div>
-						<div class="well well-sm dash-compact-table-wrap">
-							<table class="table table-hover">
-								<thead>
-									<tr>
-										<th>Wilayah</th>
-										<th>ATK</th>
-										<th>DEF</th>
-										<th width="62">Status</th>
-										<th width="36" class="text-right">Aksi</th>
-									</tr>
-								</thead>
-								<tbody id="dashboard-wars-body">
-									<tr>
-										<td colspan="5" class="text-center" style="padding: 18px 10px; color: #88898b;">
-											<i class="fa-solid fa-shield-halved" style="font-size: 18px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
-											Belum ada perang aktif di database.<br>
-											<small style="color: var(--accent);">Data dimuat saat halaman di-refresh (F5)</small>
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
-
-					<!-- Koran & Berita Terbaru -->
-					<div style="min-width: 0;">
-						<div class="dash-compact-head">
-							<h5><i class="fa-solid fa-newspaper" style="margin-right: 6px;"></i> Koran &amp; Berita Terbaru</h5>
-						</div>
-						<div id="dashboard-newspapers" class="dash-compact-news">
-							<div class="well well-sm" style="text-align: center; padding: 18px 10px; color: #88898b; background: #ffffff;">
-								<i class="fa-solid fa-newspaper" style="font-size: 18px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
-								Belum ada koran diterbitkan saat ini.<br>
-								<small style="color: var(--accent);">Data dimuat saat halaman di-refresh (F5)</small>
-							</div>
+		<!-- Teman Saya & Shout Global -->
+		<div class="rightbar">
+			<div class="dash-social-grid">
+				<div>
+					<h6><i class="fa-solid fa-user-group" style="margin-right: 6px;"></i> Teman Saya</h6>
+					<div id="dashboard-friends">
+						<div class="well well-sm" style="text-align: center; padding: 16px 10px; color: #88898b; background: #ffffff; margin-bottom: 0;">
+							<i class="fa-solid fa-user-plus" style="font-size: 20px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
+							Belum ada teman yang ditambahkan.<br>
+							<a class="small" href="/leaderboard.html" style="color: var(--accent);">Jelajahi daftar pemain</a>
 						</div>
 					</div>
 				</div>
 
-			</div><!-- end .main -->
+				<div>
+					<h6><i class="fa-solid fa-bullhorn yellow" style="margin-right: 6px;"></i> Shout Global (Worldwide)</h6>
+					<div id="dashboard-worldwide-shouts">
+						<div class="well well-sm" style="text-align: center; padding: 16px 10px; color: #88898b; background: #ffffff;">
+							<i class="fa-solid fa-earth-americas" style="font-size: 20px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
+							Belum ada pesan shout global.<br>
+							<small style="color: #88898b;">Pesan global dari pemain lain akan muncul di sini.</small>
+						</div>
+					</div>
 
-			<!-- RIGHT SIDEBAR: Friends & Worldwide Shouts -->
-			<div class="rightbar">
-				<h6><i class="fa-solid fa-user-group" style="margin-right: 6px;"></i> Teman Saya</h6>
-				<div id="dashboard-friends">
-					<div class="well well-sm" style="text-align: center; padding: 16px 10px; color: #88898b; background: #ffffff;">
-						<i class="fa-solid fa-user-plus" style="font-size: 20px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
-						Belum ada teman yang ditambahkan.<br>
-						<a class="small" href="/leaderboard.html" style="color: var(--accent);">Jelajahi daftar pemain</a>
+					<!-- Worldwide Shout Form -->
+					<div class="well well-sm" style="background: #fafbfc; border-color: #ccd0d6; margin-top: 10px; margin-bottom: 0;">
+						<form id="form-worldwide-shout">
+							<label style="margin-top: 0; font-weight: 700; color: var(--text-dark);">Kirim Pesan Global</label>
+							<textarea id="worldwide_shout_text" maxlength="255" class="form-control" rows="2" placeholder="Pesan global untuk semua negara..."></textarea>
+							<button type="submit" class="btn btn-warning-bvl btn-block btn-sm" style="margin-top: 6px;">
+								<i class="fa-solid fa-paper-plane"></i> Kirim Shout Global
+							</button>
+							<small style="display: block; text-align: center; margin-top: 4px; color: var(--gold-dark); font-weight: 600;">*Biaya: 2 Gold per kirim</small>
+						</form>
 					</div>
 				</div>
+			</div>
+		</div><!-- end .rightbar -->
 
-				<h6 style="margin-top: 24px;"><i class="fa-solid fa-bullhorn yellow" style="margin-right: 6px;"></i> Shout Global (Worldwide)</h6>
-				<div id="dashboard-worldwide-shouts">
-					<div class="well well-sm" style="text-align: center; padding: 16px 10px; color: #88898b; background: #ffffff;">
-						<i class="fa-solid fa-earth-americas" style="font-size: 20px; display: block; margin-bottom: 6px; opacity: 0.5; color: var(--accent);"></i>
-						Belum ada pesan shout global.<br>
-						<small style="color: #88898b;">Pesan global dari pemain lain akan muncul di sini.</small>
-					</div>
-				</div>
-
-				<!-- Worldwide Shout Form -->
-				<div class="well well-sm" style="background: #fafbfc; border-color: #ccd0d6; margin-top: 10px;">
-					<form id="form-worldwide-shout">
-						<label style="margin-top: 0; font-weight: 700; color: var(--text-dark);">Kirim Pesan Global</label>
-						<textarea id="worldwide_shout_text" maxlength="255" class="form-control" rows="2" placeholder="Pesan global untuk semua negara..."></textarea>
-						<button type="submit" class="btn btn-warning-bvl btn-block btn-sm" style="margin-top: 6px;">
-							<i class="fa-solid fa-paper-plane"></i> Kirim Shout Global
-						</button>
-						<small style="display: block; text-align: center; margin-top: 4px; color: var(--gold-dark); font-weight: 600;">*Biaya: 2 Gold per kirim</small>
-					</form>
-				</div>
-			</div><!-- end .rightbar -->
-
-		</div><!-- end .dashboard-wrapper -->
-	</div><!-- end .container -->
+	</div><!-- end .dash-below-sections -->
 
 </div><!-- end .contents -->
 
@@ -842,12 +1208,98 @@ function showMapToast(msg) {
 	}, 2400);
 }
 
-var comingSoonBtns = document.querySelectorAll('.dash-map-label[data-coming-soon]');
-for (var ci = 0; ci < comingSoonBtns.length; ci++) {
-	comingSoonBtns[ci].addEventListener('click', function() {
-		showMapToast(this.getAttribute('data-coming-soon') + ' — segera hadir');
+// Drag-vs-click guard: cancel map label click if the user drags/pans the screen
+(function setupMapLabelDragGuard() {
+	var DRAG_THRESHOLD = 8;
+	var activeEl = null;
+	var startX = 0;
+	var startY = 0;
+	var moved = false;
+
+	function beginTrack(el, x, y) {
+		activeEl = el;
+		startX = x;
+		startY = y;
+		moved = false;
+	}
+
+	function checkMove(x, y) {
+		if (!activeEl || moved) return;
+		var dx = x - startX;
+		var dy = y - startY;
+		if (Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+			moved = true;
+		}
+	}
+
+	var labels = document.querySelectorAll('.dash-map-label');
+	for (var i = 0; i < labels.length; i++) {
+		(function(el) {
+			el.addEventListener('pointerdown', function(e) {
+				beginTrack(el, e.clientX, e.clientY);
+			}, { passive: true });
+			el.addEventListener('touchstart', function(e) {
+				if (e.touches && e.touches[0]) {
+					beginTrack(el, e.touches[0].clientX, e.touches[0].clientY);
+				}
+			}, { passive: true });
+			el.addEventListener('click', function(e) {
+				if (moved) {
+					e.preventDefault();
+					e.stopPropagation();
+					moved = false;
+					activeEl = null;
+					return;
+				}
+				activeEl = null;
+				var comingSoon = el.getAttribute('data-coming-soon');
+				if (comingSoon) {
+					e.preventDefault();
+					showMapToast(comingSoon + ' — segera hadir');
+				}
+			});
+		})(labels[i]);
+	}
+
+	window.addEventListener('pointermove', function(e) {
+		checkMove(e.clientX, e.clientY);
+	}, { passive: true });
+	window.addEventListener('touchmove', function(e) {
+		if (e.touches && e.touches[0]) {
+			checkMove(e.touches[0].clientX, e.touches[0].clientY);
+		}
+	}, { passive: true });
+	window.addEventListener('scroll', function() {
+		if (activeEl) moved = true;
+	}, { passive: true });
+	window.addEventListener('pointercancel', function() {
+		moved = true;
+	}, { passive: true });
+})();
+
+// Allow tap/click to toggle dropdown menus inside floating topnav (useful on touchscreens)
+(function setupTopnavTapToggle() {
+	var navItems = document.querySelectorAll('.foe-hud-top .topnav-nav > li');
+	for (var i = 0; i < navItems.length; i++) {
+		(function(li) {
+			var trigger = li.querySelector(':scope > a');
+			var menu = li.querySelector(':scope > .dropdown-menu');
+			if (!trigger || !menu) return;
+			trigger.addEventListener('click', function(e) {
+				if (!trigger.getAttribute('href')) {
+					e.preventDefault();
+					e.stopPropagation();
+					var wasOpen = li.classList.contains('is-open');
+					for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove('is-open');
+					if (!wasOpen) li.classList.add('is-open');
+				}
+			});
+		})(navItems[i]);
+	}
+	document.addEventListener('click', function() {
+		for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove('is-open');
 	});
-}
+})();
 
 function displaytime() {
 	var now = new Date();
