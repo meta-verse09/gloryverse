@@ -245,6 +245,52 @@
 			font-size: 13px;
 		}
 
+		/* Walking Villager Sprite: above weather/map, below labels & HUD */
+		.dash-warga-actor {
+			position: absolute;
+			left: 25%;
+			top: 42%;
+			z-index: 3;
+			pointer-events: none;
+			user-select: none;
+			-webkit-user-drag: none;
+			transform: translate(-50%, -100%);
+			will-change: left, top;
+		}
+
+		.dash-warga-shadow {
+			position: absolute;
+			left: 50%;
+			bottom: -3px;
+			width: 30px;
+			height: 9px;
+			transform: translateX(-50%);
+			border-radius: 50%;
+			background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.48) 0%, rgba(15, 23, 42, 0.2) 50%, rgba(15, 23, 42, 0) 78%);
+			pointer-events: none;
+			will-change: transform, opacity;
+		}
+
+		.dash-warga-bob {
+			position: relative;
+			transform-origin: center bottom;
+			will-change: transform;
+			pointer-events: none;
+		}
+
+		.dash-warga-img {
+			display: block;
+			width: 89px;
+			height: 89px;
+			margin-bottom: -17px;
+			object-fit: contain;
+			pointer-events: none;
+			user-select: none;
+			-webkit-user-drag: none;
+			transform-origin: center bottom;
+			will-change: transform;
+		}
+
 		/* Clickable Map Building Labels */
 		.dash-map-label {
 			position: absolute;
@@ -743,6 +789,14 @@
 				<div id="dash-map-fog" class="dash-map-fog"></div>
 				<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
 
+				<!-- Walking Villager (above weather/map, below labels & HUD panels) -->
+				<div id="dash-warga-actor" class="dash-warga-actor" aria-hidden="true">
+					<span id="dash-warga-shadow" class="dash-warga-shadow"></span>
+					<div id="dash-warga-bob" class="dash-warga-bob">
+						<img id="dash-warga-img" class="dash-warga-img" src="/img/warga-jalan.png" alt="">
+					</div>
+				</div>
+
 				<!-- Season & Weather Badge -->
 				<div id="dash-weather-badge" class="dash-weather-badge">
 					<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
@@ -1209,6 +1263,133 @@ function showMapToast(msg) {
 }
 
 // Drag-vs-click guard: cancel map label click if the user drags/pans the screen
+(function setupWargaWalker() {
+	var actor = document.getElementById('dash-warga-actor');
+	var bobEl = document.getElementById('dash-warga-bob');
+	var imgEl = document.getElementById('dash-warga-img');
+	var shadowEl = document.getElementById('dash-warga-shadow');
+	if (!actor || !bobEl || !imgEl || !shadowEl) return;
+
+	// Road centerline waypoints (%) from Pasar -> stone arch bridge -> Gedung Pemerintahan
+	var path = [
+		{ x: 25.0, y: 45.8 },
+		{ x: 32.0, y: 42.2 },
+		{ x: 39.5, y: 37.8 },
+		{ x: 47.0, y: 34.5 },
+		{ x: 51.0, y: 38.8 },
+		{ x: 55.5, y: 41.0 },
+		{ x: 60.5, y: 44.5 },
+		{ x: 69.0, y: 50.0 },
+		{ x: 77.5, y: 56.0 }
+	];
+
+	// Precompute cumulative segment lengths in map-scaled aspect space (1280 x 960 -> 4:3)
+	var MAP_W = 1280;
+	var MAP_H = 960;
+	var cum = [0];
+	var totalLen = 0;
+	for (var i = 1; i < path.length; i++) {
+		var dx = (path[i].x - path[i - 1].x) * 0.01 * MAP_W;
+		var dy = (path[i].y - path[i - 1].y) * 0.01 * MAP_H;
+		totalLen += Math.hypot(dx, dy);
+		cum.push(totalLen);
+	}
+
+	var speedPxPerSec = 42; // gentle, natural walking pace
+	var dist = 0;
+	var dir = 1; // 1 = forward (Pasar -> Gedung), -1 = return (Gedung -> Pasar)
+	var stridePhase = 0;
+	var rafId = null;
+	var lastTs = 0;
+
+	function samplePoint(d) {
+		if (d <= 0) return { x: path[0].x, y: path[0].y, dx: path[1].x - path[0].x };
+		if (d >= totalLen) {
+			var n = path.length - 1;
+			return { x: path[n].x, y: path[n].y, dx: path[n].x - path[n - 1].x };
+		}
+		for (var i = 1; i < cum.length; i++) {
+			if (d <= cum[i]) {
+				var segLen = cum[i] - cum[i - 1];
+				var t = segLen > 0 ? (d - cum[i - 1]) / segLen : 0;
+				return {
+					x: path[i - 1].x + (path[i].x - path[i - 1].x) * t,
+					y: path[i - 1].y + (path[i].y - path[i - 1].y) * t,
+					dx: (path[i].x - path[i - 1].x) * dir
+				};
+			}
+		}
+		return { x: path[0].x, y: path[0].y, dx: 1 };
+	}
+
+	function render() {
+		var pt = samplePoint(dist);
+		actor.style.left = pt.x.toFixed(2) + '%';
+		actor.style.top = pt.y.toFixed(2) + '%';
+
+		var facing = dir >= 0 ? 1 : -1;
+		imgEl.style.transform = 'scaleX(' + facing + ')';
+
+		var lift = Math.abs(Math.sin(stridePhase));
+		var bobY = -(lift * 4.5);
+		var tiltDeg = Math.sin(stridePhase) * 3.8;
+		bobEl.style.transform = 'translateY(' + bobY.toFixed(2) + 'px) rotate(' + tiltDeg.toFixed(2) + 'deg)';
+
+		var shadowScale = 1 - lift * 0.22;
+		shadowEl.style.transform = 'translateX(-50%) scale(' + shadowScale.toFixed(2) + ')';
+		shadowEl.style.opacity = (0.95 - lift * 0.3).toFixed(2);
+	}
+
+	function step(ts) {
+		if (document.hidden) {
+			rafId = null;
+			return;
+		}
+		if (!lastTs) lastTs = ts;
+		var dt = Math.min(0.1, (ts - lastTs) / 1000);
+		lastTs = ts;
+
+		var move = speedPxPerSec * dt;
+		dist += dir * move;
+		stridePhase += move * 0.22;
+
+		if (dist >= totalLen) {
+			dist = totalLen;
+			dir = -1;
+		} else if (dist <= 0) {
+			dist = 0;
+			dir = 1;
+		}
+
+		render();
+		rafId = requestAnimationFrame(step);
+	}
+
+	function start() {
+		if (rafId !== null || document.hidden) return;
+		lastTs = 0;
+		rafId = requestAnimationFrame(step);
+	}
+
+	function stop() {
+		if (rafId !== null) {
+			cancelAnimationFrame(rafId);
+			rafId = null;
+		}
+	}
+
+	document.addEventListener('visibilitychange', function() {
+		if (document.hidden) {
+			stop();
+		} else {
+			start();
+		}
+	});
+
+	render();
+	start();
+})();
+
 (function setupMapLabelDragGuard() {
 	var DRAG_THRESHOLD = 8;
 	var activeEl = null;
