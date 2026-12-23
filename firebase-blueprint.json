@@ -31,6 +31,16 @@
         "engineering_skill": { "type": "number" },
         "writing_aesthetics_skill": { "type": "number" },
         "extraction_skill": { "type": "number" },
+        "economic_score": { "type": "number" },
+        "org_bonus": { "type": "number" },
+        "diamond": { "type": "number" },
+        "citizenship_code": { "type": "string", "maxLength": 5 },
+        "citizenship_country_id": { "type": "string", "maxLength": 64 },
+        "citizenship_changed_at": { "type": "string", "maxLength": 64 },
+        "current_region_id": { "type": "string", "maxLength": 64 },
+        "last_shift_utc_date": { "type": "string", "maxLength": 10 },
+        "last_shift_id": { "type": "string", "maxLength": 128 },
+        "last_shift_at": { "type": "string", "maxLength": 64 },
         "created_at": { "type": "string", "maxLength": 64 },
         "updated_at": { "type": "string", "maxLength": 64 }
       },
@@ -38,12 +48,15 @@
     },
     "CountryRanking": {
       "title": "CountryRanking",
-      "description": "Ranking data for countries in Glory Verse",
+      "description": "Country master and ranking data in Glory Verse (scales to 195 countries)",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "maxLength": 50 },
+        "id": { "type": "string", "maxLength": 64 },
         "name": { "type": "string", "maxLength": 60 },
         "country_code": { "type": "string", "maxLength": 5 },
+        "capitalRegionId": { "type": "string", "maxLength": 64 },
+        "countryBonus": { "type": "number" },
+        "isTestCountry": { "type": "boolean" },
         "work_bonus": { "type": "number" },
         "jobs": { "type": "number" },
         "citizens": { "type": "number" },
@@ -249,6 +262,173 @@
         "updated_at": { "type": "string", "maxLength": 64 }
       },
       "required": ["id", "country_code", "country_name", "proposer_uid", "proposer_username", "work_tax_pct", "vat_tax_pct", "import_tax_pct", "ideology_name", "status", "created_at"]
+    },
+    "Region": {
+      "title": "Region",
+      "description": "Region belonging to a country (scales to 1,950 regions)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "countryId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "regionType": { "type": "string", "enum": ["capital", "regular"] },
+        "isCapital": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "countryId", "name", "regionType", "isCapital", "active"]
+    },
+    "RegionResource": {
+      "title": "RegionResource",
+      "description": "Natural resource stock pool per region (shared across all companies in that region)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "countryId": { "type": "string", "maxLength": 64 },
+        "regionId": { "type": "string", "maxLength": 64 },
+        "resourceType": { "type": "string", "maxLength": 40 },
+        "maxStock": { "type": "number" },
+        "stockRemaining": { "type": "number" },
+        "lastResetUtcDate": { "type": "string", "maxLength": 10 },
+        "lastShiftId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "countryId", "regionId", "resourceType", "maxStock", "stockRemaining", "lastResetUtcDate", "lastShiftId"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Player-owned company operating workplaces and holding treasury & inventory",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "owner_uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "countryId": { "type": "string", "maxLength": 64 },
+        "homeRegionId": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 40 },
+        "resourceType": { "type": "string", "maxLength": 40 },
+        "balanceGold": { "type": "number" },
+        "diamondBalance": { "type": "number" },
+        "hourlyWageGold": { "type": "number" },
+        "active": { "type": "boolean" },
+        "lastShiftId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "owner_uid", "name", "countryId", "homeRegionId", "resourceType", "balanceGold", "hourlyWageGold", "active"]
+    },
+    "CompanyBranch": {
+      "title": "CompanyBranch",
+      "description": "Company branch license and operating status in a specific region",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "countryId": { "type": "string", "maxLength": 64 },
+        "regionId": { "type": "string", "maxLength": 64 },
+        "isCapital": { "type": "boolean" },
+        "branchLicensePaid": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "companyId", "countryId", "regionId", "isCapital", "active"]
+    },
+    "Workplace": {
+      "title": "Workplace",
+      "description": "Active production workplace slot tied to a company branch and region resource",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "countryId": { "type": "string", "maxLength": 64 },
+        "regionId": { "type": "string", "maxLength": 64 },
+        "regionResourceId": { "type": "string", "maxLength": 128 },
+        "licenseId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 40 },
+        "resourceType": { "type": "string", "maxLength": 40 },
+        "skillKey": { "type": "string", "maxLength": 40 },
+        "baseOutput": { "type": "number" },
+        "hourlyWageGold": { "type": "number" },
+        "shiftHours": { "type": "number" },
+        "maxWorkersPerDay": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "companyId", "branchId", "countryId", "regionId", "regionResourceId", "licenseId", "category", "resourceType", "skillKey", "baseOutput", "hourlyWageGold", "shiftHours", "active"]
+    },
+    "ProductionLicense": {
+      "title": "ProductionLicense",
+      "description": "Shared production quota license (500 units per 1 Diamond) per company and resource type",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "resourceType": { "type": "string", "maxLength": 40 },
+        "quotaTotal": { "type": "number" },
+        "quotaRemaining": { "type": "number" },
+        "priceDiamond": { "type": "number" },
+        "active": { "type": "boolean" },
+        "lastShiftId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "companyId", "resourceType", "quotaTotal", "quotaRemaining", "active", "lastShiftId"]
+    },
+    "WorkShift": {
+      "title": "WorkShift",
+      "description": "Immutable completed work shift record verified atomically with stock, quota, inventory, and wage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "workerUid": { "type": "string", "maxLength": 128 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "workplaceId": { "type": "string", "maxLength": 128 },
+        "countryId": { "type": "string", "maxLength": 64 },
+        "regionId": { "type": "string", "maxLength": 64 },
+        "regionResourceId": { "type": "string", "maxLength": 128 },
+        "licenseId": { "type": "string", "maxLength": 128 },
+        "inventoryId": { "type": "string", "maxLength": 128 },
+        "resourceType": { "type": "string", "maxLength": 40 },
+        "skillKey": { "type": "string", "maxLength": 40 },
+        "utcDate": { "type": "string", "maxLength": 10 },
+        "shiftSlot": { "type": "number" },
+        "shiftHours": { "type": "number" },
+        "energyBefore": { "type": "number" },
+        "economicScoreBefore": { "type": "number" },
+        "skillBefore": { "type": "number" },
+        "countryBonus": { "type": "number" },
+        "orgBonus": { "type": "number" },
+        "stockBefore": { "type": "number" },
+        "quotaBefore": { "type": "number" },
+        "hourlyWageGold": { "type": "number" },
+        "prodPct": { "type": "number" },
+        "formulaOutput": { "type": "number" },
+        "actualOutput": { "type": "number" },
+        "wagePaidGold": { "type": "number" },
+        "stockAfter": { "type": "number" },
+        "quotaAfter": { "type": "number" },
+        "status": { "type": "string", "enum": ["completed"] },
+        "startedAt": { "type": "string", "maxLength": 64 },
+        "completedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "workerUid", "companyId", "branchId", "workplaceId", "countryId", "regionId", "regionResourceId", "licenseId", "inventoryId", "resourceType", "skillKey", "utcDate", "shiftSlot", "shiftHours", "energyBefore", "economicScoreBefore", "skillBefore", "countryBonus", "orgBonus", "stockBefore", "quotaBefore", "hourlyWageGold", "prodPct", "formulaOutput", "actualOutput", "wagePaidGold", "stockAfter", "quotaAfter", "status", "startedAt", "completedAt"]
+    },
+    "CompanyInventory": {
+      "title": "CompanyInventory",
+      "description": "Accumulated produced resources belonging to a company",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "resourceType": { "type": "string", "maxLength": 40 },
+        "quantity": { "type": "number" },
+        "lastShiftId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "companyId", "resourceType", "quantity", "lastShiftId"]
     }
   },
   "firestore": {
@@ -274,7 +454,39 @@
     },
     "/countries/{countryId}": {
       "schema": { "$ref": "#/entities/CountryRanking" },
-      "description": "Country ranking and job statistics"
+      "description": "Country master, bonus, and ranking statistics"
+    },
+    "/regions/{regionId}": {
+      "schema": { "$ref": "#/entities/Region" },
+      "description": "Regions belonging to countries"
+    },
+    "/regionResources/{regionResourceId}": {
+      "schema": { "$ref": "#/entities/RegionResource" },
+      "description": "Regional natural resource stock pools"
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Companies operating production workplaces"
+    },
+    "/companyBranches/{branchId}": {
+      "schema": { "$ref": "#/entities/CompanyBranch" },
+      "description": "Company branches licensed in specific regions"
+    },
+    "/workplaces/{workplaceId}": {
+      "schema": { "$ref": "#/entities/Workplace" },
+      "description": "Active production workplaces for workers"
+    },
+    "/productionLicenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/ProductionLicense" },
+      "description": "Shared production quota licenses per company and resource"
+    },
+    "/workShifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/WorkShift" },
+      "description": "Immutable completed work shift records with idempotent keys"
+    },
+    "/companyInventory/{inventoryId}": {
+      "schema": { "$ref": "#/entities/CompanyInventory" },
+      "description": "Company resource inventory updated atomically by work shifts"
     },
     "/country_taxes/{countryId}": {
       "schema": { "$ref": "#/entities/CountryTax" },

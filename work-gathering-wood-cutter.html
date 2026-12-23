@@ -770,7 +770,7 @@
 
 					<div class="wc-hud-meter">
 						<div class="wc-hud-meter-top">
-							<span>Stok Wood: <b id="wc-hud-wood">50,00</b> / <span id="wc-hud-target">50</span> unit (<span id="wc-hud-prod">70,00%</span>)</span>
+							<span>Stok Wood: <b id="wc-hud-wood">50,00</b> / <span id="wc-hud-target">50</span> unit (<span id="wc-hud-prod">45,00%</span>)</span>
 							<span id="wc-hud-status">50 pohon berdiri</span>
 						</div>
 						<div class="wc-progress-track">
@@ -975,27 +975,47 @@
 				</div>
 			</div>
 
+			<!-- Transaction Status / Seed / Feedback Banner -->
+			<div id="wc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
+			<div id="wc-seed-bar" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; border:1px dashed #e4be5b; background:#fef9e7; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; color:#5c3a06;">
+				<span><i class="fa-solid fa-database" style="margin-right:6px;"></i> Data percobaan <b>Wood Cutter</b> belum ada di Firestore. Klik tombol ini sekali (akun admin) untuk membuat negara uji, region Capital (50 Wood), region biasa (15 Wood), company, branch, workplace, dan licence (kuota 500).</span>
+				<button type="button" id="wc-btn-seed" class="btn btn-warning-bvl btn-sm" style="white-space:nowrap;">
+					<i class="fa-solid fa-seedling"></i> Siapkan Data Percobaan
+				</button>
+			</div>
+
 			<!-- Productivity & Wood Yield Calculation Panel -->
 			<div class="wc-calc-panel" id="wc-calc-panel">
 				<div class="wc-calc-card">
 					<h5>
 						<span><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Produktivitas Pemain &amp; Rumus Wood</span>
-						<span class="label label-success" id="wc-calc-prod-badge" style="font-size: 11.5px;">PROD: 70,00%</span>
+						<span class="label label-success" id="wc-calc-prod-badge" style="font-size: 11.5px;">PROD: 45,00%</span>
 					</h5>
 					<div class="wc-formula-box">
 						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (SkillGathering &times; 0.25) + BonusNegara + BonusOrg<br>
-						Hasil Wood = 10 &times; (PROD / 100) &times; (StokResourceRegion / 100)
+						HasilRumus = 10 &times; (PROD / 100) &times; (StokResourceRegion / 100) &bull; HasilAktual = min(HasilRumus, Stok, Kuota)
 					</div>
 					<div class="wc-calc-grid">
 						<div class="wc-metric-chip"><span>Energy</span><b id="wc-m-energy">100%</b></div>
 						<div class="wc-metric-chip"><span>Economic</span><b id="wc-m-eco">0</b></div>
-						<div class="wc-metric-chip"><span>Skill Gather</span><b id="wc-m-skill">100</b></div>
+						<div class="wc-metric-chip"><span>Skill Gather</span><b id="wc-m-skill">0</b></div>
 						<div class="wc-metric-chip"><span>Bonus Negara</span><b id="wc-m-bcountry">0%</b></div>
 						<div class="wc-metric-chip"><span>Bonus Org</span><b id="wc-m-borg">0%</b></div>
 						<div class="wc-metric-chip is-base"><span>Kemampuan Dasar</span><b>10 Wood/shift</b></div>
 					</div>
-					<div class="small" style="color: #64748b; margin-top: 8px;">
-						<b>50 Wood</b> di capital dan <b>15 Wood</b> di region biasa adalah total persediaan resource region, bukan hasil maksimal satu pekerja. Stok direset otomatis kembali ke 50 / 15 setiap pergantian hari server (UTC).
+					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; font-size:11.5px; color:#334155;">
+						<span><i class="fa-solid fa-file-contract" style="color:#0f766e; margin-right:4px;"></i> Kuota Licence Wood: <b id="wc-lic-quota">-</b> / 500</span>
+						<span><i class="fa-solid fa-boxes-stacked" style="color:#b45309; margin-right:4px;"></i> Inventaris Company: <b id="wc-comp-inv">-</b> Wood</span>
+						<span><i class="fa-solid fa-coins" style="color:#ca8a04; margin-right:4px;"></i> Saldo Company: <b id="wc-comp-bal">-</b> Gold</span>
+						<span><i class="fa-regular fa-clock" style="color:#2563eb; margin-right:4px;"></i> Shift UTC: <b id="wc-utc-shifts">0/2</b></span>
+					</div>
+					<div id="wc-owner-wage-row" style="display:none; align-items:center; gap:8px; margin-top:7px; font-size:11.5px; color:#334155;">
+						<label for="wc-owner-wage-input" style="margin:0; font-weight:700;">Atur Upah/Jam (Pemilik):</label>
+						<input type="number" step="0.1" min="0" max="10000" id="wc-owner-wage-input" class="form-control" style="width:90px; height:26px; padding:2px 6px; font-size:12px;">
+						<button type="button" id="wc-btn-save-wage" class="btn btn-default btn-sm" style="padding:3px 9px;">Simpan Upah</button>
+					</div>
+					<div class="small" style="color: #64748b; margin-top: 7px;">
+						<b>Data asli dari Firestore</b> (tahap Starter Tier: transaksi Firestore + <code>firestore.rules</code> ketat). Angka desimal stok &amp; kuota disimpan apa adanya.
 					</div>
 				</div>
 
@@ -1007,32 +1027,37 @@
 
 					<div class="wc-stock-box is-active" id="wc-cmp-capital">
 						<div class="wc-stock-head">
-							<b>Stok Wood Capital</b>
-							<b id="wc-cmp-capital-stock">50 unit (tersedia 50,00)</b>
+							<b>Stok Wood Capital <span id="wc-loc-badge-capital" class="small" style="font-weight:600; color:#0f766e;"></span></b>
+							<b id="wc-cmp-capital-stock">- / 50 unit</b>
 						</div>
 						<div class="wc-stock-line">
 							<span>Perkiraan hasil kamu di capital</span>
-							<b id="wc-cmp-capital-yield">3,50 Wood (3 pohon tumbang)</b>
+							<b id="wc-cmp-capital-yield">-</b>
 						</div>
 						<div class="wc-stock-line" id="wc-cmp-capital-rem-row">
 							<span>Stok tersisa setelah kamu bekerja</span>
-							<b id="wc-cmp-capital-rem">46,50 unit (47 pohon sisa)</b>
+							<b id="wc-cmp-capital-rem">-</b>
 						</div>
 					</div>
 
 					<div class="wc-stock-box" id="wc-cmp-region">
 						<div class="wc-stock-head">
-							<b>Stok Wood Region Biasa</b>
-							<b id="wc-cmp-region-stock">15 unit (tersedia 15,00)</b>
+							<b>Stok Wood Region Biasa <span id="wc-loc-badge-region" class="small" style="font-weight:600; color:#0f766e;"></span></b>
+							<b id="wc-cmp-region-stock">- / 15 unit</b>
 						</div>
 						<div class="wc-stock-line">
 							<span>Perkiraan hasil kamu di region biasa</span>
-							<b id="wc-cmp-region-yield">1,05 Wood (1 pohon tumbang)</b>
+							<b id="wc-cmp-region-yield">-</b>
 						</div>
 						<div class="wc-stock-line" id="wc-cmp-region-rem-row">
 							<span>Stok tersisa setelah kamu bekerja</span>
-							<b id="wc-cmp-region-rem">13,95 unit (14 pohon sisa)</b>
+							<b id="wc-cmp-region-rem">-</b>
 						</div>
+					</div>
+
+					<div id="wc-travel-row" style="display:none; align-items:center; justify-content:space-between; gap:8px; margin-top:7px; padding:6px 9px; border-radius:6px; background:#eff6ff; border:1px solid #bfdbfe; font-size:11.5px; color:#1e3a8a;">
+						<span id="wc-travel-text">Posisi Anda belum di region ini.</span>
+						<button type="button" id="wc-btn-travel" class="btn btn-default btn-sm" style="padding:2px 9px; font-size:11px;">Pindah Region</button>
 					</div>
 				</div>
 			</div>
@@ -1204,9 +1229,29 @@ document.getElementById("btn-manual-refresh").addEventListener("click", function
 </script>
 
 <script type="module">
+/*
+ * TODO: MIGRATION_TO_ADMIN_SDK
+ * Saat Glory Verse pindah dari Google-hosted Starter Tier ke project Firebase milik sendiri,
+ * pindahkan panggilan executeWorkShift() ke endpoint backend server (Firebase Admin SDK)
+ * tanpa mengubah rumus atau struktur koleksi Firestore.
+ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import { getFirestore, doc, getDoc, updateDoc, collection, query, getDocs, limit, addDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import {
+	PRODUCTION_CONSTANTS,
+	SEED_IDS,
+	round2,
+	fmtId,
+	getUtcDateString,
+	testFirestoreConnection,
+	calculateProduction,
+	loadProductionState,
+	seedWoodCutterTestData,
+	updateWorkplaceHourlyWage,
+	travelPlayerToRegion,
+	executeWorkShift
+} from "/js/production-engine.js";
 
 const SUBFIELD_NAME = "Wood Cutter";
 const SUBFIELD_ICON = "fa-tree";
@@ -1295,108 +1340,201 @@ function renderGuestState() {
 }
 
 let lastLoadedJobs = null;
+let prodSnapshot = null;
+
+function showTxAlert(type, htmlMsg) {
+	const box = document.getElementById("wc-tx-alert");
+	if (!box) return;
+	const styles = {
+		success: { bg: "#ecfdf5", bd: "#6ee7b7", fg: "#065f46" },
+		error:   { bg: "#fef2f2", bd: "#fca5a5", fg: "#991b1b" },
+		info:    { bg: "#eff6ff", bd: "#93c5fd", fg: "#1e3a8a" }
+	};
+	const s = styles[type] || styles.info;
+	box.style.display = "block";
+	box.style.background = s.bg;
+	box.style.borderColor = s.bd;
+	box.style.color = s.fg;
+	box.innerHTML = htmlMsg;
+}
+
+function getActiveWorkplaceData(modeKey) {
+	if (!prodSnapshot || !prodSnapshot.seeded) return null;
+	return prodSnapshot.regions?.[modeKey] || null;
+}
 
 function renderSubfieldJobsTable(jobs) {
 	const tbody = document.getElementById("subfield-jobs-body");
 	const countBadge = document.getElementById("jobs-count-badge");
-	if (countBadge) countBadge.textContent = `${jobs.length} Lowongan Aktif`;
 	if (!tbody) return;
 
-	if (jobs.length === 0) {
+	const metrics = wcCalcMetrics(wcState.stats);
+	const prod = metrics.prod;
+	const rows = [];
+
+	// Primary rows from real Firestore production engine workplaces
+	if (prodSnapshot && prodSnapshot.seeded) {
+		["capital", "region"].forEach((modeKey) => {
+			const slot = prodSnapshot.regions[modeKey];
+			if (!slot || !slot.workplace || !slot.resource) return;
+			const wp = slot.workplace;
+			const rr = slot.resource;
+			const reg = slot.region;
+			const br = slot.branch;
+			const lic = prodSnapshot.license;
+			const comp = prodSnapshot.company;
+
+			const stockVal = Number(rr.stockRemaining ?? 0);
+			const quotaVal = Number(lic?.quotaRemaining ?? 0);
+			const hourlyWage = Number(wp.hourlyWageGold ?? 0);
+			const est = calculateProduction({
+				energy: wcState.stats.energy,
+				economicScore: wcState.stats.eco,
+				skill: wcState.stats.skill,
+				countryBonus: wcState.stats.bonusCountry,
+				orgBonus: wcState.stats.bonusOrg,
+				baseOutput: Number(wp.baseOutput || 10),
+				regionStock: stockVal,
+				licenseQuota: quotaVal,
+				hourlyWageGold: hourlyWage
+			});
+
+			const compName = comp?.name || "Nusantara Timber Co.";
+			const regionLabel = reg?.name || (modeKey === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
+			const isOutOfStock = stockVal <= 0;
+			const isOutOfQuota = quotaVal <= 0;
+			const isBranchOff = !br || br.active !== true;
+			const isWpOff = wp.active !== true;
+			const lowEnergy = wcState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
+			const usedToday = wcState.shiftsTodayCount;
+			const maxReached = usedToday >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
+			const wrongRegion = !!(currentUserProfile?.current_region_id && currentUserProfile.current_region_id !== wp.regionId);
+
+			let btnHtml = `<button class="btn btn-warning-bvl btn-sm btn-work-engine" data-workplace-id="${escapeHtml(wp.id)}" data-mode="${modeKey}" ${(wcState.txInFlight || wcState.animating || isOutOfStock || isOutOfQuota || isBranchOff || isWpOff || lowEnergy || maxReached) ? "disabled" : ""}><i class='fa-solid fa-hammer'></i> Kerja</button>`;
+			if (isOutOfStock) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Resource region habis">Stok Habis</button>`;
+			else if (isOutOfQuota) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Kuota licence produksi habis">Kuota Habis</button>`;
+			else if (isBranchOff || isWpOff) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Branch/workplace tidak aktif">Nonaktif</button>`;
+			else if (wrongRegion) btnHtml = `<button class="btn btn-default btn-sm btn-travel-inline" data-region-id="${escapeHtml(wp.regionId)}" data-region-name="${escapeHtml(regionLabel)}">Pindah</button>`;
+
+			rows.push(`
+				<tr>
+					<td>
+						<div class="job-employer-cell">
+							<img src="/img/logo-site.png" class="job-employer-avatar" onerror="this.src='/img/logo-site.png'">
+							<div>
+								<b>${escapeHtml(compName)}</b>
+								<span class="label ${modeKey === "capital" ? "label-warning" : "label-info"}" style="padding:1px 5px; font-size:9.5px; margin-left:4px;">${modeKey === "capital" ? "CAPITAL" : "REGION"}</span><br>
+								<span class="small" style="color: var(--muted);">
+									${escapeHtml(regionLabel)} &bull; Kuota Licence: <b>${fmtId(quotaVal)}</b>/500
+								</span>
+							</div>
+						</div>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<b style="color:${isOutOfStock ? "#b91c1c" : "#0f172a"};">${fmtId(stockVal)}</b><br>
+						<span class="small" style="color:${isOutOfStock ? "#b91c1c" : "var(--muted)"};">${isOutOfStock ? "Resource habis" : `/ ${rr.maxStock} unit`}</span>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<b style="color:#3f6212;">${fmtId(est.actualOutput)}</b><br>
+						<span class="small" style="color:var(--muted);">Wood (${Math.floor(est.actualOutput)} pohon)</span>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<b style="font-size:13px; color:var(--gold-dark);">${fmtId(hourlyWage)}</b><br>
+						<span class="small" style="color:var(--muted);">Gold / Jam</span>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<b style="font-size:13px; color:#0f766e;">${fmtId(est.wagePaidGold)}</b><br>
+						<span class="small" style="color:var(--muted);">Gold (4 jam)</span>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">4 jam</td>
+					<td class="text-center" style="vertical-align: middle;">-</td>
+					<td class="text-center" style="vertical-align: middle;">-</td>
+					<td class="text-center" style="vertical-align: middle;">${btnHtml}</td>
+				</tr>
+			`);
+		});
+	}
+
+	// Include any legacy jobs collection rows below without touching them
+	if (Array.isArray(jobs) && jobs.length > 0) {
+		jobs.forEach((j) => {
+			const isCap = j.is_capital === true || String(j.region_type || "").toLowerCase() === "capital";
+			const isReg = j.is_capital === false || String(j.region_type || "").toLowerCase() === "region";
+			const rawStock = j.resource_stock ?? j.resource_amount ?? j.resource_qty ?? j.quantity;
+			const stockVal = (rawStock !== undefined && rawStock !== null && rawStock !== "" && !isNaN(Number(rawStock)))
+				? Math.max(0, Number(rawStock))
+				: (isCap ? wcState.stocks.capital : (isReg ? wcState.stocks.region : null));
+			const estYieldVal = stockVal !== null ? wcCalcSingleWorkerYield(prod, stockVal) : null;
+			const rawHourlyWage = j.hourly_wage ?? j.wage_per_hour ?? j.wage;
+			const hourlyWageVal = (rawHourlyWage !== undefined && rawHourlyWage !== null && rawHourlyWage !== "" && !isNaN(Number(rawHourlyWage)))
+				? Number(rawHourlyWage) : null;
+			const estPayVal = hourlyWageVal !== null ? round2(hourlyWageVal * 4 * prod / 100) : null;
+
+			rows.push(`
+				<tr>
+					<td>
+						<div class="job-employer-cell">
+							<img src="${escapeHtml(j.employer_avatar || "/img/logo-site.png")}" class="job-employer-avatar" onerror="this.src='/img/logo-site.png'">
+							<div>
+								<b>${escapeHtml(j.company_name || "-")}</b><br>
+								<span class="small" style="color: var(--muted);">
+									Pemilik: ${escapeHtml(j.employer_name || "-")}
+									${j.country_code ? `<span class="label label-light" style="padding: 1px 5px; font-size: 10px; margin-left: 4px;">${escapeHtml(j.country_code)}</span>` : ""}
+								</span>
+							</div>
+						</div>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">${stockVal !== null ? `<b>${fmtId(stockVal)}</b>` : "-"}</td>
+					<td class="text-center" style="vertical-align: middle;">${estYieldVal !== null ? `<b>${fmtId(estYieldVal)}</b><br><span class="small">Wood</span>` : "-"}</td>
+					<td class="text-center" style="vertical-align: middle;">${hourlyWageVal !== null ? `<b>${fmtId(hourlyWageVal)}</b><br><span class="small">Gold / Jam</span>` : "-"}</td>
+					<td class="text-center" style="vertical-align: middle;">${estPayVal !== null ? `<b>${fmtId(estPayVal)}</b><br><span class="small">Gold (4 jam)</span>` : "-"}</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.duration_hours ?? j.work_duration ?? j.shift_hours ?? j.duration)}</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.transport_cost ?? j.shipping_cost)}</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.transport_time ?? j.shipping_time)}</td>
+					<td class="text-center" style="vertical-align: middle;"><span class="small" style="color:#64748b;">Legacy</span></td>
+				</tr>
+			`);
+		});
+	}
+
+	if (countBadge) countBadge.textContent = `${rows.length} Lowongan Aktif`;
+
+	if (rows.length === 0) {
 		tbody.innerHTML = `
 			<tr>
 				<td colspan="9" class="text-center" style="padding: 36px 14px; color: #88898b;">
 					<i class="fa-solid ${SUBFIELD_ICON}" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
-					Belum ada lowongan pekerjaan aktif untuk <b>${escapeHtml(SUBFIELD_NAME)}</b>.<br>
-					<small style="color: var(--accent);">Data dimuat langsung dari Firebase saat halaman di-refresh (F5).</small>
+					Belum ada workplace aktif untuk <b>${escapeHtml(SUBFIELD_NAME)}</b>.<br>
+					<small style="color: var(--accent);">Silakan login sebagai admin untuk menyiapkan data percobaan.</small>
 				</td>
 			</tr>
 		`;
 		return;
 	}
 
-	const metrics = wcCalcMetrics(wcState.stats);
-	const prod = metrics.prod;
+	tbody.innerHTML = rows.join("");
 
-	tbody.innerHTML = jobs.map((j) => {
-		const isCap = j.is_capital === true || String(j.region_type || "").toLowerCase() === "capital";
-		const isReg = j.is_capital === false || String(j.region_type || "").toLowerCase() === "region";
-		const rawStock = j.resource_stock ?? j.resource_amount ?? j.resource_qty ?? j.quantity;
-		let stockVal = null;
-		if (rawStock !== undefined && rawStock !== null && rawStock !== "" && !isNaN(Number(rawStock))) {
-			stockVal = Math.max(0, Number(rawStock));
-		} else if (isCap) {
-			stockVal = wcState.stocks.capital;
-		} else if (isReg) {
-			stockVal = wcState.stocks.region;
-		}
+	document.querySelectorAll(".btn-work-engine").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const wpId = btn.getAttribute("data-workplace-id");
+			const mode = btn.getAttribute("data-mode");
+			if (mode && mode !== wcState.mode) {
+				wcSwitchMode(mode);
+			}
+			wcExecuteBackendWork(wpId);
+		});
+	});
 
-		const stockCell = stockVal !== null
-			? `<b>${wcFmtId(stockVal)}</b><br><span class="small" style="color: ${stockVal <= 0 ? "#b91c1c" : "var(--muted)"};">${stockVal <= 0 ? "Resource habis" : "unit"}</span>`
-			: "-";
-
-		const estYieldVal = stockVal !== null ? wcCalcSingleWorkerYield(prod, stockVal) : null;
-		const yieldCell = estYieldVal !== null
-			? `<b style="color: #3f6212;">${wcFmtId(estYieldVal)}</b><br><span class="small" style="color: var(--muted);">Wood</span>`
-			: "-";
-
-		const rawHourlyWage = j.hourly_wage ?? j.wage_per_hour ?? j.wage;
-		const hasHourlyWage = rawHourlyWage !== undefined && rawHourlyWage !== null && rawHourlyWage !== "" && !isNaN(Number(rawHourlyWage));
-		const hourlyWageVal = hasHourlyWage ? Number(rawHourlyWage) : null;
-
-		const wageHourCell = hourlyWageVal !== null
-			? `<b style="font-size: 13px; color: var(--gold-dark);">${wcFmtId(hourlyWageVal)}</b><br><span class="small" style="color: var(--muted);">Gold / Jam</span>`
-			: "-";
-
-		const estPayVal = hourlyWageVal !== null ? wcRound2(hourlyWageVal * 4 * prod / 100) : null;
-		const estPayCell = estPayVal !== null
-			? `<b style="font-size: 13px; color: #0f766e;">${wcFmtId(estPayVal)}</b><br><span class="small" style="color: var(--muted);">Gold (4 jam)</span>`
-			: "-";
-
-		const durationCell = fmtOrDash(j.duration_hours ?? j.work_duration ?? j.shift_hours ?? j.duration);
-		const transCostCell = fmtOrDash(j.transport_cost ?? j.shipping_cost);
-		const transTimeCell = fmtOrDash(j.transport_time ?? j.shipping_time);
-		const jobOutOfStock = stockVal !== null && stockVal <= 0;
-		const actionBtn = jobOutOfStock
-			? `<button class="btn btn-default btn-sm" disabled title="Resource region habis">Habis</button>`
-			: `<button class="btn btn-warning-bvl btn-sm btn-work-now" data-job-id="${escapeHtml(j.id)}" data-wage="${escapeHtml(estPayVal ?? hourlyWageVal ?? 0)}" data-is-capital="${isCap ? "1" : (isReg ? "0" : "")}">
-					<i class='fa-solid fa-hammer'></i> Bekerja
-				</button>`;
-
-		return `
-			<tr>
-				<td>
-					<div class="job-employer-cell">
-						<img src="${escapeHtml(j.employer_avatar || "/img/logo-site.png")}" class="job-employer-avatar" onerror="this.src='/img/logo-site.png'">
-						<div>
-							<b>${escapeHtml(j.company_name || "-")}</b><br>
-							<span class="small" style="color: var(--muted);">
-								Pemilik: ${escapeHtml(j.employer_name || "-")}
-								${j.country_code ? `<span class="label label-light" style="padding: 1px 5px; font-size: 10px; margin-left: 4px;">${escapeHtml(j.country_code)}</span>` : ""}
-							</span>
-						</div>
-					</div>
-				</td>
-				<td class="text-center" style="vertical-align: middle;">${stockCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${yieldCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${wageHourCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${estPayCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${durationCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${transCostCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${transTimeCell}</td>
-				<td class="text-center" style="vertical-align: middle;">${actionBtn}</td>
-			</tr>
-		`;
-	}).join("");
-
-	document.querySelectorAll(".btn-work-now").forEach((btn) => {
-		btn.addEventListener("click", handleWorkAction);
+	document.querySelectorAll(".btn-travel-inline").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			const rid = btn.getAttribute("data-region-id");
+			const rname = btn.getAttribute("data-region-name");
+			await wcHandleTravel(rid, rname);
+		});
 	});
 }
 
 async function loadSubfieldJobs() {
-	const tbody = document.getElementById("subfield-jobs-body");
-	const countBadge = document.getElementById("jobs-count-badge");
 	try {
 		const snap = await getDocs(query(collection(db, "jobs"), limit(50)));
 		const matched = [];
@@ -1405,67 +1543,136 @@ async function loadSubfieldJobs() {
 			if (matchesSubfield(job)) matched.push(job);
 		});
 		lastLoadedJobs = matched;
-		renderSubfieldJobsTable(matched);
 	} catch (err) {
-		console.warn("Error fetching subfield jobs:", err);
-		if (countBadge) countBadge.textContent = "0 Lowongan";
-		if (tbody) {
-			tbody.innerHTML = `<tr><td colspan="9" class="text-center" style="padding: 28px; color: #b91c1c;">Gagal memuat data lowongan dari Firebase.</td></tr>`;
-		}
+		console.warn("Error fetching legacy jobs:", err);
+		lastLoadedJobs = [];
 	}
+	renderSubfieldJobsTable(lastLoadedJobs);
 }
 
-async function handleWorkAction(e) {
-	const btn = e.currentTarget;
-	const wage = Number(btn.getAttribute("data-wage") || 0);
+async function refreshProductionFromFirestore() {
+	if (!db) return;
+	const state = await loadProductionState(db, auth, "wood");
+	prodSnapshot = state;
+
+	const seedBar = document.getElementById("wc-seed-bar");
+	if (seedBar) {
+		seedBar.style.display = state.seeded ? "none" : "flex";
+	}
+
+	if (state.seeded) {
+		wcState.stocks = {
+			capital: Number(state.regions.capital.resource?.stockRemaining ?? 50),
+			region: Number(state.regions.region.resource?.stockRemaining ?? 15)
+		};
+		wcState.licenseQuota = Number(state.license?.quotaRemaining ?? 0);
+		wcState.companyBalance = state.company ? Number(state.company.balanceGold ?? 0) : null;
+		wcState.companyInventory = state.inventory ? Number(state.inventory.quantity ?? 0) : null;
+		wcState.countryBonus = Number(state.country?.countryBonus ?? 0);
+		wcState.stats.bonusCountry = wcState.countryBonus;
+		wcState.shiftsTodayCount = Array.isArray(state.myShiftsToday) ? state.myShiftsToday.length : 0;
+
+		const wageRow = document.getElementById("wc-owner-wage-row");
+		const wageInput = document.getElementById("wc-owner-wage-input");
+		if (wageRow && state.company && currentUser && state.company.owner_uid === currentUser.uid) {
+			wageRow.style.display = "flex";
+			if (wageInput) wageInput.value = Number(state.company.hourlyWageGold ?? 2.5);
+		} else if (wageRow) {
+			wageRow.style.display = "none";
+		}
+	}
+
+	if (!wcState.animating) {
+		const felled = wcCalcFelledFromStock(WC_MAX_STOCK[wcState.mode], wcState.stocks[wcState.mode]);
+		wcRenderForest(felled);
+	}
+	wcUpdateUI();
+}
+
+async function wcHandleTravel(regionId, regionName) {
 	if (!currentUser) {
 		window.location.href = "/authys.html";
 		return;
 	}
-	const currentEnergy = Number(currentUserProfile?.energy !== undefined ? currentUserProfile.energy : 100);
-	const shiftsWorked = Number(currentUserProfile?.shifts_worked_today || 0);
-	if (currentEnergy < 40 || shiftsWorked >= 2) {
+	try {
+		await travelPlayerToRegion(db, auth, regionId, regionName);
+		currentUserProfile = { ...currentUserProfile, current_region_id: regionId, region_name: regionName };
+		renderPlayerProfile(currentUserProfile, currentUser);
+		showTxAlert("info", `<i class="fa-solid fa-location-dot"></i> Posisi pemain dipindahkan ke <b>${escapeHtml(regionName)}</b>.`);
+		wcUpdateUI();
+	} catch (err) {
+		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> Gagal pindah region: ${escapeHtml(err.message || err)}`);
+	}
+}
+
+async function wcExecuteBackendWork(explicitWorkplaceId) {
+	if (wcState.txInFlight || wcState.animating) return;
+	if (!currentUser) {
+		showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan <b>Login</b> terlebih dahulu sebelum bekerja.`);
 		return;
 	}
-	btn.disabled = true;
-	btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Bekerja...";
-	try {
-		const newEnergy = Math.max(0, currentEnergy - 20);
-		const newGold = Number(currentUserProfile?.gold || 10) + wage;
-		const newXp = Number(currentUserProfile?.xp || 0) + 15;
-		const newShifts = shiftsWorked + 1;
+	if (!prodSnapshot || !prodSnapshot.seeded) {
+		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data percobaan belum disiapkan di Firestore.`);
+		return;
+	}
 
-		await updateDoc(doc(db, "users", currentUser.uid), {
-			energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts,
-			updated_at: new Date().toISOString()
-		});
-		await addDoc(collection(db, "work_history"), {
-			uid: currentUser.uid,
-			username: currentUserProfile?.username || "Pemain",
-			wage_earned: wage,
-			timestamp: new Date().toISOString()
-		});
-		currentUserProfile = { ...currentUserProfile, energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts };
+	const slotData = getActiveWorkplaceData(wcState.mode);
+	const workplaceId = explicitWorkplaceId || slotData?.workplace?.id;
+	if (!workplaceId) {
+		showTxAlert("error", `<i class="fa-solid fa-circle-xmark"></i> Workplace tidak ditemukan.`);
+		return;
+	}
+
+	wcState.txInFlight = true;
+	wcUpdateUI();
+
+	try {
+		// Execute atomic Firestore transaction (server rules verify every formula & field!)
+		const res = await executeWorkShift(db, auth, { workplaceId });
+
+		// Update local profile state from authoritative transaction result
+		currentUserProfile = {
+			...currentUserProfile,
+			...res.userAfter
+		};
 		renderPlayerProfile(currentUserProfile, currentUser);
-		const jobMode = btn.getAttribute("data-is-capital") === "1" ? "capital" : (btn.getAttribute("data-is-capital") === "0" ? "region" : wcState.mode);
-		window.dispatchEvent(new CustomEvent("wc:sync-profile", { detail: { profile: currentUserProfile, uid: currentUser.uid, triggerAnim: true, forceMode: jobMode } }));
+
+		// Reload authoritative DB snapshot so stock, quota, balance, inventory & shifts match Firestore
+		await refreshProductionFromFirestore();
+
+		// Now trigger pine chopping animation matching EXACT actualOutput from Firestore!
+		wcState.stats.energy = res.userAfter.energy;
+		wcState.stats.eco = res.userAfter.economic_score;
+		wcState.stats.skill = res.userAfter.gathering_skill ?? wcState.stats.skill;
+
+		showTxAlert(
+			"success",
+			`<i class="fa-solid fa-circle-check"></i> <b>Shift ${res.shiftSlot} berhasil!</b> (ID: <code>${escapeHtml(res.shiftId)}</code>)<br>` +
+			`PROD: <b>${fmtId(res.prodPct)}%</b> &bull; HasilAktual: <b>${fmtId(res.actualOutput)} Wood</b> (${res.treesFelledVisual} pohon tumbang) &bull; ` +
+			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b> &bull; Sisa stok: <b>${fmtId(res.stockAfter)}</b> &bull; Sisa kuota licence: <b>${fmtId(res.quotaAfter)}</b> &bull; Inventaris company: <b>${fmtId(res.inventoryAfter)} Wood</b>.`
+		);
+
+		wcTriggerVisualAnimation(res.stockBefore, res.stockAfter, res.actualOutput);
 	} catch (err) {
-		console.error("Work action error:", err);
+		console.warn("Work shift rejected:", err);
+		let msg = err instanceof Error ? err.message : String(err);
+		try {
+			const parsed = JSON.parse(msg);
+			if (parsed && parsed.error) msg = parsed.error;
+		} catch {}
+		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Pekerjaan ditolak: <b>${escapeHtml(msg)}</b>`);
 	} finally {
-		btn.disabled = false;
-		btn.innerHTML = "<i class='fa-solid fa-hammer'></i> Bekerja";
+		wcState.txInFlight = false;
+		wcUpdateUI();
 	}
 }
 
 /* ============================================================
    WOOD CUTTER PINE FOREST ANIMATION CONTROLLER
    Uses img/pohon-pinus.png + img/warga-jalan.png
-   Region total stock: Capital = 50, Region Biasa = 15
-   Worker base capacity: 10 Wood/shift at 100% PROD & 100% stock
-   Persists remaining stock & felled trees per UTC server day
+   All stock/quota/shift persistence comes from Firestore (NOT localStorage).
    ============================================================ */
-const WC_STORAGE_KEY = "gv_woodcutter_state_v2";
-const WC_BASE_CAPACITY = 10;
+const WC_BASE_CAPACITY = PRODUCTION_CONSTANTS.GATHERING_BASE_OUTPUT;
 const WC_MAX_STOCK = { capital: 50, region: 15 };
 const WC_STUMP_SVG = `<svg viewBox="0 0 28 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <path d="M5 14 L8 6 L20 6 L23 14 Q26 16 25 17 L3 17 Q2 16 5 14 Z" fill="#6f4320"/>
@@ -1477,10 +1684,16 @@ const wcState = {
 	mode: "capital",
 	uid: "guest",
 	shiftCount: 0,
+	shiftsTodayCount: 0,
+	txInFlight: false,
+	licenseQuota: 500,
+	companyBalance: null,
+	companyInventory: null,
+	countryBonus: 0,
 	stats: {
 		energy: 100,
 		eco: 0,
-		skill: 100,
+		skill: 0,
 		bonusCountry: 0,
 		bonusOrg: 0
 	},
@@ -1508,28 +1721,23 @@ const wcState = {
 	rafId: 0
 };
 
-function wcUtcDay() {
-	return new Date().toISOString().slice(0, 10);
-}
-
 function wcRound2(num) {
-	return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+	return round2(num);
 }
 
 function wcFmtId(num) {
-	return Number(num).toFixed(2).replace(".", ",");
-}
-
-function wcCalcProd(stats) {
-	const prod = (stats.energy * 0.45) + (stats.eco * 0.30) + (stats.skill * 0.25) + stats.bonusCountry + stats.bonusOrg;
-	return Math.max(0, prod);
+	return fmtId(num);
 }
 
 function wcCalcSingleWorkerYield(prod, stockRemaining) {
-	const stock = Math.max(0, Number(stockRemaining || 0));
-	if (stock <= 0 || prod <= 0) return 0;
-	const raw = WC_BASE_CAPACITY * (prod / 100) * (stock / 100);
-	return Math.min(stock, wcRound2(raw));
+	const res = calculateProduction({
+		energy: 0, economicScore: 0, skill: 0, countryBonus: prod, orgBonus: 0,
+		baseOutput: WC_BASE_CAPACITY,
+		regionStock: stockRemaining,
+		licenseQuota: wcState.licenseQuota,
+		hourlyWageGold: 0
+	});
+	return res.actualOutput;
 }
 
 function wcCalcFelledFromStock(maxStock, remainingStock) {
@@ -1539,32 +1747,43 @@ function wcCalcFelledFromStock(maxStock, remainingStock) {
 }
 
 function wcCalcMetrics(stats) {
-	const prod = wcCalcProd(stats);
 	const build = (modeKey) => {
 		const maxStock = WC_MAX_STOCK[modeKey];
 		const currentStock = wcRound2(Math.min(maxStock, Math.max(0, wcState.stocks[modeKey])));
-		const yieldWood = wcCalcSingleWorkerYield(prod, currentStock);
-		const remAfter = wcRound2(Math.max(0, currentStock - yieldWood));
+		const calc = calculateProduction({
+			energy: stats.energy,
+			economicScore: stats.eco,
+			skill: stats.skill,
+			countryBonus: stats.bonusCountry,
+			orgBonus: stats.bonusOrg,
+			baseOutput: WC_BASE_CAPACITY,
+			regionStock: currentStock,
+			licenseQuota: wcState.licenseQuota,
+			hourlyWageGold: 0
+		});
 		const felledNow = wcCalcFelledFromStock(maxStock, currentStock);
-		const felledThisShift = Math.min(maxStock - felledNow, Math.floor(yieldWood));
-		const felledAfter = wcCalcFelledFromStock(maxStock, remAfter);
+		const felledAfter = wcCalcFelledFromStock(maxStock, calc.stockAfter);
 		return {
 			maxStock,
 			currentStock,
-			yieldWood,
-			remAfter,
+			formulaOutput: calc.formulaOutput,
+			yieldWood: calc.actualOutput,
+			remAfter: calc.stockAfter,
 			felledNow,
-			felledThisShift,
+			felledThisShift: Math.floor(calc.actualOutput),
 			felledAfter,
 			treesStandingNow: maxStock - felledNow,
-			treesStandingAfter: maxStock - felledAfter
+			treesStandingAfter: maxStock - felledAfter,
+			prodPct: calc.prodPct
 		};
 	};
+	const cap = build("capital");
+	const reg = build("region");
 	return {
-		prod,
+		prod: cap.prodPct,
 		baseCapacity: WC_BASE_CAPACITY,
-		capital: build("capital"),
-		region: build("region")
+		capital: cap,
+		region: reg
 	};
 }
 
@@ -1656,50 +1875,6 @@ function wcBuildTreeCoords(mode) {
 	return coords;
 }
 
-function wcLoadSavedState() {
-	try {
-		const raw = localStorage.getItem(WC_STORAGE_KEY);
-		if (!raw) return null;
-		const parsed = JSON.parse(raw);
-		if (!parsed || typeof parsed !== "object") return null;
-		// Reset automatically to 50 / 15 when server UTC day changes
-		if (parsed.utcDate !== wcUtcDay()) return null;
-		if (parsed.uid !== wcState.uid) return null;
-		const capStock = Number(parsed.stocks?.capital);
-		const regStock = Number(parsed.stocks?.region);
-		return {
-			mode: parsed.mode === "region" ? "region" : "capital",
-			stocks: {
-				capital: isNaN(capStock) ? WC_MAX_STOCK.capital : wcRound2(Math.min(WC_MAX_STOCK.capital, Math.max(0, capStock))),
-				region: isNaN(regStock) ? WC_MAX_STOCK.region : wcRound2(Math.min(WC_MAX_STOCK.region, Math.max(0, regStock)))
-			}
-		};
-	} catch {
-		return null;
-	}
-}
-
-function wcSaveState() {
-	try {
-		const capFelled = wcCalcFelledFromStock(WC_MAX_STOCK.capital, wcState.stocks.capital);
-		const regFelled = wcCalcFelledFromStock(WC_MAX_STOCK.region, wcState.stocks.region);
-		localStorage.setItem(WC_STORAGE_KEY, JSON.stringify({
-			utcDate: wcUtcDay(),
-			uid: wcState.uid,
-			mode: wcState.mode,
-			stocks: {
-				capital: wcRound2(wcState.stocks.capital),
-				region: wcRound2(wcState.stocks.region)
-			},
-			felled: {
-				capital: capFelled,
-				region: regFelled
-			},
-			updatedAt: new Date().toISOString()
-		}));
-	} catch {}
-}
-
 function wcClearAnimation() {
 	if (wcState.rafId) {
 		cancelAnimationFrame(wcState.rafId);
@@ -1781,6 +1956,10 @@ function wcUpdateUI() {
 	setTxt("wc-m-skill", `${wcState.stats.skill}`);
 	setTxt("wc-m-bcountry", `${wcState.stats.bonusCountry}%`);
 	setTxt("wc-m-borg", `${wcState.stats.bonusOrg}%`);
+	setTxt("wc-lic-quota", fmtId(wcState.licenseQuota));
+	setTxt("wc-comp-inv", wcState.companyInventory !== null ? fmtId(wcState.companyInventory) : "-");
+	setTxt("wc-comp-bal", wcState.companyBalance !== null ? fmtId(wcState.companyBalance) : "-");
+	setTxt("wc-utc-shifts", `${wcState.shiftsTodayCount}/${PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY}`);
 
 	const cap = metrics.capital;
 	const reg = metrics.region;
@@ -1797,6 +1976,23 @@ function wcUpdateUI() {
 	setTxt("wc-cmp-region-rem", `${wcFmtId(reg.remAfter)} unit (${reg.treesStandingAfter} pohon sisa)`);
 	const regRemRow = document.getElementById("wc-cmp-region-rem-row");
 	if (regRemRow) regRemRow.classList.toggle("is-empty", reg.currentStock <= 0);
+
+	// Region presence indicator
+	const activeSlot = getActiveWorkplaceData(wcState.mode);
+	const activeRegionId = activeSlot?.region?.id || (wcState.mode === "capital" ? SEED_IDS.capitalRegionId : SEED_IDS.regularRegionId);
+	const activeRegionName = activeSlot?.region?.name || (wcState.mode === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
+	const playerRegionId = currentUserProfile?.current_region_id || null;
+	setTxt("wc-loc-badge-capital", playerRegionId === SEED_IDS.capitalRegionId ? "• Lokasi Anda" : "");
+	setTxt("wc-loc-badge-region", playerRegionId === SEED_IDS.regularRegionId ? "• Lokasi Anda" : "");
+
+	const travelRow = document.getElementById("wc-travel-row");
+	const travelTxt = document.getElementById("wc-travel-text");
+	if (travelRow && currentUser && prodSnapshot?.seeded && playerRegionId && playerRegionId !== activeRegionId) {
+		travelRow.style.display = "flex";
+		if (travelTxt) travelTxt.textContent = `Anda belum berada di ${activeRegionName}.`;
+	} else if (travelRow) {
+		travelRow.style.display = "none";
+	}
 
 	setTxt("wc-calc-mode-label", wcState.mode === "capital" ? "Pratinjau: Capital (50)" : "Pratinjau: Region Biasa (15)");
 
@@ -1823,10 +2019,14 @@ function wcUpdateUI() {
 	}
 
 	const isDepleted = active.currentStock <= 0;
-	const lowEnergy = wcState.stats.energy < 40;
+	const isQuotaEmpty = wcState.licenseQuota <= 0;
+	const lowEnergy = wcState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
+	const maxShiftReached = wcState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
 	const statusEl = document.getElementById("wc-hud-status");
 	if (statusEl) {
-		if (isDepleted) statusEl.textContent = "Resource region habis";
+		if (wcState.txInFlight) statusEl.textContent = "Memproses transaksi...";
+		else if (isDepleted) statusEl.textContent = "Resource region habis";
+		else if (isQuotaEmpty) statusEl.textContent = "Kuota licence habis";
 		else if (wcState.animating) statusEl.textContent = wcState.animPaused ? "Dijeda (tab tidak aktif)" : `Menebang... (+${wcFmtId(wcState.pendingYield)} Wood)`;
 		else statusEl.textContent = `${active.treesStandingNow} pohon berdiri • +${wcFmtId(active.yieldWood)}/shift`;
 	}
@@ -1834,32 +2034,23 @@ function wcUpdateUI() {
 	const btnChop = document.getElementById("wc-btn-chop");
 	const hint = document.getElementById("wc-energy-hint");
 	if (btnChop) {
-		btnChop.disabled = lowEnergy || wcState.animating || isDepleted;
+		btnChop.disabled = wcState.txInFlight || wcState.animating || isDepleted || isQuotaEmpty || lowEnergy || maxShiftReached;
+		btnChop.innerHTML = wcState.txInFlight
+			? `<i class="fa-solid fa-spinner fa-spin"></i> Proses...`
+			: `<i class="fa-solid fa-hammer"></i> Kerja`;
 	}
 	if (hint) {
-		if (isDepleted) {
-			hint.textContent = "Resource region habis";
-			hint.classList.add("is-low");
-		} else if (lowEnergy) {
-			hint.textContent = "Energy di bawah 40% (nonaktif)";
-			hint.classList.add("is-low");
-		} else {
-			hint.textContent = "Min. Energy 40%";
-			hint.classList.remove("is-low");
-		}
+		if (isDepleted) { hint.textContent = "Resource region habis"; hint.classList.add("is-low"); }
+		else if (isQuotaEmpty) { hint.textContent = "Kuota licence habis"; hint.classList.add("is-low"); }
+		else if (maxShiftReached) { hint.textContent = "Batas 2 shift/hari UTC"; hint.classList.add("is-low"); }
+		else if (lowEnergy) { hint.textContent = "Energy di bawah 40% (nonaktif)"; hint.classList.add("is-low"); }
+		else { hint.textContent = "Min. Energy 40% • Kuota: " + fmtId(wcState.licenseQuota); hint.classList.remove("is-low"); }
 	}
 
-	if (lastLoadedJobs !== null) {
-		renderSubfieldJobsTable(lastLoadedJobs);
-	}
+	renderSubfieldJobsTable(lastLoadedJobs || []);
 }
 
 function wcFinishChoppingShift() {
-	if (wcState.pendingRemaining !== null) {
-		wcState.stocks[wcState.mode] = wcRound2(Math.max(0, wcState.pendingRemaining));
-		wcState.felledCount = wcCalcFelledFromStock(WC_MAX_STOCK[wcState.mode], wcState.stocks[wcState.mode]);
-		wcSaveState();
-	}
 	wcState.pendingRemaining = null;
 	wcState.pendingYield = 0;
 	wcClearAnimation();
@@ -1936,38 +2127,34 @@ function wcStepAnimation(now) {
 	wcState.rafId = requestAnimationFrame(wcStepAnimation);
 }
 
-function wcStartChopping() {
-	if (wcState.stats.energy < 40 || wcState.animating) return;
-	const metrics = wcCalcMetrics(wcState.stats);
-	const active = metrics[wcState.mode];
-	if (active.currentStock <= 0 || active.yieldWood <= 0) {
-		wcUpdateUI();
-		return;
-	}
+function wcTriggerVisualAnimation(stockBefore, stockAfter, actualOutput) {
+	wcClearAnimation();
+	const maxStock = WC_MAX_STOCK[wcState.mode];
+	const felledBefore = wcCalcFelledFromStock(maxStock, stockBefore);
+	const felledAfter = wcCalcFelledFromStock(maxStock, stockAfter);
+	// Render forest at pre-shift state so animation clearly shows the newly felled trees
+	wcRenderForest(felledBefore);
 
-	const startIdx = Math.min(wcState.trees.length - 1, wcState.felledCount);
-	const targetFelled = active.felledAfter;
-	const willFellTrees = targetFelled > wcState.felledCount;
-
-	wcState.pendingYield = active.yieldWood;
-	wcState.pendingRemaining = active.remAfter;
-	wcState.pendingTargetFelled = targetFelled;
+	const willFellTrees = felledAfter > felledBefore;
+	wcState.pendingYield = actualOutput;
+	wcState.pendingRemaining = stockAfter;
+	wcState.pendingTargetFelled = felledAfter;
 	wcState._fellTree = willFellTrees;
 
 	if (willFellTrees) {
-		const treeCount = Math.max(1, targetFelled - wcState.felledCount);
+		const treeCount = Math.max(1, felledAfter - felledBefore);
 		const targetTotalMs = Math.min(5400, Math.max(2400, treeCount * 1050));
 		const perTreeMs = Math.max(550, Math.min(1300, targetTotalMs / treeCount));
 		wcState._walkDur = Math.round(perTreeMs * 0.36);
 		wcState._chopDur = Math.round(perTreeMs * 0.42);
 		wcState._fallDur = Math.round(perTreeMs * 0.22);
-		wcState.animIndex = wcState.felledCount;
-		wcState.animTarget = targetFelled;
+		wcState.animIndex = felledBefore;
+		wcState.animTarget = felledAfter;
 	} else {
-		// Fractional harvest (< 1 whole tree): brief chop & float exact Wood yield
-		wcState._walkDur = 450;
-		wcState._chopDur = 750;
-		wcState._fallDur = 350;
+		const startIdx = Math.min(wcState.trees.length - 1, felledBefore);
+		wcState._walkDur = 420;
+		wcState._chopDur = 720;
+		wcState._fallDur = 320;
 		wcState.animIndex = startIdx;
 		wcState.animTarget = startIdx + 1;
 	}
@@ -1993,32 +2180,72 @@ function wcSwitchMode(nextMode) {
 	if (nextMode !== "capital" && nextMode !== "region") return;
 	wcClearAnimation();
 	wcState.mode = nextMode;
-	wcSaveState();
 	const felled = wcCalcFelledFromStock(WC_MAX_STOCK[nextMode], wcState.stocks[nextMode]);
 	wcRenderForest(felled);
 	wcUpdateUI();
 }
 
 function wcSetupController() {
-	const saved = wcLoadSavedState();
-	if (saved) {
-		wcState.mode = saved.mode;
-		wcState.stocks = saved.stocks;
-	} else {
-		wcState.stocks = { capital: WC_MAX_STOCK.capital, region: WC_MAX_STOCK.region };
-	}
-	const initFelled = wcCalcFelledFromStock(WC_MAX_STOCK[wcState.mode], wcState.stocks[wcState.mode]);
-	wcRenderForest(initFelled);
+	wcRenderForest(0);
 	wcUpdateUI();
 
 	const btnCap = document.getElementById("wc-mode-capital");
 	const btnReg = document.getElementById("wc-mode-region");
 	const btnChop = document.getElementById("wc-btn-chop");
+	const btnSeed = document.getElementById("wc-btn-seed");
+	const btnTravel = document.getElementById("wc-btn-travel");
+	const btnSaveWage = document.getElementById("wc-btn-save-wage");
+
 	if (btnCap) btnCap.addEventListener("click", () => wcSwitchMode("capital"));
 	if (btnReg) btnReg.addEventListener("click", () => wcSwitchMode("region"));
-	if (btnChop) btnChop.addEventListener("click", wcStartChopping);
+	if (btnChop) btnChop.addEventListener("click", () => wcExecuteBackendWork(null));
 
-	// Pause animation cleanly when tab is inactive
+	if (btnSeed) {
+		btnSeed.addEventListener("click", async () => {
+			if (!currentUser) {
+				showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan login sebagai admin terlebih dahulu.`);
+				return;
+			}
+			btnSeed.disabled = true;
+			btnSeed.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyiapkan...`;
+			try {
+				await seedWoodCutterTestData(db, auth);
+				await refreshProductionFromFirestore();
+				showTxAlert("success", `<i class="fa-solid fa-circle-check"></i> Data percobaan Wood Cutter berhasil dibuat di Firestore!`);
+			} catch (err) {
+				showTxAlert("error", `<i class="fa-solid fa-ban"></i> Seed ditolak: ${escapeHtml(err.message || err)}`);
+			} finally {
+				btnSeed.disabled = false;
+				btnSeed.innerHTML = `<i class="fa-solid fa-seedling"></i> Siapkan Data Percobaan`;
+			}
+		});
+	}
+
+	if (btnTravel) {
+		btnTravel.addEventListener("click", async () => {
+			const slot = getActiveWorkplaceData(wcState.mode);
+			const rid = slot?.region?.id || (wcState.mode === "capital" ? SEED_IDS.capitalRegionId : SEED_IDS.regularRegionId);
+			const rname = slot?.region?.name || (wcState.mode === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
+			await wcHandleTravel(rid, rname);
+		});
+	}
+
+	if (btnSaveWage) {
+		btnSaveWage.addEventListener("click", async () => {
+			const val = Number(document.getElementById("wc-owner-wage-input")?.value);
+			btnSaveWage.disabled = true;
+			try {
+				await updateWorkplaceHourlyWage(db, auth, SEED_IDS.companyId, [SEED_IDS.capitalWorkplaceId, SEED_IDS.regularWorkplaceId], val);
+				await refreshProductionFromFirestore();
+				showTxAlert("success", `<i class="fa-solid fa-circle-check"></i> Upah per jam perusahaan diperbarui menjadi <b>${fmtId(val)} Gold/jam</b>.`);
+			} catch (err) {
+				showTxAlert("error", `<i class="fa-solid fa-ban"></i> Gagal mengubah upah: ${escapeHtml(err.message || err)}`);
+			} finally {
+				btnSaveWage.disabled = false;
+			}
+		});
+	}
+
 	document.addEventListener("visibilitychange", () => {
 		if (!wcState.animating) return;
 		const worker = document.getElementById("wc-worker");
@@ -2044,42 +2271,34 @@ function wcSetupController() {
 	});
 
 	window.addEventListener("wc:sync-profile", (ev) => {
-		const { profile, uid, triggerAnim, forceMode } = ev.detail || {};
+		const { profile, uid } = ev.detail || {};
 		if (profile) {
 			wcState.uid = uid || "guest";
-			wcState.shiftCount = Number(profile.shifts_worked_today || 0);
 			wcState.stats = {
-				energy: Number(profile.energy !== undefined ? profile.energy : 100),
-				eco: Number(profile.economic_score ?? profile.eco_score ?? Math.min(100, Number(profile.xp || 0))),
-				skill: Number(profile.gathering_skill !== undefined ? profile.gathering_skill : 100),
-				bonusCountry: Number(profile.country_bonus ?? profile.bonus_negara ?? 0),
-				bonusOrg: Number(profile.org_bonus ?? profile.bonus_organisasi ?? 0)
+				energy: Number(profile.energy ?? 100),
+				eco: Number(profile.economic_score ?? 0),
+				skill: Number(profile.gathering_skill ?? 0),
+				bonusCountry: Number(wcState.countryBonus || 0),
+				bonusOrg: Number(profile.org_bonus ?? 0)
 			};
-			const s = wcLoadSavedState();
-			if (s) {
-				wcState.stocks = s.stocks;
-			} else {
-				wcState.stocks = { capital: WC_MAX_STOCK.capital, region: WC_MAX_STOCK.region };
-			}
-		}
-		if (forceMode === "capital" || forceMode === "region") {
-			wcState.mode = forceMode;
 		}
 		if (!wcState.animating) {
 			const felled = wcCalcFelledFromStock(WC_MAX_STOCK[wcState.mode], wcState.stocks[wcState.mode]);
 			wcRenderForest(felled);
 		}
 		wcUpdateUI();
-		if (triggerAnim) wcStartChopping();
 	});
 
-	// Expose read-only state hook for verification
 	window.__wcMetrics = () => ({
 		mode: wcState.mode,
 		totalTrees: wcState.trees.length,
 		felledCount: wcState.felledCount,
 		animating: wcState.animating,
 		stocks: { ...wcState.stocks },
+		licenseQuota: wcState.licenseQuota,
+		companyBalance: wcState.companyBalance,
+		companyInventory: wcState.companyInventory,
+		shiftsTodayCount: wcState.shiftsTodayCount,
 		...wcCalcMetrics(wcState.stats)
 	});
 }
@@ -2091,6 +2310,7 @@ async function initPage() {
 		const app = initializeApp(firebaseConfig);
 		db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 		auth = getAuth(app);
+		await testFirestoreConnection(db);
 		if (statusEl) { statusEl.className = "label label-success"; statusEl.textContent = "Firebase Terhubung"; }
 
 		const headerAuthContainer = document.getElementById("header-auth-container");
@@ -2104,7 +2324,7 @@ async function initPage() {
 					if (snap.exists()) {
 						currentUserProfile = snap.data();
 						renderPlayerProfile(currentUserProfile, user);
-						window.dispatchEvent(new CustomEvent("wc:sync-profile", { detail: { profile: currentUserProfile, uid: user.uid, triggerAnim: false } }));
+						window.dispatchEvent(new CustomEvent("wc:sync-profile", { detail: { profile: currentUserProfile, uid: user.uid } }));
 						if (headerAuthContainer) {
 							headerAuthContainer.innerHTML = `
 								<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUserProfile.username || "Pemain")}</a>
@@ -2134,9 +2354,10 @@ async function initPage() {
 					`;
 				}
 			}
+			await refreshProductionFromFirestore();
 		});
 
-		await loadSubfieldJobs();
+		await Promise.all([refreshProductionFromFirestore(), loadSubfieldJobs()]);
 	} catch (err) {
 		console.error("Firebase init error:", err);
 		if (statusEl) { statusEl.className = "label label-danger"; statusEl.textContent = "Koneksi Gagal"; }

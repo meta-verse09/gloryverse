@@ -35,15 +35,37 @@ service cloud.firestore {
       return resource.data;
     }
 
+    function minNum(a, b) {
+      return a < b ? a : b;
+    }
+
+    function absNum(a) {
+      return a < 0 ? -a : a;
+    }
+
+    function pad2(n) {
+      return n < 10 ? ('0' + string(n)) : string(n);
+    }
+
+    function serverUtcDate(t) {
+      return string(t.year()) + '-' + pad2(t.month()) + '-' + pad2(t.day());
+    }
+
+    function getNumOrZero(m, key) {
+      return (key in m && m[key] is number) ? m[key] : 0;
+    }
+
     function isValidUserProfile(data) {
       return data.keys().hasAll(['id', 'username']) &&
              data.keys().hasOnly([
                'id', 'username', 'email', 'country_code', 'country_name',
                'region', 'region_name', 'level', 'xp', 'energy', 'health',
-               'gold', 'euro', 'svct', 'currency', 'income', 'alerts', 'messages',
-               'work_bonus', 'shifts_worked_today',
+               'gold', 'euro', 'svct', 'currency', 'diamond', 'income', 'alerts', 'messages',
+               'work_bonus', 'shifts_worked_today', 'economic_score', 'org_bonus',
                'gathering_skill', 'hand_working_skill', 'guest_servicing_skill',
                'engineering_skill', 'writing_aesthetics_skill', 'extraction_skill',
+               'citizenship_code', 'citizenship_country_id', 'citizenship_changed_at',
+               'current_region_id', 'last_shift_utc_date', 'last_shift_id', 'last_shift_at',
                'created_at', 'updated_at'
              ]) &&
              data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
@@ -61,19 +83,346 @@ service cloud.firestore {
              (!('euro' in data) || (data.euro is number && data.euro >= 0)) &&
              (!('svct' in data) || (data.svct is number && data.svct >= 0)) &&
              (!('currency' in data) || (data.currency is number && data.currency >= 0)) &&
+             (!('diamond' in data) || (data.diamond is number && data.diamond >= 0)) &&
              (!('income' in data) || data.income is number) &&
              (!('alerts' in data) || data.alerts is number) &&
              (!('messages' in data) || data.messages is number) &&
              (!('work_bonus' in data) || data.work_bonus is number) &&
-             (!('shifts_worked_today' in data) || data.shifts_worked_today is number) &&
-             (!('gathering_skill' in data) || data.gathering_skill is number) &&
-             (!('hand_working_skill' in data) || data.hand_working_skill is number) &&
-             (!('guest_servicing_skill' in data) || data.guest_servicing_skill is number) &&
-             (!('engineering_skill' in data) || data.engineering_skill is number) &&
-             (!('writing_aesthetics_skill' in data) || data.writing_aesthetics_skill is number) &&
-             (!('extraction_skill' in data) || data.extraction_skill is number) &&
+             (!('shifts_worked_today' in data) || (data.shifts_worked_today is number && data.shifts_worked_today >= 0)) &&
+             (!('economic_score' in data) || (data.economic_score is number && data.economic_score >= 0)) &&
+             (!('org_bonus' in data) || (data.org_bonus is number && data.org_bonus >= 0 && data.org_bonus <= 500)) &&
+             (!('gathering_skill' in data) || (data.gathering_skill is number && data.gathering_skill >= 0 && data.gathering_skill <= 100)) &&
+             (!('hand_working_skill' in data) || (data.hand_working_skill is number && data.hand_working_skill >= 0 && data.hand_working_skill <= 100)) &&
+             (!('guest_servicing_skill' in data) || (data.guest_servicing_skill is number && data.guest_servicing_skill >= 0 && data.guest_servicing_skill <= 100)) &&
+             (!('engineering_skill' in data) || (data.engineering_skill is number && data.engineering_skill >= 0 && data.engineering_skill <= 100)) &&
+             (!('writing_aesthetics_skill' in data) || (data.writing_aesthetics_skill is number && data.writing_aesthetics_skill >= 0 && data.writing_aesthetics_skill <= 100)) &&
+             (!('extraction_skill' in data) || (data.extraction_skill is number && data.extraction_skill >= 0 && data.extraction_skill <= 100)) &&
+             (!('citizenship_code' in data) || (data.citizenship_code is string && data.citizenship_code.size() <= 5)) &&
+             (!('citizenship_country_id' in data) || (data.citizenship_country_id is string && data.citizenship_country_id.size() <= 64)) &&
+             (!('citizenship_changed_at' in data) || (data.citizenship_changed_at is string && data.citizenship_changed_at.size() <= 64)) &&
+             (!('current_region_id' in data) || (data.current_region_id is string && data.current_region_id.size() <= 64)) &&
+             (!('last_shift_utc_date' in data) || (data.last_shift_utc_date is string && data.last_shift_utc_date.size() <= 10)) &&
+             (!('last_shift_id' in data) || (data.last_shift_id is string && data.last_shift_id.size() <= 128)) &&
+             (!('last_shift_at' in data) || data.last_shift_at is timestamp || (data.last_shift_at is string && data.last_shift_at.size() <= 64)) &&
              (!('created_at' in data) || (data.created_at is string && data.created_at.size() <= 64)) &&
              (!('updated_at' in data) || (data.updated_at is string && data.updated_at.size() <= 64));
+    }
+
+    // ============================================================
+    // PRODUCTION ENGINE VALIDATORS (STARTER TIER GATEKEEPER)
+    // TODO: Move execution to backend server with Firebase Admin SDK
+    // when migrating to a user-owned Firebase project. Keep schema & formulas identical.
+    // ============================================================
+    function isValidRegion(data) {
+      return data.keys().hasAll(['id', 'countryId', 'name', 'regionType', 'isCapital', 'active']) &&
+             data.keys().hasOnly(['id', 'countryId', 'name', 'regionType', 'isCapital', 'active', 'createdAt']) &&
+             isValidId(data.id) &&
+             isValidId(data.countryId) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 80 &&
+             data.regionType in ['capital', 'regular'] &&
+             data.isCapital is bool &&
+             data.active is bool &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidRegionResource(data) {
+      return data.keys().hasAll(['id', 'countryId', 'regionId', 'resourceType', 'maxStock', 'stockRemaining', 'lastResetUtcDate', 'lastShiftId']) &&
+             data.keys().hasOnly(['id', 'countryId', 'regionId', 'resourceType', 'maxStock', 'stockRemaining', 'lastResetUtcDate', 'lastShiftId', 'updatedAt']) &&
+             isValidId(data.id) &&
+             isValidId(data.countryId) &&
+             isValidId(data.regionId) &&
+             data.resourceType is string && data.resourceType.size() > 0 && data.resourceType.size() <= 40 &&
+             data.maxStock is number && data.maxStock > 0 &&
+             data.stockRemaining is number && data.stockRemaining >= 0 && data.stockRemaining <= data.maxStock &&
+             data.lastResetUtcDate is string && data.lastResetUtcDate.size() == 10 &&
+             data.lastShiftId is string && data.lastShiftId.size() <= 128 &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCompanyDoc(data) {
+      return data.keys().hasAll(['id', 'owner_uid', 'name', 'countryId', 'homeRegionId', 'resourceType', 'balanceGold', 'hourlyWageGold', 'active']) &&
+             data.keys().hasOnly([
+               'id', 'owner_uid', 'name', 'countryId', 'homeRegionId', 'category', 'resourceType',
+               'balanceGold', 'diamondBalance', 'hourlyWageGold', 'active', 'lastShiftId',
+               'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.owner_uid is string && data.owner_uid.size() > 0 && data.owner_uid.size() <= 128 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 80 &&
+             isValidId(data.countryId) &&
+             isValidId(data.homeRegionId) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 40)) &&
+             data.resourceType is string && data.resourceType.size() > 0 && data.resourceType.size() <= 40 &&
+             data.balanceGold is number && data.balanceGold >= 0 &&
+             (!('diamondBalance' in data) || (data.diamondBalance is number && data.diamondBalance >= 0)) &&
+             data.hourlyWageGold is number && data.hourlyWageGold >= 0 && data.hourlyWageGold <= 10000 &&
+             data.active is bool &&
+             (!('lastShiftId' in data) || (data.lastShiftId is string && data.lastShiftId.size() <= 128)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCompanyBranch(data) {
+      return data.keys().hasAll(['id', 'companyId', 'countryId', 'regionId', 'isCapital', 'active']) &&
+             data.keys().hasOnly(['id', 'companyId', 'countryId', 'regionId', 'isCapital', 'branchLicensePaid', 'active', 'createdAt']) &&
+             isValidId(data.id) &&
+             isValidId(data.companyId) &&
+             isValidId(data.countryId) &&
+             isValidId(data.regionId) &&
+             data.isCapital is bool &&
+             (!('branchLicensePaid' in data) || (data.branchLicensePaid is number && data.branchLicensePaid >= 0)) &&
+             data.active is bool &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidWorkplace(data) {
+      return data.keys().hasAll(['id', 'companyId', 'branchId', 'countryId', 'regionId', 'regionResourceId', 'licenseId', 'category', 'resourceType', 'skillKey', 'baseOutput', 'hourlyWageGold', 'shiftHours', 'active']) &&
+             data.keys().hasOnly([
+               'id', 'companyId', 'branchId', 'countryId', 'regionId', 'regionResourceId', 'licenseId',
+               'category', 'resourceType', 'skillKey', 'baseOutput', 'hourlyWageGold', 'shiftHours',
+               'maxWorkersPerDay', 'active', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             isValidId(data.companyId) &&
+             isValidId(data.branchId) &&
+             isValidId(data.countryId) &&
+             isValidId(data.regionId) &&
+             isValidId(data.regionResourceId) &&
+             isValidId(data.licenseId) &&
+             data.category is string && data.category.size() > 0 && data.category.size() <= 40 &&
+             data.resourceType is string && data.resourceType.size() > 0 && data.resourceType.size() <= 40 &&
+             data.skillKey in ['gathering_skill', 'hand_working_skill', 'guest_servicing_skill', 'engineering_skill', 'writing_aesthetics_skill', 'extraction_skill'] &&
+             data.baseOutput is number && data.baseOutput > 0 && data.baseOutput <= 1000 &&
+             data.hourlyWageGold is number && data.hourlyWageGold >= 0 && data.hourlyWageGold <= 10000 &&
+             data.shiftHours is number && data.shiftHours == 4 &&
+             (!('maxWorkersPerDay' in data) || (data.maxWorkersPerDay is number && data.maxWorkersPerDay >= 1)) &&
+             data.active is bool &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidProductionLicense(data) {
+      return data.keys().hasAll(['id', 'companyId', 'resourceType', 'quotaTotal', 'quotaRemaining', 'active', 'lastShiftId']) &&
+             data.keys().hasOnly(['id', 'companyId', 'resourceType', 'quotaTotal', 'quotaRemaining', 'priceDiamond', 'active', 'lastShiftId', 'createdAt', 'updatedAt']) &&
+             isValidId(data.id) &&
+             isValidId(data.companyId) &&
+             data.resourceType is string && data.resourceType.size() > 0 && data.resourceType.size() <= 40 &&
+             data.quotaTotal is number && data.quotaTotal > 0 &&
+             data.quotaRemaining is number && data.quotaRemaining >= 0 && data.quotaRemaining <= data.quotaTotal &&
+             (!('priceDiamond' in data) || (data.priceDiamond is number && data.priceDiamond >= 0)) &&
+             data.active is bool &&
+             data.lastShiftId is string && data.lastShiftId.size() <= 128 &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCompanyInventory(data) {
+      return data.keys().hasAll(['id', 'companyId', 'resourceType', 'quantity', 'lastShiftId']) &&
+             data.keys().hasOnly(['id', 'companyId', 'resourceType', 'quantity', 'lastShiftId', 'updatedAt']) &&
+             isValidId(data.id) &&
+             isValidId(data.companyId) &&
+             data.resourceType is string && data.resourceType.size() > 0 && data.resourceType.size() <= 40 &&
+             data.quantity is number && data.quantity >= 0 &&
+             data.lastShiftId is string && data.lastShiftId.size() <= 128 &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidWorkShift(data) {
+      return data.keys().hasAll([
+               'id', 'workerUid', 'companyId', 'branchId', 'workplaceId', 'countryId',
+               'regionId', 'regionResourceId', 'licenseId', 'inventoryId', 'resourceType',
+               'skillKey', 'utcDate', 'shiftSlot', 'shiftHours', 'energyBefore',
+               'economicScoreBefore', 'skillBefore', 'countryBonus', 'orgBonus',
+               'stockBefore', 'quotaBefore', 'hourlyWageGold', 'prodPct', 'formulaOutput',
+               'actualOutput', 'wagePaidGold', 'stockAfter', 'quotaAfter',
+               'status', 'startedAt', 'completedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'workerUid', 'companyId', 'branchId', 'workplaceId', 'countryId',
+               'regionId', 'regionResourceId', 'licenseId', 'inventoryId', 'resourceType',
+               'skillKey', 'utcDate', 'shiftSlot', 'shiftHours', 'energyBefore',
+               'economicScoreBefore', 'skillBefore', 'countryBonus', 'orgBonus',
+               'stockBefore', 'quotaBefore', 'hourlyWageGold', 'prodPct', 'formulaOutput',
+               'actualOutput', 'wagePaidGold', 'stockAfter', 'quotaAfter',
+               'status', 'startedAt', 'completedAt'
+             ]) &&
+             isValidId(data.id) &&
+             isValidId(data.workerUid) &&
+             isValidId(data.companyId) &&
+             isValidId(data.branchId) &&
+             isValidId(data.workplaceId) &&
+             isValidId(data.countryId) &&
+             isValidId(data.regionId) &&
+             isValidId(data.regionResourceId) &&
+             isValidId(data.licenseId) &&
+             isValidId(data.inventoryId) &&
+             data.resourceType is string && data.resourceType.size() > 0 && data.resourceType.size() <= 40 &&
+             data.skillKey in ['gathering_skill', 'hand_working_skill', 'guest_servicing_skill', 'engineering_skill', 'writing_aesthetics_skill', 'extraction_skill'] &&
+             data.utcDate is string && data.utcDate.size() == 10 &&
+             data.shiftSlot in [1, 2] &&
+             data.shiftHours == 4 &&
+             data.energyBefore is number && data.energyBefore >= 40 && data.energyBefore <= 100 &&
+             data.economicScoreBefore is number && data.economicScoreBefore >= 0 &&
+             data.skillBefore is number && data.skillBefore >= 0 && data.skillBefore <= 100 &&
+             data.countryBonus is number &&
+             data.orgBonus is number &&
+             data.stockBefore is number && data.stockBefore > 0 &&
+             data.quotaBefore is number && data.quotaBefore > 0 &&
+             data.hourlyWageGold is number && data.hourlyWageGold >= 0 &&
+             data.prodPct is number && data.prodPct >= 0 &&
+             data.formulaOutput is number && data.formulaOutput >= 0 &&
+             data.actualOutput is number && data.actualOutput >= 0 &&
+             data.wagePaidGold is number && data.wagePaidGold >= 0 &&
+             data.stockAfter is number && data.stockAfter >= 0 &&
+             data.quotaAfter is number && data.quotaAfter >= 0 &&
+             data.status == 'completed' &&
+             data.startedAt == request.time &&
+             data.completedAt == request.time;
+    }
+
+    function isValidWorkShiftMath(d, user, country, rr, lic, wp) {
+      let prodRaw = (getNumOrZero(user, 'energy') * 0.45)
+                  + (getNumOrZero(user, 'economic_score') * 0.30)
+                  + (getNumOrZero(user, wp.skillKey) * 0.25)
+                  + getNumOrZero(country, 'countryBonus')
+                  + getNumOrZero(user, 'org_bonus');
+      let expectedProd = prodRaw < 0 ? 0 : prodRaw;
+      let expectedFormula = wp.baseOutput * (expectedProd / 100.0) * (rr.stockRemaining / 100.0);
+      let expectedActual = minNum(minNum(expectedFormula, rr.stockRemaining), lic.quotaRemaining);
+      let expectedWage = wp.hourlyWageGold * 4.0 * (expectedProd / 100.0);
+
+      return getNumOrZero(user, 'energy') >= 40 &&
+             d.energyBefore == getNumOrZero(user, 'energy') &&
+             d.economicScoreBefore == getNumOrZero(user, 'economic_score') &&
+             d.skillBefore == getNumOrZero(user, wp.skillKey) &&
+             d.countryBonus == getNumOrZero(country, 'countryBonus') &&
+             d.orgBonus == getNumOrZero(user, 'org_bonus') &&
+             d.stockBefore == rr.stockRemaining &&
+             d.quotaBefore == lic.quotaRemaining &&
+             d.hourlyWageGold == wp.hourlyWageGold &&
+             rr.stockRemaining > 0 &&
+             lic.quotaRemaining > 0 &&
+             absNum(d.prodPct - expectedProd) <= 0.01 &&
+             absNum(d.formulaOutput - expectedFormula) <= 0.01 &&
+             absNum(d.actualOutput - expectedActual) <= 0.01 &&
+             d.actualOutput <= rr.stockRemaining &&
+             d.actualOutput <= lic.quotaRemaining &&
+             absNum(d.wagePaidGold - expectedWage) <= 0.01 &&
+             absNum(d.stockAfter - (rr.stockRemaining - d.actualOutput)) <= 0.01 &&
+             absNum(d.quotaAfter - (lic.quotaRemaining - d.actualOutput)) <= 0.01;
+    }
+
+    function isValidWorkShiftAfter(shiftId, d) {
+      let rrAfter = getAfter(/databases/$(database)/documents/regionResources/$(d.regionResourceId)).data;
+      let licAfter = getAfter(/databases/$(database)/documents/productionLicenses/$(d.licenseId)).data;
+      let compAfter = getAfter(/databases/$(database)/documents/companies/$(d.companyId)).data;
+      let invAfter = getAfter(/databases/$(database)/documents/companyInventory/$(d.inventoryId)).data;
+
+      return rrAfter.lastShiftId == shiftId &&
+             licAfter.lastShiftId == shiftId &&
+             compAfter.lastShiftId == shiftId &&
+             invAfter.lastShiftId == shiftId;
+    }
+
+    function isValidWorkShiftTransaction(shiftId, d) {
+      let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let country = get(/databases/$(database)/documents/countries/$(d.countryId)).data;
+      let rr = get(/databases/$(database)/documents/regionResources/$(d.regionResourceId)).data;
+      let lic = get(/databases/$(database)/documents/productionLicenses/$(d.licenseId)).data;
+      let wp = get(/databases/$(database)/documents/workplaces/$(d.workplaceId)).data;
+      let branch = get(/databases/$(database)/documents/companyBranches/$(d.branchId)).data;
+      let comp = get(/databases/$(database)/documents/companies/$(d.companyId)).data;
+
+      return !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
+             d.workerUid == request.auth.uid &&
+             d.utcDate == serverUtcDate(request.time) &&
+             shiftId == ('shift_' + request.auth.uid + '_' + d.utcDate + '_' + string(d.shiftSlot)) &&
+             wp.active == true &&
+             branch.active == true &&
+             comp.active == true &&
+             lic.active == true &&
+             wp.companyId == comp.id &&
+             wp.branchId == branch.id &&
+             wp.regionId == branch.regionId &&
+             wp.countryId == d.countryId &&
+             wp.regionId == d.regionId &&
+             wp.regionResourceId == rr.id &&
+             wp.licenseId == lic.id &&
+             branch.companyId == comp.id &&
+             rr.resourceType == wp.resourceType &&
+             lic.companyId == comp.id &&
+             lic.resourceType == wp.resourceType &&
+             d.resourceType == wp.resourceType &&
+             d.skillKey == wp.skillKey &&
+             d.inventoryId == (comp.id + '_' + wp.resourceType) &&
+             (!('current_region_id' in user) || user.current_region_id == wp.regionId) &&
+             comp.balanceGold >= d.wagePaidGold &&
+             isValidWorkShiftMath(d, user, country, rr, lic, wp) &&
+             isValidWorkShiftAfter(shiftId, d);
+    }
+
+    function isValidShiftStockDebit(rrId) {
+      let shiftId = incoming().lastShiftId;
+      let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
+      return isSignedIn() &&
+             isValidId(shiftId) &&
+             !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['stockRemaining', 'lastShiftId', 'updatedAt']) &&
+             incoming().updatedAt == request.time &&
+             incoming().stockRemaining >= 0 &&
+             incoming().stockRemaining <= existing().maxStock &&
+             s.workerUid == request.auth.uid &&
+             s.regionResourceId == rrId &&
+             absNum(incoming().stockRemaining - (existing().stockRemaining - s.actualOutput)) <= 0.01 &&
+             absNum(incoming().stockRemaining - s.stockAfter) <= 0.01;
+    }
+
+    function isValidShiftQuotaDebit(licId) {
+      let shiftId = incoming().lastShiftId;
+      let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
+      return isSignedIn() &&
+             isValidId(shiftId) &&
+             !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['quotaRemaining', 'lastShiftId', 'updatedAt']) &&
+             incoming().updatedAt == request.time &&
+             incoming().quotaRemaining >= 0 &&
+             s.workerUid == request.auth.uid &&
+             s.licenseId == licId &&
+             absNum(incoming().quotaRemaining - (existing().quotaRemaining - s.actualOutput)) <= 0.01 &&
+             absNum(incoming().quotaRemaining - s.quotaAfter) <= 0.01;
+    }
+
+    function isValidShiftCompanyDebit(companyId) {
+      let shiftId = incoming().lastShiftId;
+      let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
+      return isSignedIn() &&
+             isValidId(shiftId) &&
+             !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['balanceGold', 'lastShiftId', 'updatedAt']) &&
+             incoming().updatedAt == request.time &&
+             incoming().balanceGold >= 0 &&
+             ('balanceGold' in existing() && existing().balanceGold is number) &&
+             s.workerUid == request.auth.uid &&
+             s.companyId == companyId &&
+             absNum(incoming().balanceGold - (existing().balanceGold - s.wagePaidGold)) <= 0.01;
+    }
+
+    function isValidShiftInventoryCredit(invId, isCreate) {
+      let shiftId = incoming().lastShiftId;
+      let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
+      return isSignedIn() &&
+             isValidId(shiftId) &&
+             !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
+             incoming().updatedAt == request.time &&
+             s.workerUid == request.auth.uid &&
+             s.inventoryId == invId &&
+             s.companyId == incoming().companyId &&
+             s.resourceType == incoming().resourceType &&
+             (isCreate
+               ? absNum(incoming().quantity - s.actualOutput) <= 0.01
+               : (incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'lastShiftId', 'updatedAt']) &&
+                  incoming().quantity >= existing().quantity &&
+                  absNum(incoming().quantity - (existing().quantity + s.actualOutput)) <= 0.01));
     }
 
     function isValidInventoryItem(data) {
@@ -407,9 +756,98 @@ service cloud.firestore {
     }
 
     match /companies/{companyId} {
-      allow read: if isSignedIn() && (resource.data.owner_uid == request.auth.uid || isAdmin());
-      allow create: if isSignedIn() && incoming().owner_uid == request.auth.uid;
-      allow update, delete: if isSignedIn() && (existing().owner_uid == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && isValidId(companyId) && (existing().owner_uid == request.auth.uid || existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (resource.data.owner_uid == request.auth.uid || resource.data.active == true || isAdmin());
+      allow create: if isAdmin() || (isSignedIn() && isValidId(companyId) && incoming().owner_uid == request.auth.uid && (!('balanceGold' in incoming()) || incoming().balanceGold == 0));
+      allow update: if isAdmin() || (
+                      isValidId(companyId) && isValidCompanyDoc(incoming()) && (
+                        isValidShiftCompanyDebit(companyId) ||
+                        (isSignedIn() && existing().owner_uid == request.auth.uid &&
+                         incoming().owner_uid == existing().owner_uid &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['hourlyWageGold', 'name', 'active', 'updatedAt']) &&
+                         incoming().hourlyWageGold >= 0 && incoming().hourlyWageGold <= 10000)
+                      )
+                    );
+      allow delete: if isAdmin() && isValidId(companyId);
+    }
+
+    // Regions (public active map list; admin write)
+    match /regions/{regionId} {
+      allow get: if isValidId(regionId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(regionId) && isValidRegion(incoming()) && incoming().id == regionId;
+      allow delete: if isAdmin() && isValidId(regionId);
+    }
+
+    // Region Resources (public stock read; strictly shift-transaction debit or admin)
+    match /regionResources/{regionResourceId} {
+      allow get: if isValidId(regionResourceId);
+      allow list: if resource.data.maxStock > 0 || isAdmin();
+      allow create: if isAdmin() && isValidId(regionResourceId) && isValidRegionResource(incoming()) && incoming().id == regionResourceId;
+      allow update: if isValidId(regionResourceId) && isValidRegionResource(incoming()) && (
+                      isAdmin() || isValidShiftStockDebit(regionResourceId)
+                    );
+      allow delete: if isAdmin() && isValidId(regionResourceId);
+    }
+
+    // Company Branches (active public list; admin create/delete)
+    match /companyBranches/{branchId} {
+      allow get: if isValidId(branchId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(branchId) && isValidCompanyBranch(incoming()) && incoming().id == branchId;
+      allow delete: if isAdmin() && isValidId(branchId);
+    }
+
+    // Workplaces (active public list; owner can adjust hourlyWageGold/active only)
+    match /workplaces/{workplaceId} {
+      allow get: if isValidId(workplaceId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(workplaceId) && isValidWorkplace(incoming()) && incoming().id == workplaceId;
+      allow update: if isValidId(workplaceId) && isValidWorkplace(incoming()) && (
+                      isAdmin() ||
+                      (isSignedIn() &&
+                       get(/databases/$(database)/documents/companies/$(existing().companyId)).data.owner_uid == request.auth.uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['hourlyWageGold', 'active', 'updatedAt']) &&
+                       incoming().updatedAt == request.time)
+                    );
+      allow delete: if isAdmin() && isValidId(workplaceId);
+    }
+
+    // Production Licenses (shared 500-unit quota pool; strictly shift-transaction debit or admin)
+    match /productionLicenses/{licenseId} {
+      allow get: if isValidId(licenseId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(licenseId) && isValidProductionLicense(incoming()) && incoming().id == licenseId;
+      allow update: if isValidId(licenseId) && isValidProductionLicense(incoming()) && (
+                      isAdmin() || isValidShiftQuotaDebit(licenseId)
+                    );
+      allow delete: if isAdmin() && isValidId(licenseId);
+    }
+
+    // Company Inventory (strictly shift-transaction credit or admin)
+    match /companyInventory/{inventoryId} {
+      allow get: if isSignedIn() && isValidId(inventoryId);
+      allow list: if isSignedIn() && (resource.data.quantity >= 0 || isAdmin());
+      allow create: if isValidId(inventoryId) && isValidCompanyInventory(incoming()) && (
+                      isAdmin() || isValidShiftInventoryCredit(inventoryId, true)
+                    );
+      allow update: if isValidId(inventoryId) && isValidCompanyInventory(incoming()) && (
+                      isAdmin() || isValidShiftInventoryCredit(inventoryId, false)
+                    );
+      allow delete: if isAdmin() && isValidId(inventoryId);
+    }
+
+    // Work Shifts (immutable atomic audit record with server UTC idempotency key)
+    match /workShifts/{shiftId} {
+      allow get: if isSignedIn() && isValidId(shiftId) && (
+                   (resource == null && shiftId.matches('^shift_' + request.auth.uid + '_.*')) ||
+                   (resource != null && existing().workerUid == request.auth.uid) ||
+                   isAdmin()
+                 );
+      allow list: if isSignedIn() && (resource.data.workerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(shiftId) && isValidWorkShift(incoming()) &&
+                    isValidWorkShiftTransaction(shiftId, incoming());
+      allow update, delete: if false;
     }
 
     match /work_history/{historyId} {
