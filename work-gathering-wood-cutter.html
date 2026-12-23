@@ -335,6 +335,350 @@
 			background: #fafbfc; border: 1px solid var(--border); border-radius: 6px;
 		}
 
+		/* ============================================================
+		   PINE FOREST CHOPPING LAYER & ANIMATION (WOOD CUTTER ONLY)
+		   ============================================================ */
+		.wc-forest-layer {
+			position: absolute;
+			inset: 0;
+			z-index: 3;
+			pointer-events: none;
+			overflow: hidden;
+		}
+		.wc-tree {
+			position: absolute;
+			pointer-events: none;
+			transform: translate(-50%, -94%);
+			transform-origin: 50% 94%;
+			will-change: transform, opacity;
+		}
+		.wc-tree-shadow {
+			position: absolute;
+			left: 50%;
+			bottom: 2px;
+			width: 72%;
+			height: 9px;
+			transform: translateX(-50%);
+			border-radius: 50%;
+			background: radial-gradient(ellipse at center, rgba(10, 20, 12, 0.48) 0%, rgba(10, 20, 12, 0) 72%);
+			pointer-events: none;
+		}
+		.wc-tree-img {
+			display: block;
+			height: 100%;
+			width: auto;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+			user-select: none;
+			-webkit-user-drag: none;
+			pointer-events: none;
+		}
+		.wc-tree.is-shaking .wc-tree-img {
+			animation: wcTreeShake 0.14s ease-in-out infinite;
+		}
+		.wc-tree.is-falling .wc-tree-img {
+			transform-origin: 50% 94%;
+			animation: wcTreeFall 0.48s cubic-bezier(0.32, 0.01, 0.72, 0.99) forwards;
+		}
+		.wc-tree.is-felled .wc-tree-img {
+			opacity: 0;
+			display: none;
+		}
+		.wc-tree-stump {
+			display: none;
+			position: absolute;
+			left: 50%;
+			bottom: 1px;
+			width: 24px;
+			height: 15px;
+			transform: translateX(-50%);
+			pointer-events: none;
+		}
+		.wc-tree.is-felled .wc-tree-stump {
+			display: block;
+		}
+		.wc-tree.is-felled .wc-tree-shadow {
+			width: 26px;
+			height: 7px;
+			opacity: 0.65;
+		}
+		@keyframes wcTreeShake {
+			0%   { transform: rotate(0deg); }
+			25%  { transform: rotate(-6deg); }
+			75%  { transform: rotate(6deg); }
+			100% { transform: rotate(0deg); }
+		}
+		@keyframes wcTreeFall {
+			0%   { transform: rotate(0deg); opacity: 1; }
+			28%  { transform: rotate(22deg); opacity: 1; }
+			72%  { transform: rotate(86deg) translateY(6px); opacity: 0.9; }
+			100% { transform: rotate(96deg) translateY(10px); opacity: 0; }
+		}
+
+		/* Walking & Chopping Worker Sprite */
+		.wc-worker {
+			position: absolute;
+			left: 360px;
+			top: 520px;
+			height: 46px;
+			z-index: 4;
+			pointer-events: none;
+			transform: translate(-50%, -94%);
+			will-change: left, top;
+			transition: opacity 0.25s ease;
+		}
+		.wc-worker-shadow {
+			position: absolute;
+			left: 50%;
+			bottom: 0;
+			width: 28px;
+			height: 8px;
+			transform: translateX(-50%);
+			border-radius: 50%;
+			background: radial-gradient(ellipse at center, rgba(10, 18, 12, 0.5) 0%, rgba(10, 18, 12, 0) 75%);
+			pointer-events: none;
+		}
+		.wc-worker-flip {
+			height: 100%;
+			transform-origin: 50% 90%;
+		}
+		.wc-worker-flip.is-left {
+			transform: scaleX(-1);
+		}
+		.wc-worker-img {
+			display: block;
+			height: 100%;
+			width: auto;
+			filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.42));
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+		.wc-worker.is-walking .wc-worker-img {
+			animation: wcWorkerWalk 0.34s ease-in-out infinite;
+		}
+		.wc-worker.is-chopping .wc-worker-img {
+			animation: wcWorkerChop 0.17s ease-in-out infinite;
+		}
+		@keyframes wcWorkerWalk {
+			0%, 100% { transform: translateY(0) rotate(-3deg); }
+			50%      { transform: translateY(-3px) rotate(3deg); }
+		}
+		@keyframes wcWorkerChop {
+			0%, 100% { transform: rotate(-6deg) translateX(-1px); }
+			50%      { transform: rotate(11deg) translateX(3px); }
+		}
+
+		/* Floating +1 Wood popup */
+		.wc-float-wood {
+			position: absolute;
+			z-index: 7;
+			pointer-events: none;
+			font-family: "Roboto Slab", serif;
+			font-size: 12px;
+			font-weight: 700;
+			color: #fde68a;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92), 0 0 6px rgba(15, 23, 42, 0.75);
+			transform: translate(-50%, -100%);
+			animation: wcFloatUp 0.95s ease-out forwards;
+			white-space: nowrap;
+		}
+		@keyframes wcFloatUp {
+			0%   { opacity: 0; transform: translate(-50%, -70%) scale(0.9); }
+			20%  { opacity: 1; transform: translate(-50%, -115%) scale(1.06); }
+			100% { opacity: 0; transform: translate(-50%, -220%) scale(1); }
+		}
+
+		/* Bottom Floating Action Bar (Wood Cutter caption + controls) */
+		.wc-hud-bottom {
+			position: absolute;
+			bottom: 14px;
+			left: 244px;
+			right: 16px;
+			z-index: 8;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			pointer-events: none;
+		}
+		.wc-hud-bottom > * { pointer-events: auto; }
+		.zoom-hero-caption {
+			position: static !important;
+			flex-shrink: 0;
+			padding: 10px 14px !important;
+		}
+		.wc-control-bar {
+			flex: 1;
+			max-width: 720px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 10px 14px;
+			border-radius: 10px;
+			background: rgba(11, 26, 22, 0.78);
+			border: 1px solid var(--foe-gold-border);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+			color: #f8f5ec;
+		}
+		.wc-mode-switch {
+			display: inline-flex;
+			border: 1px solid rgba(228, 190, 91, 0.48);
+			border-radius: 7px;
+			overflow: hidden;
+			background: rgba(7, 17, 14, 0.65);
+			flex-shrink: 0;
+		}
+		.wc-mode-btn {
+			background: transparent;
+			border: 0;
+			color: #e6dec8;
+			font-size: 11px;
+			font-weight: 700;
+			padding: 6px 10px;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: background-color 0.15s ease, color 0.15s ease;
+		}
+		.wc-mode-btn.is-active {
+			background: #e4be5b;
+			color: #16241f;
+		}
+		.wc-hud-meter {
+			flex: 1;
+			min-width: 190px;
+		}
+		.wc-hud-meter-top {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 11px;
+			margin-bottom: 4px;
+			color: #efe9d6;
+		}
+		.wc-hud-meter-top b { color: #f7d97e; }
+		.wc-progress-track {
+			height: 8px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			overflow: hidden;
+		}
+		.wc-progress-fill {
+			height: 100%;
+			width: 0%;
+			border-radius: 999px;
+			background: linear-gradient(90deg, #65a30d, #eab308);
+			transition: width 0.2s linear;
+		}
+		.wc-hud-actions {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.wc-btn-chop {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 7px 14px;
+			border-radius: 7px;
+			border: 1px solid #f5d477;
+			background: linear-gradient(180deg, #f3c446 0%, #d49419 100%);
+			color: #1f1705;
+			font-family: "Roboto Slab", serif;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+			white-space: nowrap;
+		}
+		.wc-btn-chop:hover:not(:disabled) { filter: brightness(1.06); }
+		.wc-btn-chop:disabled {
+			opacity: 0.52;
+			cursor: not-allowed;
+			filter: grayscale(0.45);
+		}
+		.wc-energy-hint {
+			font-size: 10px;
+			color: #d6ceb6;
+			white-space: nowrap;
+		}
+		.wc-energy-hint.is-low { color: #fca5a5; font-weight: 700; }
+
+		/* Productivity Calculation Card below hero */
+		.wc-calc-panel {
+			display: grid;
+			grid-template-columns: 1.45fr 1fr;
+			gap: 14px;
+			margin-bottom: 16px;
+		}
+		.wc-calc-card {
+			background: #f8fafc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 13px 16px;
+		}
+		.wc-calc-card h5 {
+			margin: 0 0 8px;
+			font-family: "Roboto Slab", serif;
+			font-size: 13.5px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.wc-formula-box {
+			background: #ffffff;
+			border: 1px dashed #cbd5e1;
+			border-radius: 6px;
+			padding: 7px 10px;
+			font-family: monospace;
+			font-size: 11.5px;
+			color: #1e293b;
+			margin-bottom: 8px;
+		}
+		.wc-calc-grid {
+			display: grid;
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 6px;
+		}
+		.wc-metric-chip {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 6px;
+			padding: 6px 8px;
+			text-align: center;
+		}
+		.wc-metric-chip span {
+			display: block;
+			font-size: 10px;
+			color: #64748b;
+			margin-bottom: 2px;
+		}
+		.wc-metric-chip b {
+			font-size: 12.5px;
+			color: #0f172a;
+		}
+		.wc-compare-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 6px 8px;
+			border-radius: 6px;
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			margin-bottom: 6px;
+			font-size: 12px;
+		}
+		.wc-compare-row.is-active {
+			background: #fef9e7;
+			border-color: #e4be5b;
+		}
+		.wc-compare-row:last-child { margin-bottom: 0; }
+
 		.ad-wrap { width: 1280px; padding: 0 18px; background: #f4f5f8; text-align: center; }
 		body.foe-desktop .footer { width: 1280px; min-width: 1280px; margin-top: 0 !important; padding: 20px 18px; }
 	</style>
@@ -353,16 +697,54 @@
 			<div id="dash-map-fog" class="dash-map-fog"></div>
 			<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
 
+			<!-- Pine Forest Chopping Sprite Layer (pointer-events: none) -->
+			<div id="wc-forest-layer" class="wc-forest-layer" aria-hidden="true"></div>
+
+			<!-- Walking & Chopping Worker Sprite -->
+			<div id="wc-worker" class="wc-worker" aria-hidden="true">
+				<div class="wc-worker-shadow"></div>
+				<div id="wc-worker-flip" class="wc-worker-flip">
+					<img class="wc-worker-img" src="/img/warga-jalan.png" alt="">
+				</div>
+			</div>
+
 			<div id="dash-weather-badge" class="dash-weather-badge">
 				<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
 				<span id="dash-weather-text">Memuat cuaca...</span>
 			</div>
 
-			<div class="zoom-hero-caption">
-				<div class="cap-icon"><i class="fa-solid fa-tree"></i></div>
-				<div>
-					<h1>Wood Cutter</h1>
-					<div class="cap-sub">Gathering &bull; Resource: Wood</div>
+			<!-- Bottom Floating Caption + Logging Animation Control Bar -->
+			<div class="wc-hud-bottom">
+				<div class="zoom-hero-caption">
+					<div class="cap-icon"><i class="fa-solid fa-tree"></i></div>
+					<div>
+						<h1>Wood Cutter</h1>
+						<div class="cap-sub">Gathering &bull; Resource: Wood</div>
+					</div>
+				</div>
+
+				<div class="wc-control-bar">
+					<div class="wc-mode-switch" role="group" aria-label="Pilih pratinjau petak hutan">
+						<button type="button" class="wc-mode-btn is-active" id="wc-mode-capital" data-wc-mode="capital">Capital (50)</button>
+						<button type="button" class="wc-mode-btn" id="wc-mode-region" data-wc-mode="region">Region Biasa (15)</button>
+					</div>
+
+					<div class="wc-hud-meter">
+						<div class="wc-hud-meter-top">
+							<span>Wood: <b id="wc-hud-wood">0</b> / <span id="wc-hud-target">0</span> (<span id="wc-hud-prod">0,00%</span>)</span>
+							<span id="wc-hud-status">Siap menebang</span>
+						</div>
+						<div class="wc-progress-track">
+							<div id="wc-hud-progress" class="wc-progress-fill"></div>
+						</div>
+					</div>
+
+					<div class="wc-hud-actions">
+						<button type="button" id="wc-btn-chop" class="wc-btn-chop">
+							<i class="fa-solid fa-hammer"></i> Kerja
+						</button>
+						<span id="wc-energy-hint" class="wc-energy-hint">Min. Energy 40%</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -551,6 +933,47 @@
 				</div>
 				<div style="white-space: nowrap;">
 					<span id="jobs-count-badge" class="label label-info" style="font-size: 12px; padding: 5px 10px;">Memuat lowongan...</span>
+				</div>
+			</div>
+
+			<!-- Productivity & Wood Yield Calculation Panel -->
+			<div class="wc-calc-panel" id="wc-calc-panel">
+				<div class="wc-calc-card">
+					<h5>
+						<span><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Perhitungan Produktivitas Penebangan</span>
+						<span class="label label-success" id="wc-calc-prod-badge" style="font-size: 11.5px;">PROD: 70,00%</span>
+					</h5>
+					<div class="wc-formula-box">
+						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (SkillGathering &times; 0.25) + BonusNegara + BonusOrg
+					</div>
+					<div class="wc-calc-grid">
+						<div class="wc-metric-chip"><span>Energy</span><b id="wc-m-energy">100%</b></div>
+						<div class="wc-metric-chip"><span>Economic</span><b id="wc-m-eco">0</b></div>
+						<div class="wc-metric-chip"><span>Skill Gather</span><b id="wc-m-skill">100</b></div>
+						<div class="wc-metric-chip"><span>Bonus Negara</span><b id="wc-m-bcountry">0%</b></div>
+						<div class="wc-metric-chip"><span>Bonus Org</span><b id="wc-m-borg">0%</b></div>
+					</div>
+					<div class="small" style="color: #64748b; margin-top: 7px;">
+						Status hutan disimpan sesuai shift &amp; tanggal UTC pemain (tumbuh kembali saat shift/hari berganti). Waktu shift sebenarnya tetap mengikuti aturan yang sudah ada.
+					</div>
+				</div>
+
+				<div class="wc-calc-card">
+					<h5>
+						<span><i class="fa-solid fa-trees" style="color: #4d7c0f; margin-right: 6px;"></i> Estimasi Pohon Tumbang</span>
+						<span class="small" style="color: #64748b; font-weight: 500;" id="wc-calc-mode-label">Pratinjau: Capital</span>
+					</h5>
+					<div class="wc-compare-row is-active" id="wc-cmp-capital">
+						<span><b>Capital (50 pohon)</b></span>
+						<span id="wc-cmp-capital-val">35,00 Wood &bull; 35 tumbang / 15 sisa</span>
+					</div>
+					<div class="wc-compare-row" id="wc-cmp-region">
+						<span><b>Region Biasa (15 pohon)</b></span>
+						<span id="wc-cmp-region-val">10,50 Wood &bull; 10 tumbang / 5 sisa</span>
+					</div>
+					<div class="small" style="color: #64748b; margin-top: 7px;">
+						Saat Anda bekerja di perusahaan asli, jumlah pohon otomatis mengikuti lokasi perusahaan (50 Capital / 15 Region Biasa).
+					</div>
 				</div>
 			</div>
 
@@ -864,7 +1287,7 @@ async function loadSubfieldJobs() {
 					<td class="text-center" style="vertical-align: middle;">${transCostCell}</td>
 					<td class="text-center" style="vertical-align: middle;">${transTimeCell}</td>
 					<td class="text-center" style="vertical-align: middle;">
-						<button class="btn btn-warning-bvl btn-sm btn-work-now" data-job-id="${escapeHtml(j.id)}" data-wage="${escapeHtml(j.wage ?? 0)}">
+						<button class="btn btn-warning-bvl btn-sm btn-work-now" data-job-id="${escapeHtml(j.id)}" data-wage="${escapeHtml(j.wage ?? 0)}" data-is-capital="${j.is_capital === true || String(j.region_type || '').toLowerCase() === 'capital' ? '1' : (j.is_capital === false || String(j.region_type || '').toLowerCase() === 'region' ? '0' : '')}">
 							<i class='fa-solid fa-hammer'></i> Bekerja
 						</button>
 					</td>
@@ -893,7 +1316,7 @@ async function handleWorkAction(e) {
 	}
 	const currentEnergy = Number(currentUserProfile?.energy !== undefined ? currentUserProfile.energy : 100);
 	const shiftsWorked = Number(currentUserProfile?.shifts_worked_today || 0);
-	if (currentEnergy < 20 || shiftsWorked >= 2) {
+	if (currentEnergy < 40 || shiftsWorked >= 2) {
 		return;
 	}
 	btn.disabled = true;
@@ -916,6 +1339,8 @@ async function handleWorkAction(e) {
 		});
 		currentUserProfile = { ...currentUserProfile, energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts };
 		renderPlayerProfile(currentUserProfile, currentUser);
+		const jobMode = btn.getAttribute("data-is-capital") === "1" ? "capital" : (btn.getAttribute("data-is-capital") === "0" ? "region" : wcState.mode);
+		window.dispatchEvent(new CustomEvent("wc:sync-profile", { detail: { profile: currentUserProfile, uid: currentUser.uid, triggerAnim: true, forceMode: jobMode } }));
 	} catch (err) {
 		console.error("Work action error:", err);
 	} finally {
@@ -924,7 +1349,460 @@ async function handleWorkAction(e) {
 	}
 }
 
+/* ============================================================
+   WOOD CUTTER PINE FOREST ANIMATION CONTROLLER
+   Uses img/pohon-pinus.png + img/warga-jalan.png
+   Persists felled count per UTC day & shift in localStorage
+   ============================================================ */
+const WC_STORAGE_KEY = "gv_woodcutter_state_v1";
+const WC_STUMP_SVG = `<svg viewBox="0 0 28 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M5 14 L8 6 L20 6 L23 14 Q26 16 25 17 L3 17 Q2 16 5 14 Z" fill="#6f4320"/>
+  <ellipse cx="14" cy="6" rx="6.5" ry="3" fill="#d9b382" stroke="#5c3518" stroke-width="1"/>
+  <ellipse cx="14" cy="6" rx="3.4" ry="1.4" fill="none" stroke="#9f7044" stroke-width="0.9"/>
+</svg>`;
+
+const wcState = {
+	mode: "capital",
+	uid: "guest",
+	shiftCount: 0,
+	stats: {
+		energy: 100,
+		eco: 0,
+		skill: 100,
+		bonusCountry: 0,
+		bonusOrg: 0
+	},
+	trees: [],
+	felledCount: 0,
+	animating: false,
+	animIndex: 0,
+	animTarget: 0,
+	animPaused: false,
+	animPhase: "idle",
+	phaseStart: 0,
+	phaseDur: 0,
+	phaseElapsedBeforePause: 0,
+	workerX: 356,
+	workerY: 500,
+	startX: 356,
+	startY: 500,
+	rafId: 0
+};
+
+function wcUtcDay() {
+	return new Date().toISOString().slice(0, 10);
+}
+
+function wcFmtId(num) {
+	return Number(num).toFixed(2).replace(".", ",");
+}
+
+function wcCalcMetrics(stats) {
+	const prod = (stats.energy * 0.45) + (stats.eco * 0.30) + (stats.skill * 0.25) + stats.bonusCountry + stats.bonusOrg;
+	const safeProd = Math.max(0, prod);
+	const capWood = 50 * safeProd / 100;
+	const capFell = Math.min(50, Math.floor(capWood));
+	const regWood = 15 * safeProd / 100;
+	const regFell = Math.min(15, Math.floor(regWood));
+	return {
+		prod: safeProd,
+		capital: { total: 50, wood: capWood, fell: capFell, left: 50 - capFell },
+		region: { total: 15, wood: regWood, fell: regFell, left: 15 - regFell }
+	};
+}
+
+function wcBuildTreeCoords(mode) {
+	const coords = [];
+	const pushGrid = (grove, rows, cols, x0, x1, y0, y1, jitter) => {
+		const group = [];
+		for (let r = 0; r < rows; r++) {
+			const tRow = rows === 1 ? 0.5 : r / (rows - 1);
+			const yBase = y0 + tRow * (y1 - y0);
+			const stagger = (r % 2 === 1) ? ((x1 - x0) / Math.max(1, cols) * 0.38) : 0;
+			for (let c = 0; c < cols; c++) {
+				const tCol = cols === 1 ? 0.5 : c / (cols - 1);
+				const hash = (((r * 13 + c * 29 + 7 + grove * 11) * 2654435761) >>> 0) % 100;
+				const jx = ((hash % 11) - 5) * jitter;
+				const jy = (((hash >> 3) % 9) - 4) * jitter * 0.65;
+				const x = Math.min(x1 + 10, Math.max(x0 - 6, x0 + tCol * (x1 - x0) + stagger * 0.42 + jx));
+				const y = Math.min(y1 + 6, Math.max(y0, yBase + jy));
+				const height = 40 + (hash % 13);
+				group.push({ x: Math.round(x), y: Math.round(y), height, grove });
+			}
+		}
+		// Serpentine order inside each grove so the worker sweeps smoothly row by row
+		group.sort((a, b) => a.y - b.y || a.x - b.x);
+		coords.push(...group);
+	};
+
+	if (mode === "capital") {
+		// 50 trees in 3 clear grassy groves, chopped grove-by-grove (zero overlap with HUD, cabin, road, or sheds)
+		pushGrid(0, 4, 5, 258, 474, 446, 594, 0.9);  // 20 trees: lower-left logging clearing
+		pushGrid(1, 3, 5, 262, 452, 198, 282, 0.9);  // 15 trees: upper-left meadow (clears weather badge)
+		pushGrid(2, 3, 5, 920, 1236, 162, 246, 0.9); // 15 trees: upper-right pine edge
+	} else {
+		// 15 trees in the lower-left logging clearing right by the axe stump
+		pushGrid(0, 3, 5, 262, 470, 464, 592, 0.9);
+	}
+
+	return coords;
+}
+
+function wcLoadSavedState() {
+	try {
+		const raw = localStorage.getItem(WC_STORAGE_KEY);
+		if (!raw) return null;
+		const parsed = JSON.parse(raw);
+		if (!parsed || typeof parsed !== "object") return null;
+		// Regrow automatically when UTC day changes or player shift resets
+		if (parsed.utcDate !== wcUtcDay()) return null;
+		if (parsed.uid !== wcState.uid) return null;
+		if (wcState.shiftCount < (parsed.shiftCount || 0)) return null;
+		return parsed;
+	} catch {
+		return null;
+	}
+}
+
+function wcSaveState(felledCount) {
+	try {
+		const metrics = wcCalcMetrics(wcState.stats);
+		const info = metrics[wcState.mode];
+		localStorage.setItem(WC_STORAGE_KEY, JSON.stringify({
+			utcDate: wcUtcDay(),
+			uid: wcState.uid,
+			shiftCount: wcState.shiftCount,
+			mode: wcState.mode,
+			totalTrees: info.total,
+			felledCount: Math.min(info.total, Math.max(0, felledCount)),
+			woodHarvested: Math.min(info.wood, felledCount),
+			updatedAt: new Date().toISOString()
+		}));
+	} catch {}
+}
+
+function wcClearAnimation() {
+	if (wcState.rafId) {
+		cancelAnimationFrame(wcState.rafId);
+		wcState.rafId = 0;
+	}
+	wcState.animating = false;
+	wcState.animPhase = "idle";
+	wcState.animPaused = false;
+	const worker = document.getElementById("wc-worker");
+	if (worker) {
+		worker.classList.remove("is-walking", "is-chopping");
+	}
+}
+
+function wcPlaceWorker(x, y, faceLeft) {
+	wcState.workerX = x;
+	wcState.workerY = y;
+	const worker = document.getElementById("wc-worker");
+	const flip = document.getElementById("wc-worker-flip");
+	if (worker) {
+		worker.style.left = Math.round(x) + "px";
+		worker.style.top = Math.round(y) + "px";
+		worker.style.zIndex = String(Math.round(y) + 2);
+	}
+	if (flip) {
+		flip.classList.toggle("is-left", !!faceLeft);
+	}
+}
+
+function wcSpawnFloatWood(x, y) {
+	const layer = document.getElementById("wc-forest-layer");
+	if (!layer) return;
+	const tag = document.createElement("div");
+	tag.className = "wc-float-wood";
+	tag.textContent = "+1 Wood";
+	tag.style.left = Math.round(x) + "px";
+	tag.style.top = Math.round(y - 26) + "px";
+	layer.appendChild(tag);
+	setTimeout(() => tag.remove(), 1000);
+}
+
+function wcRenderForest(initialFelled) {
+	const layer = document.getElementById("wc-forest-layer");
+	if (!layer) return;
+	layer.innerHTML = "";
+	const coords = wcBuildTreeCoords(wcState.mode);
+	wcState.trees = coords.map((pt, idx) => {
+		const el = document.createElement("div");
+		el.className = "wc-tree" + (idx < initialFelled ? " is-felled" : "");
+		el.style.left = pt.x + "px";
+		el.style.top = pt.y + "px";
+		el.style.height = pt.height + "px";
+		el.style.zIndex = String(pt.y);
+		el.innerHTML = `<div class="wc-tree-shadow"></div><img class="wc-tree-img" src="/img/pohon-pinus.png" alt=""><div class="wc-tree-stump">${WC_STUMP_SVG}</div>`;
+		layer.appendChild(el);
+		return { ...pt, el, felled: idx < initialFelled };
+	});
+	wcState.felledCount = Math.min(wcState.trees.length, Math.max(0, initialFelled));
+
+	if (wcState.felledCount > 0) {
+		const last = wcState.trees[wcState.felledCount - 1];
+		wcPlaceWorker(last.x + 18, last.y + 4, true);
+	} else if (wcState.trees.length > 0) {
+		const first = wcState.trees[0];
+		wcPlaceWorker(first.x + 26, first.y + 8, true);
+	}
+}
+
+function wcUpdateUI() {
+	const metrics = wcCalcMetrics(wcState.stats);
+	const active = metrics[wcState.mode];
+	const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+	setTxt("wc-calc-prod-badge", `PROD: ${wcFmtId(metrics.prod)}%`);
+	setTxt("wc-m-energy", `${wcState.stats.energy}%`);
+	setTxt("wc-m-eco", `${wcState.stats.eco}`);
+	setTxt("wc-m-skill", `${wcState.stats.skill}`);
+	setTxt("wc-m-bcountry", `${wcState.stats.bonusCountry}%`);
+	setTxt("wc-m-borg", `${wcState.stats.bonusOrg}%`);
+
+	setTxt("wc-cmp-capital-val", `${wcFmtId(metrics.capital.wood)} Wood • ${metrics.capital.fell} tumbang / ${metrics.capital.left} sisa`);
+	setTxt("wc-cmp-region-val", `${wcFmtId(metrics.region.wood)} Wood • ${metrics.region.fell} tumbang / ${metrics.region.left} sisa`);
+	setTxt("wc-calc-mode-label", wcState.mode === "capital" ? "Pratinjau: Capital (50)" : "Pratinjau: Region Biasa (15)");
+
+	const cmpCap = document.getElementById("wc-cmp-capital");
+	const cmpReg = document.getElementById("wc-cmp-region");
+	if (cmpCap) cmpCap.classList.toggle("is-active", wcState.mode === "capital");
+	if (cmpReg) cmpReg.classList.toggle("is-active", wcState.mode === "region");
+
+	const btnCap = document.getElementById("wc-mode-capital");
+	const btnReg = document.getElementById("wc-mode-region");
+	if (btnCap) btnCap.classList.toggle("is-active", wcState.mode === "capital");
+	if (btnReg) btnReg.classList.toggle("is-active", wcState.mode === "region");
+
+	setTxt("wc-hud-prod", `${wcFmtId(metrics.prod)}%`);
+	setTxt("wc-hud-wood", String(wcState.felledCount));
+	setTxt("wc-hud-target", String(active.fell));
+
+	const pct = active.fell > 0 ? Math.min(100, (wcState.felledCount / active.fell) * 100) : 0;
+	const bar = document.getElementById("wc-hud-progress");
+	if (bar) bar.style.width = pct.toFixed(1) + "%";
+
+	const statusEl = document.getElementById("wc-hud-status");
+	if (statusEl) {
+		if (wcState.animating) statusEl.textContent = wcState.animPaused ? "Dijeda (tab tidak aktif)" : `Menebang... (${wcState.felledCount}/${active.fell})`;
+		else if (wcState.felledCount >= active.fell && active.fell > 0) statusEl.textContent = `Selesai: ${wcState.felledCount} tumbang, ${active.total - wcState.felledCount} sisa`;
+		else statusEl.textContent = `${active.total - wcState.felledCount} pohon berdiri`;
+	}
+
+	const btnChop = document.getElementById("wc-btn-chop");
+	const hint = document.getElementById("wc-energy-hint");
+	const lowEnergy = wcState.stats.energy < 40;
+	if (btnChop) {
+		btnChop.disabled = lowEnergy || wcState.animating || active.fell <= 0;
+	}
+	if (hint) {
+		hint.textContent = lowEnergy ? "Energy di bawah 40% (nonaktif)" : "Min. Energy 40%";
+		hint.classList.toggle("is-low", lowEnergy);
+	}
+}
+
+function wcStepAnimation(now) {
+	if (!wcState.animating || wcState.animPaused) return;
+	const worker = document.getElementById("wc-worker");
+	const tree = wcState.trees[wcState.animIndex];
+	if (!tree) {
+		wcClearAnimation();
+		wcUpdateUI();
+		return;
+	}
+
+	const elapsed = now - wcState.phaseStart;
+	const progress = wcState.phaseDur > 0 ? Math.min(1, elapsed / wcState.phaseDur) : 1;
+
+	if (wcState.animPhase === "walk") {
+		const targetX = tree.x + 19;
+		const targetY = tree.y + 4;
+		const nx = wcState.startX + (targetX - wcState.startX) * progress;
+		const ny = wcState.startY + (targetY - wcState.startY) * progress;
+		wcPlaceWorker(nx, ny, targetX < wcState.startX);
+		if (progress >= 1) {
+			wcState.animPhase = "chop";
+			wcState.phaseStart = now;
+			wcState.phaseDur = wcState._chopDur;
+			if (worker) {
+				worker.classList.remove("is-walking");
+				worker.classList.add("is-chopping");
+			}
+			tree.el.classList.add("is-shaking");
+			wcPlaceWorker(targetX, targetY, true);
+		}
+	} else if (wcState.animPhase === "chop") {
+		if (progress >= 1) {
+			tree.el.classList.remove("is-shaking");
+			tree.el.classList.add("is-falling");
+			tree.felled = true;
+			wcState.felledCount = Math.min(wcState.trees.length, wcState.felledCount + 1);
+			wcSpawnFloatWood(tree.x, tree.y);
+			wcSaveState(wcState.felledCount);
+			wcUpdateUI();
+
+			if (worker) worker.classList.remove("is-chopping");
+			wcState.animPhase = "fall";
+			wcState.phaseStart = now;
+			wcState.phaseDur = wcState._fallDur;
+
+			setTimeout(() => {
+				tree.el.classList.remove("is-falling");
+				tree.el.classList.add("is-felled");
+			}, 460);
+		}
+	} else if (wcState.animPhase === "fall") {
+		if (progress >= 1) {
+			wcState.animIndex++;
+			if (wcState.animIndex >= wcState.animTarget || wcState.animIndex >= wcState.trees.length) {
+				wcClearAnimation();
+				wcUpdateUI();
+				return;
+			}
+			wcState.animPhase = "walk";
+			wcState.startX = wcState.workerX;
+			wcState.startY = wcState.workerY;
+			wcState.phaseStart = now;
+			wcState.phaseDur = wcState._walkDur;
+			if (worker) worker.classList.add("is-walking");
+		}
+	}
+
+	wcState.rafId = requestAnimationFrame(wcStepAnimation);
+}
+
+function wcStartChopping() {
+	if (wcState.stats.energy < 40 || wcState.animating) return;
+	const metrics = wcCalcMetrics(wcState.stats);
+	const active = metrics[wcState.mode];
+	if (active.fell <= 0) return;
+
+	// If already completed this exact harvest count, allow replay preview smoothly
+	if (wcState.felledCount >= active.fell) {
+		wcRenderForest(0);
+		wcSaveState(0);
+	}
+
+	const remaining = Math.max(1, active.fell - wcState.felledCount);
+	// Target total animation duration ~11.5 - 13.5 seconds regardless of Capital (50) vs Region (15)
+	const targetTotalMs = remaining >= 25 ? 12800 : 11200;
+	const perTreeMs = Math.max(270, Math.min(1050, targetTotalMs / remaining));
+	wcState._walkDur = Math.round(perTreeMs * 0.36);
+	wcState._chopDur = Math.round(perTreeMs * 0.42);
+	wcState._fallDur = Math.round(perTreeMs * 0.22);
+
+	wcState.animating = true;
+	wcState.animPaused = document.hidden;
+	wcState.animIndex = wcState.felledCount;
+	wcState.animTarget = active.fell;
+	wcState.animPhase = "walk";
+	wcState.startX = wcState.workerX;
+	wcState.startY = wcState.workerY;
+	wcState.phaseStart = performance.now();
+	wcState.phaseDur = wcState._walkDur;
+
+	const worker = document.getElementById("wc-worker");
+	if (worker && !document.hidden) worker.classList.add("is-walking");
+	wcUpdateUI();
+
+	if (!document.hidden) {
+		wcState.rafId = requestAnimationFrame(wcStepAnimation);
+	}
+}
+
+function wcSwitchMode(nextMode) {
+	if (nextMode !== "capital" && nextMode !== "region") return;
+	wcClearAnimation();
+	wcState.mode = nextMode;
+	const saved = wcLoadSavedState();
+	const initFelled = (saved && saved.mode === nextMode) ? saved.felledCount : 0;
+	wcRenderForest(initFelled);
+	wcUpdateUI();
+}
+
+function wcSetupController() {
+	const saved = wcLoadSavedState();
+	if (saved && (saved.mode === "capital" || saved.mode === "region")) {
+		wcState.mode = saved.mode;
+		wcRenderForest(saved.felledCount);
+	} else {
+		wcRenderForest(0);
+	}
+	wcUpdateUI();
+
+	const btnCap = document.getElementById("wc-mode-capital");
+	const btnReg = document.getElementById("wc-mode-region");
+	const btnChop = document.getElementById("wc-btn-chop");
+	if (btnCap) btnCap.addEventListener("click", () => wcSwitchMode("capital"));
+	if (btnReg) btnReg.addEventListener("click", () => wcSwitchMode("region"));
+	if (btnChop) btnChop.addEventListener("click", wcStartChopping);
+
+	// Pause animation cleanly when tab is inactive
+	document.addEventListener("visibilitychange", () => {
+		if (!wcState.animating) return;
+		const worker = document.getElementById("wc-worker");
+		if (document.hidden) {
+			wcState.animPaused = true;
+			wcState.phaseElapsedBeforePause = performance.now() - wcState.phaseStart;
+			if (wcState.rafId) {
+				cancelAnimationFrame(wcState.rafId);
+				wcState.rafId = 0;
+			}
+			if (worker) worker.classList.remove("is-walking", "is-chopping");
+			wcUpdateUI();
+		} else if (wcState.animPaused) {
+			wcState.animPaused = false;
+			wcState.phaseStart = performance.now() - wcState.phaseElapsedBeforePause;
+			if (worker) {
+				if (wcState.animPhase === "walk") worker.classList.add("is-walking");
+				if (wcState.animPhase === "chop") worker.classList.add("is-chopping");
+			}
+			wcUpdateUI();
+			wcState.rafId = requestAnimationFrame(wcStepAnimation);
+		}
+	});
+
+	window.addEventListener("wc:sync-profile", (ev) => {
+		const { profile, uid, triggerAnim, forceMode } = ev.detail || {};
+		if (profile) {
+			wcState.uid = uid || "guest";
+			wcState.shiftCount = Number(profile.shifts_worked_today || 0);
+			wcState.stats = {
+				energy: Number(profile.energy !== undefined ? profile.energy : 100),
+				eco: Number(profile.economic_score ?? profile.eco_score ?? Math.min(100, Number(profile.xp || 0))),
+				skill: Number(profile.gathering_skill !== undefined ? profile.gathering_skill : 100),
+				bonusCountry: Number(profile.country_bonus ?? profile.bonus_negara ?? 0),
+				bonusOrg: Number(profile.org_bonus ?? profile.bonus_organisasi ?? 0)
+			};
+		}
+		if (forceMode === "capital" || forceMode === "region") {
+			wcState.mode = forceMode;
+		}
+		if (!wcState.animating) {
+			const s = wcLoadSavedState();
+			if (s && s.mode === wcState.mode) {
+				wcRenderForest(s.felledCount);
+			} else {
+				wcRenderForest(0);
+			}
+		}
+		wcUpdateUI();
+		if (triggerAnim) wcStartChopping();
+	});
+
+	// Expose read-only state hook for verification
+	window.__wcMetrics = () => ({
+		mode: wcState.mode,
+		totalTrees: wcState.trees.length,
+		felledCount: wcState.felledCount,
+		animating: wcState.animating,
+		...wcCalcMetrics(wcState.stats)
+	});
+}
+
 async function initPage() {
+	wcSetupController();
 	const statusEl = document.getElementById("firebase-connection-status");
 	try {
 		const app = initializeApp(firebaseConfig);
@@ -943,6 +1821,7 @@ async function initPage() {
 					if (snap.exists()) {
 						currentUserProfile = snap.data();
 						renderPlayerProfile(currentUserProfile, user);
+						window.dispatchEvent(new CustomEvent("wc:sync-profile", { detail: { profile: currentUserProfile, uid: user.uid, triggerAnim: false } }));
 						if (headerAuthContainer) {
 							headerAuthContainer.innerHTML = `
 								<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUserProfile.username || "Pemain")}</a>
