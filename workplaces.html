@@ -688,9 +688,9 @@
 				</div>
 
 				<!-- 6 Clickable Work Category Labels (open matching tab & scroll to job list) -->
-				<button type="button" class="dash-map-label is-active" data-tab-target="gathering" style="left: 31%; top: 24%;" title="Buka lowongan Gathering">
+				<a href="/work-gathering.html" class="dash-map-label is-active" style="left: 31%; top: 24%;" title="Buka halaman Gathering">
 					<i class="fa-solid fa-wheat-awn"></i><span>Gathering</span>
-				</button>
+				</a>
 				<button type="button" class="dash-map-label" data-tab-target="hand_working" style="left: 56%; top: 23%;" title="Buka lowongan Hand Working">
 					<i class="fa-solid fa-hands"></i><span>Hand Working</span>
 				</button>
@@ -1432,7 +1432,7 @@ if (btnOpenJob && createJobBox) {
 
 // Shared Tab Switcher (used by tabs AND clickable map labels)
 var tabLinks = document.querySelectorAll('#workSkillTabs a');
-var mapLabels = document.querySelectorAll('#work-map-stage .dash-map-label[data-tab-target]');
+var mapLabels = document.querySelectorAll('#work-map-stage .dash-map-label');
 
 function activateWorkTab(targetTab, shouldScroll) {
 	tabLinks.forEach(function(l) {

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=1280">
+	<title>Glory Verse - Vineyard (Gathering)</title>
+	<meta name="description" content="Glory Verse - Lowongan Vineyard (Resource: Grapes) di area Gathering">
+	<meta name="copyright" content="Glory Verse">
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
+	<link rel="apple-touch-icon" href="/img/favicon.png">
+	<meta name="theme-color" content="#0b1e3a">
+
+	<!-- Google Fonts -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
+
+	<!-- Core Stylesheets -->
+	<link rel="stylesheet" href="/dashboard.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="/js/base.js"></script>
+
+	<style>
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
+		}
+
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
+		}
+
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+		}
+
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .row { display: flex !important; flex-wrap: nowrap !important; margin: 0 -8px; }
+		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
+		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
+
+		/* ZOOMED REGION HERO BANNER */
+		.foe-hero {
+			position: relative;
+			width: 1280px;
+			min-width: 1280px;
+			height: 680px;
+			margin: 0;
+			padding: 0;
+			background: #0d1917;
+			overflow: visible;
+		}
+
+		.zoom-map-stage {
+			position: relative;
+			width: 1280px;
+			height: 680px;
+			overflow: hidden;
+			background-color: #10211d;
+			background-image: url("/img/work-gathering.webp");
+			background-repeat: no-repeat;
+			background-size: 2816px 1584px;
+			background-position: -1536px 0px;
+		}
+		.zoom-map-scrim {
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			pointer-events: none;
+			background: linear-gradient(to top, rgba(10, 22, 19, 0.56) 0%, rgba(10, 22, 19, 0.08) 38%, rgba(10, 22, 19, 0.14) 100%);
+		}
+
+		/* Weather & Day/Night Layer */
+		.dash-map-tint { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: background-color 0.6s ease; }
+		.dash-map-fog { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; transition: background-color 0.6s ease; }
+		.dash-map-fog.is-foggy { background: rgba(226, 232, 240, 0.28); }
+		.dash-map-particles { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+		.dash-rain-drop {
+			position: absolute; top: -18px; width: 1.5px; height: 15px; border-radius: 2px;
+			background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.85));
+			animation: dashRainFall linear infinite;
+		}
+		.dash-snow-flake {
+			position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%;
+			background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
+			animation: dashSnowFall linear infinite;
+		}
+		@keyframes dashRainFall {
+			0% { top: -8%; transform: translate3d(0, 0, 0) rotate(12deg); opacity: 0; }
+			15% { opacity: 0.9; }
+			85% { opacity: 0.85; }
+			100% { top: 106%; transform: translate3d(-24px, 0, 0) rotate(12deg); opacity: 0; }
+		}
+		@keyframes dashSnowFall {
+			0% { top: -6%; transform: translate3d(0, 0, 0); opacity: 0; }
+			15% { opacity: 0.92; }
+			50% { transform: translate3d(12px, 0, 0); }
+			100% { top: 106%; transform: translate3d(-10px, 0, 0); opacity: 0; }
+		}
+
+		.dash-weather-badge {
+			position: absolute;
+			top: 112px;
+			left: 244px;
+			z-index: 6;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 8px;
+			background: var(--foe-bg);
+			border: 1px solid var(--foe-gold-border);
+			color: var(--foe-text);
+			font-size: 12px;
+			font-weight: 600;
+			line-height: 1.2;
+			backdrop-filter: blur(6px);
+			-webkit-backdrop-filter: blur(6px);
+			pointer-events: none;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+		}
+		.dash-weather-badge i { color: var(--foe-gold); font-size: 13px; }
+
+		/* Floating Hero Region Caption */
+		.zoom-hero-caption {
+			position: absolute;
+			bottom: 24px;
+			left: 250px;
+			z-index: 6;
+			display: inline-flex;
+			align-items: center;
+			gap: 14px;
+			padding: 12px 18px;
+			border-radius: 10px;
+			background: rgba(11, 26, 22, 0.72);
+			border: 1px solid var(--foe-gold-border);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+			color: #f8f5ec;
+		}
+		.zoom-hero-caption .cap-icon {
+			width: 44px;
+			height: 44px;
+			border-radius: 8px;
+			background: rgba(228, 190, 91, 0.18);
+			border: 1px solid var(--foe-gold-border);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--foe-gold);
+			font-size: 19px;
+		}
+		.zoom-hero-caption h1 {
+			margin: 0 0 2px;
+			font-family: "Roboto Slab", serif;
+			font-size: 20px;
+			font-weight: 700;
+			color: #f8f5ec;
+			line-height: 1.2;
+		}
+		.zoom-hero-caption .cap-sub {
+			font-size: 12px;
+			color: #e4be5b;
+			font-weight: 600;
+		}
+
+		/* FLOATING HUD TOPBAR & MENU */
+		.foe-hud-top {
+			position: absolute; top: 10px; left: 12px; right: 12px; z-index: 25;
+			display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+		}
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important; min-width: 0 !important; max-width: none !important;
+			display: flex !important; flex-direction: row !important;
+			align-items: center !important; justify-content: space-between !important;
+			flex-wrap: nowrap !important; gap: 12px; padding: 0 !important;
+		}
+		body.foe-desktop .foe-hud-top .brand img { max-height: 36px; width: auto; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
+		body.foe-desktop .foe-hud-top .game-head .pull-right { float: none !important; flex-wrap: nowrap !important; gap: 10px !important; }
+		body.foe-desktop .foe-hud-top .game-head .label-light { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(228, 190, 91, 0.35); color: #fff6d9; }
+		body.foe-desktop .foe-hud-top .game-head .form-control {
+			background: rgba(7, 18, 15, 0.65); border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec; padding: 5px 10px; font-size: 12px; height: 30px; border-radius: 6px;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder { color: rgba(235, 226, 200, 0.72); }
+
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto; position: static !important;
+			background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 9px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+		}
+		body.foe-desktop .foe-hud-top .topnav .container { width: 100% !important; min-width: 0 !important; max-width: none !important; padding: 0 8px !important; }
+		body.foe-desktop .foe-hud-top .topnav-nav { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 2px; }
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important; padding: 8px 13px !important; font-size: 11.5px !important; font-weight: 700;
+			letter-spacing: 0.45px; border-bottom: 2px solid transparent; border-radius: 6px; white-space: nowrap;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
+			color: var(--foe-gold) !important; background: rgba(228, 190, 91, 0.14) !important; border-bottom-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
+			background: rgba(10, 22, 19, 0.92); border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover { background: rgba(228, 190, 91, 0.18); color: var(--foe-gold); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
+
+		/* FLOATING LEFT SIDEBAR */
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute; top: 108px; left: 12px; width: 222px !important; z-index: 20;
+			float: none !important; margin: 0 !important; padding: 10px 10px !important;
+			background: var(--foe-bg) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
+			color: var(--foe-text) !important; font-size: 11px; line-height: 1.35;
+		}
+		body.foe-desktop .foe-hero .leftbar #player-username { color: var(--foe-gold) !important; font-size: 12.5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
+		body.foe-desktop .foe-hero .leftbar #player-avatar { border-color: var(--foe-gold-border) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+		body.foe-desktop .foe-hero .leftbar .small,
+		body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
+		body.foe-desktop .foe-hero .leftbar .progress { background: rgba(255, 255, 255, 0.16); border-color: rgba(228, 190, 91, 0.35); margin-bottom: 6px; height: 5px; }
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 7px 0 !important; padding: 6px 8px !important;
+			background: rgba(6, 15, 13, 0.52) !important; border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px; color: #f8f5ec;
+		}
+		body.foe-desktop .foe-hero .leftbar .well > div { border-bottom-color: rgba(228, 190, 91, 0.22) !important; padding: 2px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .well b { color: var(--foe-gold); }
+		body.foe-desktop .foe-hero .leftbar .list-group { margin: 7px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item {
+			background: rgba(6, 15, 13, 0.48) !important; border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px; padding: 5px 8px !important; margin-bottom: 3px;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f8f5ec !important; font-size: 11px; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active { background: rgba(228, 190, 91, 0.22) !important; border-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active a { color: var(--foe-gold) !important; font-weight: 700; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover { background: rgba(228, 190, 91, 0.18) !important; border-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a { color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar { margin-top: 7px !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well { background: rgba(253, 245, 223, 0.94) !important; color: #5c3a06 !important; padding: 6px 8px !important; }
+
+		/* Refresh Notice Bar */
+		body.foe-desktop .refresh-notice-bar {
+			width: 1280px; background: #0f1f1c; border-top: 2px solid var(--foe-gold-border); border-bottom: 1px solid #d5dbe3;
+			padding: 7px 18px; color: #e9e4d3; font-size: 12px; flex-wrap: nowrap;
+		}
+		body.foe-desktop .refresh-notice-bar b { color: var(--foe-gold); }
+		body.foe-desktop .refresh-notice-bar .btn-default { background: rgba(255, 255, 255, 0.12); color: #f8f5ec; border-color: rgba(228, 190, 91, 0.45); }
+
+		/* Below-map Content */
+		.work-below-sections { width: 1280px; padding: 18px 18px 20px; background: #f4f5f8; }
+		body.foe-desktop .work-below-sections .main {
+			float: none !important; width: 100% !important; margin: 0 !important; padding: 18px !important;
+			background: #ffffff; border: 1px solid #dddedf; border-radius: 8px;
+		}
+
+		.gv-breadcrumb {
+			display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #64748b;
+			margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+		}
+		.gv-breadcrumb a { color: var(--accent, #2e6da4); text-decoration: none; font-weight: 600; }
+		.gv-breadcrumb a:hover { text-decoration: underline; }
+		.gv-breadcrumb .sep { color: #94a3b8; font-size: 11px; }
+		.gv-breadcrumb .current { color: #0f172a; font-weight: 700; }
+
+		.sub-header-bar {
+			display: flex; align-items: center; justify-content: space-between; gap: 16px;
+			margin-bottom: 16px;
+		}
+		.sub-title-group h2 {
+			margin: 0 0 4px; font-family: "Roboto Slab", serif; font-size: 20px; color: #0f172a;
+			display: flex; align-items: center; gap: 10px;
+		}
+		.sub-title-group .resource-badge {
+			display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+			padding: 3px 10px; border-radius: 6px; background: #fef7e0; border: 1px solid #e4be5b; color: #7c5607;
+		}
+
+		.job-employer-cell { display: flex; align-items: center; gap: 10px; }
+		.job-employer-avatar { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); object-fit: cover; }
+
+		.sub-actions-bar {
+			display: flex; justify-content: space-between; align-items: center; gap: 10px;
+			margin-top: 14px; padding: 12px 14px;
+			background: #fafbfc; border: 1px solid var(--border); border-radius: 6px;
+		}
+
+		.ad-wrap { width: 1280px; padding: 0 18px; background: #f4f5f8; text-align: center; }
+		body.foe-desktop .footer { width: 1280px; min-width: 1280px; margin-top: 0 !important; padding: 20px 18px; }
+	</style>
+</head>
+
+<body class="foe-desktop">
+<div class="viewport">
+<div class="page">
+<div class="contents">
+
+	<!-- ZOOMED HERO BANNER FROM img/work-gathering.webp -->
+	<div class="foe-hero">
+		<div class="zoom-map-stage" aria-label="Kawasan Vineyard">
+			<div class="zoom-map-scrim"></div>
+			<div id="dash-map-tint" class="dash-map-tint"></div>
+			<div id="dash-map-fog" class="dash-map-fog"></div>
+			<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
+
+			<div id="dash-weather-badge" class="dash-weather-badge">
+				<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
+				<span id="dash-weather-text">Memuat cuaca...</span>
+			</div>
+
+			<div class="zoom-hero-caption">
+				<div class="cap-icon"><i class="fa-solid fa-wine-bottle"></i></div>
+				<div>
+					<h1>Vineyard</h1>
+					<div class="cap-sub">Gathering &bull; Resource: Grapes</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU -->
+		<div class="foe-hud-top">
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<div style="text-align: right;">
+							<span class="label label-light" title="Waktu Resmi Server (London / GMT)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+						<div style="min-width: 200px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
+							</form>
+						</div>
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+							<li class="active"><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+								</ul>
+							</li>
+							<li><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+								</ul>
+							</li>
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<!-- FLOATING LEFT SIDEBAR -->
+		<div class="leftbar">
+			<div style="position: relative; padding-left: 56px; min-height: 48px; margin-bottom: 8px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="46" height="46" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 12.5px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Energy:</b></span><span id="stat-energy-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 100%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Health:</b></span><span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>XP Level:</b></span><span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
+
+			<div class="text-center" style="margin: 6px 0;">
+				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Siap Bekerja (Tersedia 2 Shift)</span>
+			</div>
+
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span><b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span><b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span><b><span id="stat-gold">10.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span><b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Dashboard</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
+				<li class="list-group-item active"><a href="/work-gathering.html"><i class="fa-solid fa-wheat-awn" style="margin-right: 6px;"></i> Gathering</a></li>
+				<li class="list-group-item"><a href="/my_companies.html"><i class="fa-solid fa-building" style="margin-right: 6px;"></i> Perusahaan Saya</a></li>
+				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-boxes-stacked" style="margin-right: 6px;"></i> Inventaris Barang</a></li>
+			</ul>
+
+			<div style="display: flex; gap: 5px; margin-bottom: 6px;">
+				<a class="btn btn-success btn-sm btn-block" href="/topup.html" style="padding: 4px 6px;"><i class="fa-solid fa-download"></i> Invest</a>
+				<a class="btn btn-danger btn-sm btn-block" href="/withdraw.html" style="padding: 4px 6px;"><i class="fa-solid fa-upload"></i> Withdraw</a>
+			</div>
+
+			<div id="auth-prompt-sidebar"></div>
+		</div>
+	</div>
+
+	<!-- REFRESH NOTICE BAR -->
+	<div class="refresh-notice-bar">
+		<div>
+			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
+			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Data stabil &amp; tidak berkedip.</span>
+		</div>
+		<div>
+			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
+				<i class="fa-solid fa-arrows-rotate"></i> Refresh Halaman (F5)
+			</button>
+			<span id="firebase-connection-status" class="label label-light" style="margin-left: 6px; background: #e2e8f0; color: #475569;">
+				Menghubungkan ke Firebase...
+			</span>
+		</div>
+	</div>
+
+	<!-- BELOW HERO: BREADCRUMB, SUB-FIELD JOBS TABLE, ACTIONS -->
+	<div class="work-below-sections">
+		<div class="main">
+			<nav class="gv-breadcrumb" aria-label="Breadcrumb">
+				<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<a href="/workplaces.html">Work</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<a href="/work-gathering.html">Gathering</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<span class="current">Vineyard</span>
+			</nav>
+
+			<div class="sub-header-bar">
+				<div class="sub-title-group">
+					<h2>
+						<i class="fa-solid fa-wine-bottle" style="color: var(--accent);"></i>
+						Vineyard
+						<span class="resource-badge"><i class="fa-solid fa-box"></i> Resource: Grapes</span>
+					</h2>
+					<div class="small" style="color: #64748b;">
+						Menampilkan hanya lowongan perusahaan <b>Vineyard</b> dari database Firebase aktif. Data kolom yang belum tersedia ditampilkan sebagai <b>-</b>.
+					</div>
+				</div>
+				<div style="white-space: nowrap;">
+					<span id="jobs-count-badge" class="label label-info" style="font-size: 12px; padding: 5px 10px;">Memuat lowongan...</span>
+				</div>
+			</div>
+
+			<div class="table-responsive">
+				<table class="table table-hover" style="background: #ffffff; border: 1px solid var(--border); border-radius: 6px; width: 100%;">
+					<thead>
+						<tr style="background: #fafbfc;">
+							<th>Perusahaan / Pemilik</th>
+							<th class="text-center" width="125">Upah</th>
+							<th class="text-center" width="125">Lama Bekerja</th>
+							<th class="text-center" width="135">Jumlah Resource</th>
+							<th class="text-center" width="145">Biaya Transportasi</th>
+							<th class="text-center" width="145">Waktu Transportasi</th>
+							<th class="text-center" width="120">Aksi Kerja</th>
+						</tr>
+					</thead>
+					<tbody id="subfield-jobs-body">
+						<tr>
+							<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
+								<i class="fa-solid fa-wine-bottle" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
+								Memuat lowongan pekerjaan <b>Vineyard</b> dari Firebase...
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="sub-actions-bar">
+				<a href="/work-gathering.html" class="btn btn-default btn-sm">
+					<i class="fa-solid fa-arrow-left"></i> Kembali ke Gathering
+				</a>
+				<a href="/workplaces.html" class="btn btn-warning-bvl btn-sm">
+					<i class="fa-solid fa-plus"></i> Pasang Lowongan Kerja
+				</a>
+			</div>
+		</div>
+	</div>
+
+</div><!-- end .contents -->
+
+<!-- AD CONTAINER -->
+<div class="ad-wrap">
+	<script async="async" data-cfasync="false" src="https://bauval.org/21/155237578e6f84c2a6d93ea22b88ea6d"></script>
+	<div id="container-155237578e6f84c2a6d93ea22b88ea6d"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="copyright">
+					Copyright &copy; 2026 Glory Verse. Seluruh hak cipta dilindungi.<br>
+					<a href="/privacy_policy.html">Kebijakan Privasi</a> | <a href="/tos.html">Syarat &amp; Ketentuan</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+</div><!-- end .page -->
+</div><!-- end .viewport -->
+
+<script>
+var _lastMapEnvKey = "";
+function updateMapEnvironment(now) {
+	var tintEl = document.getElementById("dash-map-tint");
+	var fogEl = document.getElementById("dash-map-fog");
+	var particlesEl = document.getElementById("dash-map-particles");
+	var badgeText = document.getElementById("dash-weather-text");
+	var badgeIcon = document.getElementById("dash-weather-icon");
+	if (!tintEl || !badgeText || !badgeIcon) return;
+
+	var y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate(), h = now.getUTCHours();
+	var envKey = y + "-" + m + "-" + d + "-" + h;
+	if (envKey === _lastMapEnvKey) return;
+	_lastMapEnvKey = envKey;
+
+	var isNight = (h >= 19 || h < 5);
+	var isTwilight = (h >= 5 && h < 7) || (h >= 17 && h < 19);
+	if (isNight) tintEl.style.backgroundColor = "rgba(11, 25, 60, 0.44)";
+	else if (isTwilight) tintEl.style.backgroundColor = "rgba(234, 138, 60, 0.24)";
+	else tintEl.style.backgroundColor = "transparent";
+
+	var season = "autumn", seasonLabel = "Musim Gugur";
+	if (m === 11 || m === 0 || m === 1) { season = "winter"; seasonLabel = "Musim Dingin"; }
+	else if (m >= 2 && m <= 4) { season = "spring"; seasonLabel = "Musim Semi"; }
+	else if (m >= 5 && m <= 7) { season = "summer"; seasonLabel = "Musim Panas"; }
+
+	var seed = ((y * 10000 + (m + 1) * 100 + d) * 31 + h) >>> 0;
+	var roll = ((Math.imul(seed, 2654435761) >>> 0) % 100);
+	var weather = "cerah";
+	if (season === "winter") { if (roll < 35) weather = "salju ringan"; else if (roll < 55) weather = "kabut"; else if (roll < 70) weather = "hujan"; }
+	else if (season === "spring") { if (roll < 30) weather = "hujan"; else if (roll < 45) weather = "kabut"; }
+	else if (season === "summer") { if (roll < 15) weather = "hujan"; else if (roll < 25) weather = "kabut"; }
+	else { if (roll < 30) weather = "hujan"; else if (roll < 55) weather = "kabut"; }
+
+	var iconClass = isNight ? "fa-solid fa-moon" : "fa-solid fa-sun";
+	if (weather === "hujan") iconClass = "fa-solid fa-cloud-rain";
+	else if (weather === "salju ringan") iconClass = "fa-regular fa-snowflake";
+	else if (weather === "kabut") iconClass = "fa-solid fa-smog";
+
+	badgeIcon.className = iconClass;
+	badgeText.textContent = seasonLabel + " • " + weather;
+	if (fogEl) fogEl.classList.toggle("is-foggy", weather === "kabut");
+
+	if (particlesEl) {
+		particlesEl.innerHTML = "";
+		if (weather === "hujan" || weather === "salju ringan") {
+			var count = weather === "hujan" ? 28 : 22;
+			var frag = document.createDocumentFragment();
+			for (var i = 0; i < count; i++) {
+				var sp = document.createElement("span");
+				sp.className = weather === "hujan" ? "dash-rain-drop" : "dash-snow-flake";
+				var leftPct = ((i * 37 + (roll % 17)) % 100);
+				var dur = weather === "hujan" ? (0.65 + (i % 5) * 0.14) : (3.6 + (i % 6) * 0.7);
+				var delay = -((i * 0.27) % dur);
+				sp.style.left = leftPct + "%";
+				sp.style.animationDuration = dur.toFixed(2) + "s";
+				sp.style.animationDelay = delay.toFixed(2) + "s";
+				frag.appendChild(sp);
+			}
+			particlesEl.appendChild(frag);
+		}
+	}
+}
+
+function updateLondonClock() {
+	var now = new Date();
+	var clockEl = document.getElementById("server_time");
+	try {
+		var londonFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+		if (clockEl) clockEl.textContent = londonFormatter.format(now);
+	} catch (e) {
+		var pad = function(n) { return n < 10 ? "0" + n : n; };
+		if (clockEl) clockEl.textContent = pad(now.getUTCHours()) + ":" + pad(now.getUTCMinutes()) + ":" + pad(now.getUTCSeconds());
+	}
+	updateMapEnvironment(now);
+}
+setInterval(updateLondonClock, 1000);
+updateLondonClock();
+
+document.getElementById("btn-manual-refresh").addEventListener("click", function() { window.location.reload(); });
+
+(function setupTopnavTapToggle() {
+	var navItems = document.querySelectorAll(".foe-hud-top .topnav-nav > li");
+	for (var i = 0; i < navItems.length; i++) {
+		(function(li) {
+			var trigger = li.querySelector(":scope > a");
+			var menu = li.querySelector(":scope > .dropdown-menu");
+			if (!trigger || !menu) return;
+			trigger.addEventListener("click", function(e) {
+				if (!trigger.getAttribute("href")) {
+					e.preventDefault(); e.stopPropagation();
+					var wasOpen = li.classList.contains("is-open");
+					for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove("is-open");
+					if (!wasOpen) li.classList.add("is-open");
+				}
+			});
+		})(navItems[i]);
+	}
+	document.addEventListener("click", function() {
+		for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove("is-open");
+	});
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, getDocs, limit, addDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+
+const SUBFIELD_NAME = "Vineyard";
+const SUBFIELD_ICON = "fa-wine-bottle";
+const MATCH_TERMS = ["vineyard","grapes","grape"];
+
+const firebaseConfig = {
+	projectId: "gen-lang-client-0514427323",
+	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
+	apiKey: "AIzaSyAt3OUy0y-K_oNC2KDtIBcXPSujqubxzIc",
+	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
+	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
+	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
+	messagingSenderId: "16121083015",
+	measurementId: "",
+	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
+};
+
+let db = null, auth = null, currentUser = null, currentUserProfile = null;
+
+function escapeHtml(str) {
+	if (str === null || str === undefined) return "";
+	return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function fmtOrDash(val, suffix) {
+	if (val === undefined || val === null || val === "") return "-";
+	return escapeHtml(val) + (suffix ? " " + suffix : "");
+}
+
+function matchesSubfield(job) {
+	const candidates = [job.type, job.sub_category, job.subcategory, job.sub_field, job.resource]
+		.filter(Boolean)
+		.map((s) => String(s).toLowerCase().trim());
+	if (candidates.length === 0) return false;
+	return candidates.some((c) => MATCH_TERMS.some((term) => c === term || c.includes(term)));
+}
+
+function renderPlayerProfile(p, user) {
+	const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+	setTxt("player-username", p.username || "Pemain");
+	const avatarEl = document.getElementById("player-avatar");
+	if (avatarEl && user && user.photoURL) avatarEl.src = user.photoURL;
+	setTxt("player-country", p.country_name || "Indonesia");
+	setTxt("player-region", p.region_name || "Jakarta");
+
+	const energy = Number(p.energy !== undefined ? p.energy : 100);
+	const health = Number(p.health !== undefined ? p.health : 100);
+	const level = Number(p.level || 1);
+	const xp = Number(p.xp || 0);
+
+	setTxt("stat-energy-val", energy + "%");
+	const eb = document.getElementById("stat-energy-bar"); if (eb) eb.style.width = Math.min(100, Math.max(0, energy)) + "%";
+	setTxt("stat-health-val", health + "%");
+	const hb = document.getElementById("stat-health-bar"); if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
+	setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
+	const xb = document.getElementById("stat-xp-bar"); if (xb) xb.style.width = Math.min(100, (xp % 100)) + "%";
+
+	setTxt("stat-svct", Number(p.svct || 0).toFixed(3));
+	setTxt("stat-euro", Number(p.euro || 0).toFixed(2));
+	setTxt("stat-gold", Number(p.gold !== undefined ? p.gold : 10).toFixed(2));
+	setTxt("stat-currency", Number(p.currency || 0).toFixed(2));
+	setTxt("player-income-badge", `Income (${p.income || 0})`);
+	setTxt("player-alerts-badge", `Alerts (${p.alerts || 0})`);
+	setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
+
+	const sw = Number(p.shifts_worked_today || 0);
+	const ss = document.getElementById("work-shift-status");
+	if (ss) {
+		ss.className = sw >= 2 ? "label label-danger" : "label label-info";
+		ss.textContent = sw >= 2 ? "Shift Hari Ini Selesai (2/2)" : `Shift Sisa: ${2 - sw} Kali`;
+	}
+}
+
+function renderGuestState() {
+	const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+	setTxt("player-username", "Tamu (Belum Login)");
+	setTxt("player-country", "Indonesia");
+	setTxt("player-region", "Jakarta");
+	setTxt("stat-svct", "0.00");
+	setTxt("stat-euro", "0.00");
+	setTxt("stat-gold", "0.00");
+	setTxt("stat-currency", "0.00");
+	const ss = document.getElementById("work-shift-status");
+	if (ss) { ss.className = "label label-light"; ss.textContent = "Silakan Login untuk Bekerja"; }
+}
+
+async function loadSubfieldJobs() {
+	const tbody = document.getElementById("subfield-jobs-body");
+	const countBadge = document.getElementById("jobs-count-badge");
+	try {
+		const snap = await getDocs(query(collection(db, "jobs"), limit(50)));
+		const matched = [];
+		snap.forEach((d) => {
+			const job = { id: d.id, ...d.data() };
+			if (matchesSubfield(job)) matched.push(job);
+		});
+
+		if (countBadge) countBadge.textContent = `${matched.length} Lowongan Aktif`;
+
+		if (!tbody) return;
+		if (matched.length === 0) {
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
+						<i class="fa-solid ${SUBFIELD_ICON}" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
+						Belum ada lowongan pekerjaan aktif untuk <b>${escapeHtml(SUBFIELD_NAME)}</b>.<br>
+						<small style="color: var(--accent);">Data dimuat langsung dari Firebase saat halaman di-refresh (F5).</small>
+					</td>
+				</tr>
+			`;
+			return;
+		}
+
+		tbody.innerHTML = matched.map((j) => {
+			const wageCell = j.wage !== undefined && j.wage !== null && j.wage !== ""
+				? `<b style="font-size: 13.5px; color: var(--gold-dark);">${Number(j.wage).toFixed(1)}</b><br><span class="small" style="color: var(--muted);">Gold / Shift</span>`
+				: "-";
+			const durationCell = fmtOrDash(j.duration_hours ?? j.work_duration ?? j.shift_hours ?? j.duration);
+			const resourceCell = fmtOrDash(j.resource_amount ?? j.resource_qty ?? j.quantity);
+			const transCostCell = fmtOrDash(j.transport_cost ?? j.shipping_cost);
+			const transTimeCell = fmtOrDash(j.transport_time ?? j.shipping_time);
+			return `
+				<tr>
+					<td>
+						<div class="job-employer-cell">
+							<img src="${escapeHtml(j.employer_avatar || "/img/logo-site.png")}" class="job-employer-avatar" onerror="this.src='/img/logo-site.png'">
+							<div>
+								<b>${escapeHtml(j.company_name || "-")}</b><br>
+								<span class="small" style="color: var(--muted);">
+									Pemilik: ${escapeHtml(j.employer_name || "-")}
+									${j.country_code ? `<span class="label label-light" style="padding: 1px 5px; font-size: 10px; margin-left: 4px;">${escapeHtml(j.country_code)}</span>` : ""}
+								</span>
+							</div>
+						</div>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">${wageCell}</td>
+					<td class="text-center" style="vertical-align: middle;">${durationCell}</td>
+					<td class="text-center" style="vertical-align: middle;">${resourceCell}</td>
+					<td class="text-center" style="vertical-align: middle;">${transCostCell}</td>
+					<td class="text-center" style="vertical-align: middle;">${transTimeCell}</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<button class="btn btn-warning-bvl btn-sm btn-work-now" data-job-id="${escapeHtml(j.id)}" data-wage="${escapeHtml(j.wage ?? 0)}">
+							<i class='fa-solid fa-hammer'></i> Bekerja
+						</button>
+					</td>
+				</tr>
+			`;
+		}).join("");
+
+		document.querySelectorAll(".btn-work-now").forEach((btn) => {
+			btn.addEventListener("click", handleWorkAction);
+		});
+	} catch (err) {
+		console.warn("Error fetching subfield jobs:", err);
+		if (countBadge) countBadge.textContent = "0 Lowongan";
+		if (tbody) {
+			tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding: 28px; color: #b91c1c;">Gagal memuat data lowongan dari Firebase.</td></tr>`;
+		}
+	}
+}
+
+async function handleWorkAction(e) {
+	const btn = e.currentTarget;
+	const wage = Number(btn.getAttribute("data-wage") || 0);
+	if (!currentUser) {
+		window.location.href = "/authys.html";
+		return;
+	}
+	const currentEnergy = Number(currentUserProfile?.energy !== undefined ? currentUserProfile.energy : 100);
+	const shiftsWorked = Number(currentUserProfile?.shifts_worked_today || 0);
+	if (currentEnergy < 20 || shiftsWorked >= 2) {
+		return;
+	}
+	btn.disabled = true;
+	btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Bekerja...";
+	try {
+		const newEnergy = Math.max(0, currentEnergy - 20);
+		const newGold = Number(currentUserProfile?.gold || 10) + wage;
+		const newXp = Number(currentUserProfile?.xp || 0) + 15;
+		const newShifts = shiftsWorked + 1;
+
+		await updateDoc(doc(db, "users", currentUser.uid), {
+			energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts,
+			updated_at: new Date().toISOString()
+		});
+		await addDoc(collection(db, "work_history"), {
+			uid: currentUser.uid,
+			username: currentUserProfile?.username || "Pemain",
+			wage_earned: wage,
+			timestamp: new Date().toISOString()
+		});
+		currentUserProfile = { ...currentUserProfile, energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts };
+		renderPlayerProfile(currentUserProfile, currentUser);
+	} catch (err) {
+		console.error("Work action error:", err);
+	} finally {
+		btn.disabled = false;
+		btn.innerHTML = "<i class='fa-solid fa-hammer'></i> Bekerja";
+	}
+}
+
+async function initPage() {
+	const statusEl = document.getElementById("firebase-connection-status");
+	try {
+		const app = initializeApp(firebaseConfig);
+		db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+		auth = getAuth(app);
+		if (statusEl) { statusEl.className = "label label-success"; statusEl.textContent = "Firebase Terhubung"; }
+
+		const headerAuthContainer = document.getElementById("header-auth-container");
+		const authPromptSidebar = document.getElementById("auth-prompt-sidebar");
+
+		onAuthStateChanged(auth, async (user) => {
+			currentUser = user;
+			if (user) {
+				try {
+					const snap = await getDoc(doc(db, "users", user.uid));
+					if (snap.exists()) {
+						currentUserProfile = snap.data();
+						renderPlayerProfile(currentUserProfile, user);
+						if (headerAuthContainer) {
+							headerAuthContainer.innerHTML = `
+								<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUserProfile.username || "Pemain")}</a>
+								<button id="btn-logout" class="btn btn-default btn-sm" style="padding:2px 8px; margin-left:4px;"><i class="fa-solid fa-right-from-bracket"></i></button>
+							`;
+							document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+						}
+						if (authPromptSidebar) {
+							authPromptSidebar.innerHTML = `<div class="alert alert-success alert-sm" style="text-align:center; margin:0;"><i class="fa-solid fa-circle-check"></i> Masuk: <b>${escapeHtml(currentUserProfile.username || "Pemain")}</b></div>`;
+						}
+					}
+				} catch (err) {
+					console.warn("Error fetching profile:", err);
+				}
+			} else {
+				currentUserProfile = null;
+				renderGuestState();
+				if (headerAuthContainer) {
+					headerAuthContainer.innerHTML = `<a href="/authys.html" class="btn btn-warning-bvl btn-sm" style="font-size:11px; padding:4px 10px;"><i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar</a>`;
+				}
+				if (authPromptSidebar) {
+					authPromptSidebar.innerHTML = `
+						<div class="well well-sm text-center" style="margin:0; background:#fdf5df; border-color:#f0ad4e;">
+							<small style="color:#875508; display:block; margin-bottom:6px;">Masuk untuk mulai bekerja:</small>
+							<a href="/authys.html" class="btn btn-warning-bvl btn-sm btn-block"><i class="fa-solid fa-right-to-bracket"></i> Masuk Akun</a>
+						</div>
+					`;
+				}
+			}
+		});
+
+		await loadSubfieldJobs();
+	} catch (err) {
+		console.error("Firebase init error:", err);
+		if (statusEl) { statusEl.className = "label label-danger"; statusEl.textContent = "Koneksi Gagal"; }
+	}
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPage);
+else initPage();
+</script>
+</body>
+</html>
