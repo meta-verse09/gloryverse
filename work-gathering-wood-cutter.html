@@ -976,7 +976,7 @@
 			</div>
 
 			<!-- Transaction Status / Seed / Feedback Banner -->
-			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-1600</div>
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-1700</div>
 			<div id="wc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 			<div id="wc-seed-bar" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; border:1px dashed #e4be5b; background:#fef9e7; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; color:#5c3a06;">
 				<span><i class="fa-solid fa-database" style="margin-right:6px;"></i> Data percobaan <b>Wood Cutter</b> belum ada di Firestore. Klik tombol ini sekali (akun admin) untuk membuat negara uji, region Capital (50 Wood), region biasa (15 Wood), company, branch, workplace, dan licence (kuota 500).</span>
@@ -1679,6 +1679,7 @@ async function wcExecuteBackendWork(explicitWorkplaceId) {
 			if (Array.isArray(d.compExtraKeys) && d.compExtraKeys.length) extraNotes.push(`companies extra keys: <code>${escapeHtml(d.compExtraKeys.join(", "))}</code>`);
 			if (Array.isArray(d.compNullKeys) && d.compNullKeys.length) extraNotes.push(`companies null keys: <code>${escapeHtml(d.compNullKeys.join(", "))}</code>`);
 			if (Array.isArray(d.invExtraKeys) && d.invExtraKeys.length) extraNotes.push(`companyInventory extra keys: <code>${escapeHtml(d.invExtraKeys.join(", "))}</code>`);
+			if (Array.isArray(d.ruleFailures) && d.ruleFailures.length) extraNotes.push(`validasi gagal: <code>${escapeHtml(d.ruleFailures.join(", "))}</code>`);
 			debugHtml = `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #fca5a5; font-size:11.5px; line-height:1.45;">` +
 				`<b>Ringkasan transaksi yang dicoba</b> (<code>shiftId</code>: <code>${escapeHtml(d.shiftIdMasked)}</code>, UTC: <code>${escapeHtml(d.utcDate)}</code>, slot: <b>${escapeHtml(d.slot)}</b>):<br>` +
 				`PROD: <b>${fmtId(d.prodPct)}%</b> &bull; Hasil: <b>${fmtId(d.actualOutput)}</b> (rumus ${fmtId(d.formulaOutput)}) &bull; Upah: <b>${fmtId(d.wagePaidGold)} Gold</b> (${fmtId(d.hourlyWageGold)}/jam)<br>` +

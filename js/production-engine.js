@@ -696,7 +696,80 @@ export async function executeWorkShift(db, auth, { workplaceId, requestedSlot = 
         userNullKeys: findNullKeys(u),
         compExtraKeys: findExtraKeys(comp, ALLOWED_COMPANY_KEYS),
         compNullKeys: findNullKeys(comp),
-        invExtraKeys: invSnap.exists() ? findExtraKeys(inv, ALLOWED_INV_KEYS) : []
+        invExtraKeys: invSnap.exists() ? findExtraKeys(inv, ALLOWED_INV_KEYS) : [],
+        ruleFailures: (() => {
+          const fails = [];
+          const isStr = (v) => typeof v === "string";
+          const isNum = (v) => typeof v === "number" && !Number.isNaN(v);
+          const isTsOrStr = (v) => isStr(v) || (v && typeof v === "object" && typeof v.toDate === "function");
+          const checkUserStr = (k, maxLen, required = false) => {
+            if (!(k in u)) { if (required) fails.push(`users.${k}:missing`); return; }
+            if (!isStr(u[k])) fails.push(`users.${k}:type=${typeof u[k]}`);
+            else if ((required && u[k].length === 0) || u[k].length > maxLen) fails.push(`users.${k}:len=${u[k].length}`);
+          };
+          const checkUserNum = (k, min, max = null) => {
+            if (!(k in u)) return;
+            if (!isNum(u[k])) fails.push(`users.${k}:type=${typeof u[k]}`);
+            else if ((min !== null && u[k] < min) || (max !== null && u[k] > max)) fails.push(`users.${k}:range=${u[k]}`);
+          };
+          checkUserStr("id", 128, true);
+          if ("id" in u && u.id !== user.uid) fails.push("users.id!=uid");
+          checkUserStr("username", 50, true);
+          checkUserStr("email", 128);
+          checkUserStr("country_code", 5);
+          checkUserStr("country_name", 60);
+          checkUserStr("region", 100);
+          checkUserStr("region_name", 100);
+          checkUserNum("level", 1);
+          checkUserNum("xp", 0);
+          checkUserNum("energy", 0, 100);
+          checkUserNum("health", 0, 100);
+          checkUserNum("gold", 0);
+          checkUserNum("euro", 0);
+          checkUserNum("svct", 0);
+          checkUserNum("currency", 0);
+          checkUserNum("diamond", 0);
+          checkUserNum("income", null);
+          checkUserNum("alerts", null);
+          checkUserNum("messages", null);
+          checkUserNum("work_bonus", null);
+          checkUserNum("shifts_worked_today", 0);
+          checkUserNum("economic_score", 0);
+          checkUserNum("org_bonus", 0, 500);
+          ["gathering_skill","hand_working_skill","guest_servicing_skill","engineering_skill","writing_aesthetics_skill","writing_skill","extraction_skill"].forEach((k) => checkUserNum(k, 0, 100));
+          checkUserStr("citizenship_code", 5);
+          checkUserStr("citizenship_country_id", 64);
+          checkUserStr("citizenship_changed_at", 64);
+          if ("current_region_id" in u && u.current_region_id !== null) checkUserStr("current_region_id", 64);
+          checkUserStr("last_shift_utc_date", 10);
+          checkUserStr("last_shift_id", 128);
+          checkUserStr("created_at", 64);
+          ["id","owner_uid","name","countryId","homeRegionId","resourceType","balanceGold","hourlyWageGold","active"].forEach((k) => {
+            if (!(k in comp)) fails.push(`companies.${k}:missing`);
+          });
+          if ("createdAt" in comp && !isTsOrStr(comp.createdAt)) fails.push(`companies.createdAt:type=${typeof comp.createdAt}`);
+          if ("updatedAt" in comp && !isTsOrStr(comp.updatedAt)) fails.push(`companies.updatedAt:type=${typeof comp.updatedAt}`);
+          if ("name" in comp && (!isStr(comp.name) || comp.name.length === 0 || comp.name.length > 80)) fails.push("companies.name:invalid");
+          if ("diamondBalance" in comp && (!isNum(comp.diamondBalance) || comp.diamondBalance < 0)) fails.push("companies.diamondBalance:invalid");
+          if (invSnap.exists()) {
+            ["id","companyId","resourceType","quantity","lastShiftId"].forEach((k) => {
+              if (!(k in inv)) fails.push(`companyInventory.${k}:missing`);
+            });
+            if (inv.companyId !== wp.companyId) fails.push("companyInventory.companyId!=wp");
+            if (inv.resourceType !== wp.resourceType) fails.push("companyInventory.resourceType!=wp");
+          }
+          if (rr.id !== wp.regionResourceId) fails.push("regionResources.id!=rrId");
+          if (rr.resourceType !== wp.resourceType) fails.push("regionResources.resourceType!=wp");
+          if (lic.id !== wp.licenseId) fails.push("productionLicenses.id!=licId");
+          if (lic.companyId !== wp.companyId) fails.push("productionLicenses.companyId!=wp");
+          if (lic.resourceType !== wp.resourceType) fails.push("productionLicenses.resourceType!=wp");
+          const br = branchSnap.data();
+          if (br.id !== wp.branchId) fails.push("branch.id!=wp");
+          if (br.companyId !== wp.companyId) fails.push("branch.companyId!=wp");
+          if (br.regionId !== wp.regionId) fails.push("branch.regionId!=wp");
+          if (wp.id !== workplaceId) fails.push("wp.id!=workplaceId");
+          return fails;
+        })()
       };
 
       // 7) Atomic writes — all 6 docs succeed together or fail together

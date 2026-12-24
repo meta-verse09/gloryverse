@@ -52,7 +52,7 @@ service cloud.firestore {
     }
 
     function getNumOrZero(m, key) {
-      return (key in m && m[key] is number) ? m[key] : 0;
+      return m.get(key, 0) is number ? m.get(key, 0) : 0;
     }
 
     function isValidUserProfile(data) {
@@ -101,7 +101,7 @@ service cloud.firestore {
              (!('citizenship_code' in data) || (data.citizenship_code is string && data.citizenship_code.size() <= 5)) &&
              (!('citizenship_country_id' in data) || (data.citizenship_country_id is string && data.citizenship_country_id.size() <= 64)) &&
              (!('citizenship_changed_at' in data) || (data.citizenship_changed_at is string && data.citizenship_changed_at.size() <= 64)) &&
-             (!('current_region_id' in data) || (data.current_region_id is string && data.current_region_id.size() <= 64)) &&
+             (data.get('current_region_id', null) == null || (data.get('current_region_id', '') is string && data.get('current_region_id', '').size() <= 64)) &&
              (!('last_shift_utc_date' in data) || (data.last_shift_utc_date is string && data.last_shift_utc_date.size() <= 10)) &&
              (!('last_shift_id' in data) || (data.last_shift_id is string && data.last_shift_id.size() <= 128)) &&
              (!('last_shift_at' in data) || data.last_shift_at is timestamp || (data.last_shift_at is string && data.last_shift_at.size() <= 64)) &&
@@ -282,23 +282,24 @@ service cloud.firestore {
     }
 
     function isValidWorkShiftMath(d, user, country, wp) {
+      let skillKey = wp.get('skillKey', '');
       let prodRaw = (getNumOrZero(user, 'energy') * 0.45)
                   + (getNumOrZero(user, 'economic_score') * 0.30)
-                  + (getNumOrZero(user, wp.skillKey) * 0.25)
+                  + (getNumOrZero(user, skillKey) * 0.25)
                   + getNumOrZero(country, 'countryBonus')
                   + getNumOrZero(user, 'org_bonus');
       let expectedProd = prodRaw < 0 ? 0 : prodRaw;
-      let expectedFormula = wp.baseOutput * (expectedProd / 100.0) * (d.stockBefore / 100.0);
+      let expectedFormula = wp.get('baseOutput', 0) * (expectedProd / 100.0) * (d.stockBefore / 100.0);
       let expectedActual = minNum(minNum(expectedFormula, d.stockBefore), d.quotaBefore);
-      let expectedWage = wp.hourlyWageGold * 4.0 * (expectedProd / 100.0);
+      let expectedWage = wp.get('hourlyWageGold', 0) * 4.0 * (expectedProd / 100.0);
 
       return getNumOrZero(user, 'energy') >= 40 &&
              d.energyBefore == getNumOrZero(user, 'energy') &&
              d.economicScoreBefore == getNumOrZero(user, 'economic_score') &&
-             d.skillBefore == getNumOrZero(user, wp.skillKey) &&
+             d.skillBefore == getNumOrZero(user, skillKey) &&
              d.countryBonus == getNumOrZero(country, 'countryBonus') &&
              d.orgBonus == getNumOrZero(user, 'org_bonus') &&
-             d.hourlyWageGold == wp.hourlyWageGold &&
+             d.hourlyWageGold == wp.get('hourlyWageGold', 0) &&
              d.stockBefore > 0 &&
              d.quotaBefore > 0 &&
              absNum(d.prodPct - expectedProd) <= 0.01 &&
@@ -317,114 +318,115 @@ service cloud.firestore {
       let compAfter = getAfter(/databases/$(database)/documents/companies/$(d.companyId)).data;
       let invAfter = getAfter(/databases/$(database)/documents/companyInventory/$(d.inventoryId)).data;
 
-      return rrAfter.lastShiftId == shiftId &&
-             licAfter.lastShiftId == shiftId &&
-             compAfter.lastShiftId == shiftId &&
-             invAfter.lastShiftId == shiftId;
+      return rrAfter.get('lastShiftId', '') == shiftId &&
+             licAfter.get('lastShiftId', '') == shiftId &&
+             compAfter.get('lastShiftId', '') == shiftId &&
+             invAfter.get('lastShiftId', '') == shiftId;
     }
 
     function isValidWorkShiftTransaction(shiftId, d) {
       let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
       let country = get(/databases/$(database)/documents/countries/$(d.countryId)).data;
       let wp = get(/databases/$(database)/documents/workplaces/$(d.workplaceId)).data;
+      let userRegion = user.get('current_region_id', null);
 
       return d.workerUid == request.auth.uid &&
              d.utcDate == serverUtcDate(request.time) &&
              shiftId == ('shift_' + request.auth.uid + '_' + d.utcDate + '_' + string(d.shiftSlot)) &&
-             wp.active == true &&
-             d.companyId == wp.companyId &&
-             d.branchId == wp.branchId &&
-             d.countryId == wp.countryId &&
-             d.regionId == wp.regionId &&
-             d.regionResourceId == wp.regionResourceId &&
-             d.licenseId == wp.licenseId &&
-             d.resourceType == wp.resourceType &&
-             d.skillKey == wp.skillKey &&
-             d.inventoryId == (wp.companyId + '_' + wp.resourceType) &&
-             (!('current_region_id' in user) || user.current_region_id == null || user.current_region_id == '' || user.current_region_id == wp.regionId) &&
+             wp.get('active', false) == true &&
+             d.companyId == wp.get('companyId', '') &&
+             d.branchId == wp.get('branchId', '') &&
+             d.countryId == wp.get('countryId', '') &&
+             d.regionId == wp.get('regionId', '') &&
+             d.regionResourceId == wp.get('regionResourceId', '') &&
+             d.licenseId == wp.get('licenseId', '') &&
+             d.resourceType == wp.get('resourceType', '') &&
+             d.skillKey == wp.get('skillKey', '') &&
+             d.inventoryId == (wp.get('companyId', '') + '_' + wp.get('resourceType', '')) &&
+             (userRegion == null || userRegion == '' || userRegion == wp.get('regionId', '')) &&
              isValidWorkShiftMath(d, user, country, wp) &&
              isValidWorkShiftAfter(shiftId, d);
     }
 
     function isValidShiftStockDebit(rrId) {
-      let shiftId = incoming().lastShiftId;
+      let shiftId = incoming().get('lastShiftId', '');
       let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
-      let branch = get(/databases/$(database)/documents/companyBranches/$(s.branchId)).data;
+      let branch = get(/databases/$(database)/documents/companyBranches/$(s.get('branchId', ''))).data;
       return isSignedIn() &&
              isValidId(shiftId) &&
              !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
              incoming().diff(existing()).affectedKeys().hasOnly(['stockRemaining', 'lastShiftId', 'updatedAt']) &&
-             incoming().updatedAt == request.time &&
-             incoming().stockRemaining >= 0 &&
-             incoming().stockRemaining <= existing().maxStock &&
-             s.workerUid == request.auth.uid &&
-             s.regionResourceId == rrId &&
-             existing().id == rrId &&
-             existing().resourceType == s.resourceType &&
-             existing().stockRemaining > 0 &&
-             existing().stockRemaining == s.stockBefore &&
-             branch.active == true &&
-             branch.id == s.branchId &&
-             branch.companyId == s.companyId &&
-             branch.regionId == s.regionId &&
-             absNum(incoming().stockRemaining - (existing().stockRemaining - s.actualOutput)) <= 0.01 &&
-             absNum(incoming().stockRemaining - s.stockAfter) <= 0.01;
+             incoming().get('updatedAt', null) == request.time &&
+             incoming().get('stockRemaining', -1) >= 0 &&
+             incoming().get('stockRemaining', -1) <= existing().get('maxStock', 0) &&
+             s.get('workerUid', '') == request.auth.uid &&
+             s.get('regionResourceId', '') == rrId &&
+             existing().get('id', '') == rrId &&
+             existing().get('resourceType', '') == s.get('resourceType', '') &&
+             existing().get('stockRemaining', 0) > 0 &&
+             existing().get('stockRemaining', 0) == s.get('stockBefore', -1) &&
+             branch.get('active', false) == true &&
+             branch.get('id', '') == s.get('branchId', '') &&
+             branch.get('companyId', '') == s.get('companyId', '') &&
+             branch.get('regionId', '') == s.get('regionId', '') &&
+             absNum(incoming().get('stockRemaining', -1) - (existing().get('stockRemaining', 0) - s.get('actualOutput', 0))) <= 0.01 &&
+             absNum(incoming().get('stockRemaining', -1) - s.get('stockAfter', -1)) <= 0.01;
     }
 
     function isValidShiftQuotaDebit(licId) {
-      let shiftId = incoming().lastShiftId;
+      let shiftId = incoming().get('lastShiftId', '');
       let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
       return isSignedIn() &&
              isValidId(shiftId) &&
              !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
              incoming().diff(existing()).affectedKeys().hasOnly(['quotaRemaining', 'lastShiftId', 'updatedAt']) &&
-             incoming().updatedAt == request.time &&
-             incoming().quotaRemaining >= 0 &&
-             s.workerUid == request.auth.uid &&
-             s.licenseId == licId &&
-             existing().id == licId &&
-             existing().active == true &&
-             existing().companyId == s.companyId &&
-             existing().resourceType == s.resourceType &&
-             existing().quotaRemaining > 0 &&
-             existing().quotaRemaining == s.quotaBefore &&
-             absNum(incoming().quotaRemaining - (existing().quotaRemaining - s.actualOutput)) <= 0.01 &&
-             absNum(incoming().quotaRemaining - s.quotaAfter) <= 0.01;
+             incoming().get('updatedAt', null) == request.time &&
+             incoming().get('quotaRemaining', -1) >= 0 &&
+             s.get('workerUid', '') == request.auth.uid &&
+             s.get('licenseId', '') == licId &&
+             existing().get('id', '') == licId &&
+             existing().get('active', false) == true &&
+             existing().get('companyId', '') == s.get('companyId', '') &&
+             existing().get('resourceType', '') == s.get('resourceType', '') &&
+             existing().get('quotaRemaining', 0) > 0 &&
+             existing().get('quotaRemaining', 0) == s.get('quotaBefore', -1) &&
+             absNum(incoming().get('quotaRemaining', -1) - (existing().get('quotaRemaining', 0) - s.get('actualOutput', 0))) <= 0.01 &&
+             absNum(incoming().get('quotaRemaining', -1) - s.get('quotaAfter', -1)) <= 0.01;
     }
 
     function isValidShiftCompanyDebit(companyId) {
-      let shiftId = incoming().lastShiftId;
+      let shiftId = incoming().get('lastShiftId', '');
       let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
       return isSignedIn() &&
              isValidId(shiftId) &&
              !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
              incoming().diff(existing()).affectedKeys().hasOnly(['balanceGold', 'lastShiftId', 'updatedAt']) &&
-             incoming().updatedAt == request.time &&
-             incoming().balanceGold >= 0 &&
-             existing().active == true &&
-             ('balanceGold' in existing() && existing().balanceGold is number) &&
-             existing().balanceGold >= s.wagePaidGold &&
-             s.workerUid == request.auth.uid &&
-             s.companyId == companyId &&
-             absNum(incoming().balanceGold - (existing().balanceGold - s.wagePaidGold)) <= 0.01;
+             incoming().get('updatedAt', null) == request.time &&
+             incoming().get('balanceGold', -1) >= 0 &&
+             existing().get('active', false) == true &&
+             (existing().get('balanceGold', null) is number) &&
+             existing().get('balanceGold', 0) >= s.get('wagePaidGold', 0) &&
+             s.get('workerUid', '') == request.auth.uid &&
+             s.get('companyId', '') == companyId &&
+             absNum(incoming().get('balanceGold', -1) - (existing().get('balanceGold', 0) - s.get('wagePaidGold', 0))) <= 0.01;
     }
 
     function isValidShiftInventoryCredit(invId, isCreate) {
-      let shiftId = incoming().lastShiftId;
+      let shiftId = incoming().get('lastShiftId', '');
       let s = getAfter(/databases/$(database)/documents/workShifts/$(shiftId)).data;
       return isSignedIn() &&
              isValidId(shiftId) &&
              !exists(/databases/$(database)/documents/workShifts/$(shiftId)) &&
-             incoming().updatedAt == request.time &&
-             s.workerUid == request.auth.uid &&
-             s.inventoryId == invId &&
-             s.companyId == incoming().companyId &&
-             s.resourceType == incoming().resourceType &&
+             incoming().get('updatedAt', null) == request.time &&
+             s.get('workerUid', '') == request.auth.uid &&
+             s.get('inventoryId', '') == invId &&
+             s.get('companyId', '') == incoming().get('companyId', '') &&
+             s.get('resourceType', '') == incoming().get('resourceType', '') &&
              (isCreate
-               ? absNum(incoming().quantity - s.actualOutput) <= 0.01
+               ? absNum(incoming().get('quantity', -1) - s.get('actualOutput', 0)) <= 0.01
                : (incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'lastShiftId', 'updatedAt']) &&
-                  incoming().quantity >= existing().quantity &&
-                  absNum(incoming().quantity - (existing().quantity + s.actualOutput)) <= 0.01));
+                  incoming().get('quantity', -1) >= existing().get('quantity', 0) &&
+                  absNum(incoming().get('quantity', -1) - (existing().get('quantity', 0) + s.get('actualOutput', 0))) <= 0.01));
     }
 
     function isValidInventoryItem(data) {
@@ -758,7 +760,7 @@ service cloud.firestore {
     }
 
     match /companies/{companyId} {
-      allow get: if isSignedIn() && isValidId(companyId) && (resource == null || existing().owner_uid == request.auth.uid || existing().active == true || isAdmin());
+      allow get: if isSignedIn() && isValidId(companyId) && (resource == null || existing().get('owner_uid', '') == request.auth.uid || existing().get('active', false) == true || isAdmin());
       allow list: if isSignedIn() && (resource.data.owner_uid == request.auth.uid || resource.data.active == true || isAdmin());
       allow create: if isAdmin() || (isSignedIn() && isValidId(companyId) && incoming().owner_uid == request.auth.uid && (!('balanceGold' in incoming()) || incoming().balanceGold == 0));
       allow update: if (isValidId(companyId) && isValidCompanyDoc(incoming()) && (
@@ -841,7 +843,7 @@ service cloud.firestore {
     match /workShifts/{shiftId} {
       allow get: if isSignedIn() && isValidId(shiftId) && (
                    (resource == null && shiftId.matches('^shift_' + request.auth.uid + '_[0-9]{4}-[0-9]{2}-[0-9]{2}_[12]$')) ||
-                   (resource != null && existing().workerUid == request.auth.uid) ||
+                   (resource != null && existing().get('workerUid', '') == request.auth.uid) ||
                    isAdmin()
                  );
       allow list: if isSignedIn() && (resource.data.workerUid == request.auth.uid || isAdmin());
