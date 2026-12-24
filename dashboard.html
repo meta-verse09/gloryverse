@@ -940,10 +940,10 @@
 			<!-- Energy Bar -->
 			<div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px;">
 				<span><b>Energy:</b></span>
-				<span id="stat-energy-val" style="font-weight: 700;">100%</span>
+				<span id="stat-energy-val" style="font-weight: 700;">...</span>
 			</div>
 			<div class="progress progress-xs">
-				<div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 100%;"></div>
+				<div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div>
 			</div>
 
 			<!-- Health Bar -->
@@ -976,7 +976,7 @@
 				</div>
 				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
 					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
-					<b><span id="stat-gold">10.00</span></b>
+					<b><span id="stat-gold">...</span></b>
 				</div>
 				<div style="display: flex; justify-content: space-between;">
 					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Mata Uang:</span>
@@ -1526,7 +1526,7 @@ if (toggleShoutBtn && shoutBox) {
 
 <!-- FIREBASE REFRESH-BASED INTEGRATION MODULE -->
 <script type="module">
-import { initDashboardFirebase } from '/js/dashboard.js';
+import { initDashboardFirebase } from '/js/dashboard.js?v=2026-12-24-supabase-6';
 
 if (document.readyState === 'loading') {
 	document.addEventListener('DOMContentLoaded', initDashboardFirebase);

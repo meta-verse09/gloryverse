@@ -32,9 +32,11 @@ import {
   syncSidebarPlayerState,
   renderSidebarPlayerState,
   renderSidebarGuestState,
+  getCachedPlayerState,
+  isPlayerStateFailed,
   stripFirestoreEconomyFields,
   extractBootstrapInitial
-} from './player-state.js';
+} from './player-state.js?v=2026-12-24-supabase-6';
 
 let app = null;
 let db = null;
@@ -66,6 +68,8 @@ export async function initDashboardFirebase() {
       statusEl.className = 'label label-success';
       statusEl.textContent = 'Firebase Terhubung';
     }
+
+    renderSidebarPlayerState(null, false);
 
     // Auth observer (One-time getDoc on user auth resolution)
     setupAuth();
@@ -222,7 +226,7 @@ function renderPlayerProfile(p, user) {
   const xp = Number(p.xp || 0);
 
   // Energy, Gold & Shift hanya berasal dari Supabase smooth-service (js/player-state.js)
-  renderSidebarPlayerState(null, false);
+  renderSidebarPlayerState(getCachedPlayerState(), isPlayerStateFailed());
 
   const healthVal = document.getElementById('stat-health-val');
   const healthBar = document.getElementById('stat-health-bar');

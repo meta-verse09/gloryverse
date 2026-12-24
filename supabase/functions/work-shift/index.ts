@@ -202,10 +202,23 @@ Deno.serve(async (req: Request) => {
       return jsonRes(req, 400, { ok: false, error: "workplaceId tidak valid." });
     }
 
-    const { data: result, error: rpcErr } = await supabaseAdmin.rpc("work_shift", {
+    const rawResourceType = typeof body.resourceType === "string"
+      ? body.resourceType.trim().toLowerCase()
+      : (typeof body.resource_type === "string" ? body.resource_type.trim().toLowerCase() : "");
+
+    if (rawResourceType && !/^[a-z0-9_]{1,40}$/.test(rawResourceType)) {
+      return jsonRes(req, 400, { ok: false, error: "resourceType tidak valid." });
+    }
+
+    const rpcParams: Record<string, unknown> = {
       p_firebase_uid: uid,
       p_workplace_id: workplaceId,
-    });
+    };
+    if (rawResourceType) {
+      rpcParams.p_resource_type = rawResourceType;
+    }
+
+    const { data: result, error: rpcErr } = await supabaseAdmin.rpc("work_shift", rpcParams);
 
     if (rpcErr) {
       return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Transaksi kerja ditolak." });
