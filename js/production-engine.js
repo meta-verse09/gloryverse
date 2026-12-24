@@ -185,80 +185,81 @@ export async function loadProductionState(db, auth, resourceType = "wood") {
   const cfg = RESOURCE_REGISTRY[resourceType];
   if (!cfg) throw new Error(`Resource tidak dikenal: ${resourceType}`);
 
-  try {
-    const [countrySnap, capRegSnap, regRegSnap, capResSnap, regResSnap, capWpSnap, regWpSnap, licSnap] = await Promise.all([
-      getDoc(doc(db, "countries", SEED_IDS.countryId)),
-      getDoc(doc(db, "regions", SEED_IDS.capitalRegionId)),
-      getDoc(doc(db, "regions", SEED_IDS.regularRegionId)),
-      getDoc(doc(db, "regionResources", `${SEED_IDS.capitalRegionId}_${resourceType}`)),
-      getDoc(doc(db, "regionResources", `${SEED_IDS.regularRegionId}_${resourceType}`)),
-      getDoc(doc(db, "workplaces", `${SEED_IDS.companyId}_${SEED_IDS.capitalRegionId}_${resourceType}_1`)),
-      getDoc(doc(db, "workplaces", `${SEED_IDS.companyId}_${SEED_IDS.regularRegionId}_${resourceType}_1`)),
-      getDoc(doc(db, "productionLicenses", `lic_${SEED_IDS.companyId}_${resourceType}`))
+  const readDoc = async (coll, id) => {
+    const path = `${coll}/${id}`;
+    try {
+      return await getDoc(doc(db, coll, id));
+    } catch (err) {
+      handleFirestoreError(auth, err, OperationType.GET, path);
+    }
+  };
+
+  const [countrySnap, capRegSnap, regRegSnap, capResSnap, regResSnap, capWpSnap, regWpSnap, licSnap] = await Promise.all([
+    readDoc("countries", SEED_IDS.countryId),
+    readDoc("regions", SEED_IDS.capitalRegionId),
+    readDoc("regions", SEED_IDS.regularRegionId),
+    readDoc("regionResources", `${SEED_IDS.capitalRegionId}_${resourceType}`),
+    readDoc("regionResources", `${SEED_IDS.regularRegionId}_${resourceType}`),
+    readDoc("workplaces", `${SEED_IDS.companyId}_${SEED_IDS.capitalRegionId}_${resourceType}_1`),
+    readDoc("workplaces", `${SEED_IDS.companyId}_${SEED_IDS.regularRegionId}_${resourceType}_1`),
+    readDoc("productionLicenses", `lic_${SEED_IDS.companyId}_${resourceType}`)
+  ]);
+
+  const seeded = countrySnap.exists() && capResSnap.exists() && regResSnap.exists() && licSnap.exists() && capWpSnap.exists() && regWpSnap.exists();
+
+  let company = null;
+  let inventory = null;
+  let myShiftsToday = [];
+  let capitalBranch = null;
+  let regularBranch = null;
+
+  if (seeded) {
+    const [cbSnap, rbSnap] = await Promise.all([
+      readDoc("companyBranches", SEED_IDS.capitalBranchId),
+      readDoc("companyBranches", SEED_IDS.regularBranchId)
     ]);
-
-    const seeded = countrySnap.exists() && capResSnap.exists() && regResSnap.exists() && licSnap.exists() && capWpSnap.exists() && regWpSnap.exists();
-
-    let company = null;
-    let inventory = null;
-    let myShiftsToday = [];
-    let capitalBranch = null;
-    let regularBranch = null;
-
-    if (seeded) {
-      const [cbSnap, rbSnap] = await Promise.all([
-        getDoc(doc(db, "companyBranches", SEED_IDS.capitalBranchId)),
-        getDoc(doc(db, "companyBranches", SEED_IDS.regularBranchId))
-      ]);
-      capitalBranch = cbSnap.exists() ? cbSnap.data() : null;
-      regularBranch = rbSnap.exists() ? rbSnap.data() : null;
-    }
-
-    if (auth?.currentUser && seeded) {
-      const [compSnap, invSnap] = await Promise.all([
-        getDoc(doc(db, "companies", SEED_IDS.companyId)),
-        getDoc(doc(db, "companyInventory", `${SEED_IDS.companyId}_${resourceType}`))
-      ]);
-      company = compSnap.exists() ? compSnap.data() : null;
-      inventory = invSnap.exists() ? invSnap.data() : null;
-
-      const utcDate = getUtcDateString();
-      const shiftsQ = query(
-        collection(db, "workShifts"),
-        where("workerUid", "==", auth.currentUser.uid),
-        where("utcDate", "==", utcDate),
-        limit(10)
-      );
-      const shiftsSnap = await getDocs(shiftsQ);
-      shiftsSnap.forEach((s) => myShiftsToday.push(s.data()));
-    }
-
-    return {
-      seeded,
-      utcDate: getUtcDateString(),
-      country: countrySnap.exists() ? countrySnap.data() : null,
-      license: licSnap.exists() ? licSnap.data() : null,
-      company,
-      inventory,
-      myShiftsToday,
-      regions: {
-        capital: {
-          region: capRegSnap.exists() ? capRegSnap.data() : null,
-          resource: capResSnap.exists() ? capResSnap.data() : null,
-          workplace: capWpSnap.exists() ? capWpSnap.data() : null,
-          branch: capitalBranch
-        },
-        region: {
-          region: regRegSnap.exists() ? regRegSnap.data() : null,
-          resource: regResSnap.exists() ? regResSnap.data() : null,
-          workplace: regWpSnap.exists() ? regWpSnap.data() : null,
-          branch: regularBranch
-        }
-      }
-    };
-  } catch (err) {
-    handleFirestoreError(auth, err, OperationType.GET, "production_engine/state");
+    capitalBranch = cbSnap.exists() ? cbSnap.data() : null;
+    regularBranch = rbSnap.exists() ? rbSnap.data() : null;
   }
+
+  const utcDate = getUtcDateString();
+  if (auth?.currentUser && seeded) {
+    const uid = auth.currentUser.uid;
+    const [compSnap, invSnap, shift1Snap, shift2Snap] = await Promise.all([
+      readDoc("companies", SEED_IDS.companyId),
+      readDoc("companyInventory", `${SEED_IDS.companyId}_${resourceType}`),
+      readDoc("workShifts", `shift_${uid}_${utcDate}_1`),
+      readDoc("workShifts", `shift_${uid}_${utcDate}_2`)
+    ]);
+    company = compSnap.exists() ? compSnap.data() : null;
+    inventory = invSnap.exists() ? invSnap.data() : null;
+    if (shift1Snap.exists()) myShiftsToday.push(shift1Snap.data());
+    if (shift2Snap.exists()) myShiftsToday.push(shift2Snap.data());
+  }
+
+  return {
+    seeded,
+    utcDate,
+    country: countrySnap.exists() ? countrySnap.data() : null,
+    license: licSnap.exists() ? licSnap.data() : null,
+    company,
+    inventory,
+    myShiftsToday,
+    regions: {
+      capital: {
+        region: capRegSnap.exists() ? capRegSnap.data() : null,
+        resource: capResSnap.exists() ? capResSnap.data() : null,
+        workplace: capWpSnap.exists() ? capWpSnap.data() : null,
+        branch: capitalBranch
+      },
+      region: {
+        region: regRegSnap.exists() ? regRegSnap.data() : null,
+        resource: regResSnap.exists() ? regResSnap.data() : null,
+        workplace: regWpSnap.exists() ? regWpSnap.data() : null,
+        branch: regularBranch
+      }
+    }
+  };
 }
 
 /**
