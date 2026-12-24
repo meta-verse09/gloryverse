@@ -8,10 +8,16 @@
  * dengan Firebase ID token di header x-firebase-token (header Authorization memakai publishable key Supabase).
  */
 
+import {
+  SUPABASE_STATE_CONFIG,
+  fetchPlayerStateFromSupabase,
+  setCachedPlayerState,
+} from "./player-state.js";
+
 export const SUPABASE_CONFIG = Object.freeze({
-  URL: "https://gfhcqbosxtcuvxttmzsm.supabase.co",
-  PUBLISHABLE_KEY: "sb_publishable_yFwUs9GLJb8PvnB5Qj8rAA_vLF32P6l",
-  EDGE_WORK_SHIFT_URL: "https://gfhcqbosxtcuvxttmzsm.supabase.co/functions/v1/smooth-service",
+  URL: SUPABASE_STATE_CONFIG.URL,
+  PUBLISHABLE_KEY: SUPABASE_STATE_CONFIG.PUBLISHABLE_KEY,
+  EDGE_WORK_SHIFT_URL: SUPABASE_STATE_CONFIG.EDGE_URL,
 });
 
 export const WC_SUPABASE_IDS = Object.freeze({
@@ -203,32 +209,7 @@ async function callWorkShiftEdge(firebaseUser, payload) {
  * Baca player_economy & shift UTC hari ini melalui Edge Function (dengan bootstrap 1x bila belum ada).
  */
 export async function fetchSupabasePlayerEconomy(firebaseUser, initialProfile) {
-  const initial = initialProfile
-    ? {
-        energy: Number(initialProfile.energy ?? 100),
-        gold: Number(initialProfile.gold ?? 10),
-        economic_score: Number(initialProfile.economic_score ?? 0),
-        gathering_skill: Number(initialProfile.gathering_skill ?? 0),
-      }
-    : undefined;
-
-  const data = await callWorkShiftEdge(firebaseUser, {
-    action: "state",
-    initial,
-  });
-
-  return {
-    utcDate: data.utc_date,
-    player: {
-      energy: Number(data.player?.energy ?? 0),
-      gold: Number(data.player?.gold ?? 0),
-      economic_score: Number(data.player?.economic_score ?? 0),
-      gathering_skill: Number(data.player?.gathering_skill ?? 0),
-      country_bonus: Number(data.player?.country_bonus ?? 0),
-      org_bonus: Number(data.player?.org_bonus ?? 0),
-    },
-    shiftsToday: Array.isArray(data.shifts_today) ? data.shifts_today : [],
-  };
+  return fetchPlayerStateFromSupabase(firebaseUser, { initial: initialProfile });
 }
 
 /**
@@ -251,7 +232,7 @@ export async function executeSupabaseWorkShift(firebaseUser, workplaceId, initia
   });
 
   const r = data.result;
-  return {
+  const mapped = {
     shiftId: r.shift_id,
     shiftSlot: Number(r.slot),
     utcDate: r.utc_date,
@@ -279,4 +260,18 @@ export async function executeSupabaseWorkShift(firebaseUser, workplaceId, initia
       last_shift_id: r.shift_id,
     },
   };
+  setCachedPlayerState(
+    {
+      utcDate: mapped.utcDate,
+      player: {
+        energy: mapped.userAfter.energy,
+        gold: mapped.userAfter.gold,
+        economic_score: mapped.userAfter.economic_score,
+        gathering_skill: mapped.userAfter.gathering_skill,
+      },
+      shiftsWorkedToday: mapped.shiftSlot,
+    },
+    firebaseUser.uid
+  );
+  return mapped;
 }

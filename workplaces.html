@@ -1575,6 +1575,13 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js';
+import {
+  syncSidebarPlayerState,
+  renderSidebarPlayerState,
+  renderSidebarGuestState,
+  stripFirestoreEconomyFields,
+  extractBootstrapInitial
+} from '/js/player-state.js';
 
 let app = null;
 let db = null;
@@ -1636,10 +1643,13 @@ function setupAuth() {
 				const userRef = doc(db, 'users', user.uid);
 				const userSnap = await getDoc(userRef);
 
+				let legacyInitial = null;
 				if (userSnap.exists()) {
-					currentUserProfile = userSnap.data();
+					const rawProfile = userSnap.data() || {};
+					legacyInitial = extractBootstrapInitial(rawProfile);
+					currentUserProfile = stripFirestoreEconomyFields(rawProfile);
 				} else {
-					currentUserProfile = {
+					const rawProfile = {
 						id: user.uid,
 						username: user.displayName || user.email.split('@')[0],
 						email: user.email,
@@ -1667,10 +1677,24 @@ function setupAuth() {
 						created_at: new Date().toISOString(),
 						updated_at: new Date().toISOString()
 					};
-					await setDoc(userRef, currentUserProfile);
+					await setDoc(userRef, rawProfile);
+					legacyInitial = extractBootstrapInitial(rawProfile);
+					currentUserProfile = stripFirestoreEconomyFields(rawProfile);
 				}
 
 				renderPlayerProfile(currentUserProfile, user);
+				syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true }).then((st) => {
+					const prodEl = document.getElementById('user-calculated-prod');
+					if (!prodEl) return;
+					if (st && st.player) {
+						const xp = Number(currentUserProfile.xp || 0);
+						const extractionSkill = Number(currentUserProfile.extraction_skill !== undefined ? currentUserProfile.extraction_skill : 100);
+						const prod = ((Number(st.player.energy ?? 0) * 0.45) + (Math.min(100, xp) * 0.30) + (extractionSkill * 0.25)).toFixed(1);
+						prodEl.textContent = `~${prod}%`;
+					} else {
+						prodEl.textContent = '-';
+					}
+				});
 
 				if (headerAuthContainer) {
 					headerAuthContainer.innerHTML = `
@@ -1740,15 +1764,12 @@ function renderPlayerProfile(p, user) {
 	if (workCountryEl) workCountryEl.textContent = p.country_name || 'Indonesia';
 	if (workRegionEl) workRegionEl.textContent = p.region_name || 'Jakarta';
 
-	const energy = Number(p.energy !== undefined ? p.energy : 100);
 	const health = Number(p.health !== undefined ? p.health : 100);
 	const level = Number(p.level || 1);
 	const xp = Number(p.xp || 0);
 
-	const energyVal = document.getElementById('stat-energy-val');
-	const energyBar = document.getElementById('stat-energy-bar');
-	if (energyVal) energyVal.textContent = energy + '%';
-	if (energyBar) energyBar.style.width = Math.min(100, Math.max(0, energy)) + '%';
+	// Energy, Gold & Shift hanya berasal dari Supabase smooth-service (js/player-state.js)
+	renderSidebarPlayerState(null, false);
 
 	const healthVal = document.getElementById('stat-health-val');
 	const healthBar = document.getElementById('stat-health-bar');
@@ -1762,12 +1783,10 @@ function renderPlayerProfile(p, user) {
 
 	const svctEl = document.getElementById('stat-svct');
 	const euroEl = document.getElementById('stat-euro');
-	const goldEl = document.getElementById('stat-gold');
 	const currEl = document.getElementById('stat-currency');
 
 	if (svctEl) svctEl.textContent = Number(p.svct || 0).toFixed(3);
 	if (euroEl) euroEl.textContent = Number(p.euro || 0).toFixed(2);
-	if (goldEl) goldEl.textContent = Number(p.gold !== undefined ? p.gold : 10).toFixed(2);
 	if (currEl) currEl.textContent = Number(p.currency || 0).toFixed(2);
 
 	const incomeBadge = document.getElementById('player-income-badge');
@@ -1777,24 +1796,8 @@ function renderPlayerProfile(p, user) {
 	if (alertsBadge) alertsBadge.textContent = `Alerts (${p.alerts || 0})`;
 	if (msgBadge) msgBadge.textContent = `Messages (${p.messages || 0})`;
 
-	// Work shift status
-	const shiftWorked = Number(p.shifts_worked_today || 0);
-	const shiftStatus = document.getElementById('work-shift-status');
-	if (shiftStatus) {
-		if (shiftWorked >= 2) {
-			shiftStatus.className = 'label label-danger';
-			shiftStatus.textContent = 'Shift Hari Ini Selesai (2/2)';
-		} else {
-			shiftStatus.className = 'label label-info';
-			shiftStatus.textContent = `Shift Sisa: ${2 - shiftWorked} Kali`;
-		}
-	}
-
-	// Calculate productivity: (Energy * 0.45) + (XP * 0.30) + (Skill * 0.25)
-	const extractionSkill = Number(p.extraction_skill !== undefined ? p.extraction_skill : 100);
-	const prod = ((energy * 0.45) + (Math.min(100, xp) * 0.30) + (extractionSkill * 0.25)).toFixed(1);
 	const prodEl = document.getElementById('user-calculated-prod');
-	if (prodEl) prodEl.textContent = `~${prod}%`;
+	if (prodEl) prodEl.textContent = '...';
 }
 
 function renderGuestState() {
@@ -1808,19 +1811,13 @@ function renderGuestState() {
 
 	const svctEl = document.getElementById('stat-svct');
 	const euroEl = document.getElementById('stat-euro');
-	const goldEl = document.getElementById('stat-gold');
 	const currEl = document.getElementById('stat-currency');
 
 	if (svctEl) svctEl.textContent = '0.00';
 	if (euroEl) euroEl.textContent = '0.00';
-	if (goldEl) goldEl.textContent = '0.00';
 	if (currEl) currEl.textContent = '0.00';
 
-	const shiftStatus = document.getElementById('work-shift-status');
-	if (shiftStatus) {
-		shiftStatus.className = 'label label-light';
-		shiftStatus.textContent = 'Silakan Login untuk Bekerja';
-	}
+	renderSidebarGuestState();
 }
 
 // One-time Fetch: Load Jobs from Firestore 'workplaces' or 'jobs' collection

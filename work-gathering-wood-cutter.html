@@ -976,7 +976,7 @@
 			</div>
 
 			<!-- Transaction Status / Seed / Feedback Banner -->
-			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-supabase-4</div>
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-supabase-5</div>
 			<div id="wc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 			<div id="wc-seed-bar" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; border:1px dashed #e4be5b; background:#fef9e7; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; color:#5c3a06;">
 				<span><i class="fa-solid fa-database" style="margin-right:6px;"></i> Data percobaan <b>Wood Cutter</b> belum ada di Firestore. Klik tombol ini sekali (akun admin) untuk membuat negara uji, region Capital (50 Wood), region biasa (15 Wood), company, branch, workplace, dan licence (kuota 500).</span>
@@ -1253,6 +1253,13 @@ import {
 	fetchSupabasePlayerEconomy,
 	executeSupabaseWorkShift
 } from "/js/supabase-wood-cutter.js";
+import {
+	renderSidebarPlayerState,
+	renderSidebarGuestState,
+	stripFirestoreEconomyFields,
+	extractBootstrapInitial,
+	clearCachedPlayerState
+} from "/js/player-state.js";
 
 const SUBFIELD_NAME = "Wood Cutter";
 const SUBFIELD_ICON = "fa-tree";
@@ -1304,34 +1311,15 @@ function renderPlayerProfile(p, user) {
 	setTxt("player-country", safeP.country_name || "Indonesia");
 	setTxt("player-region", safeP.region_name || "Jakarta");
 
-	// Health, Level, XP & mata uang lain tetap dari profil; Energy, Gold & Shift HANYA dari Supabase smooth-service
+	// Health, Level, XP & mata uang lain tetap dari profil; Energy, Gold & Shift HANYA dari Supabase smooth-service (js/player-state.js)
 	const health = Number(safeP.health !== undefined ? safeP.health : 100);
 	const level = Number(safeP.level || 1);
 	const xp = Number(safeP.xp || 0);
 
-	if (supabasePlayerEconomy) {
-		const energy = Number(supabasePlayerEconomy.energy ?? 0);
-		setTxt("stat-energy-val", energy + "%");
-		const eb = document.getElementById("stat-energy-bar");
-		if (eb) eb.style.width = Math.min(100, Math.max(0, energy)) + "%";
-		setTxt("stat-gold", Number(supabasePlayerEconomy.gold ?? 0).toFixed(2));
-		const sw = Number(supabasePlayerEconomy.shifts_worked_today ?? 0);
-		const ss = document.getElementById("work-shift-status");
-		if (ss) {
-			ss.className = sw >= 2 ? "label label-danger" : "label label-info";
-			ss.textContent = sw >= 2 ? "Shift Hari Ini Selesai (2/2)" : `Shift Sisa: ${2 - sw} Kali`;
-		}
-	} else {
-		setTxt("stat-energy-val", supabaseEconLoadFailed ? "-" : "...");
-		const eb = document.getElementById("stat-energy-bar");
-		if (eb) eb.style.width = "0%";
-		setTxt("stat-gold", supabaseEconLoadFailed ? "-" : "...");
-		const ss = document.getElementById("work-shift-status");
-		if (ss) {
-			ss.className = supabaseEconLoadFailed ? "label label-danger" : "label label-light";
-			ss.textContent = supabaseEconLoadFailed ? "Gagal Memuat Shift" : "Memuat Shift...";
-		}
-	}
+	renderSidebarPlayerState(
+		supabasePlayerEconomy ? { player: supabasePlayerEconomy, shiftsWorkedToday: supabasePlayerEconomy.shifts_worked_today } : null,
+		supabaseEconLoadFailed
+	);
 
 	setTxt("stat-health-val", health + "%");
 	const hb = document.getElementById("stat-health-bar"); if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
@@ -1354,14 +1342,10 @@ function renderGuestState() {
 	setTxt("player-username", "Tamu (Belum Login)");
 	setTxt("player-country", "Indonesia");
 	setTxt("player-region", "Jakarta");
-	setTxt("stat-energy-val", "-");
-	const eb = document.getElementById("stat-energy-bar"); if (eb) eb.style.width = "0%";
 	setTxt("stat-svct", "0.00");
 	setTxt("stat-euro", "0.00");
-	setTxt("stat-gold", "0.00");
 	setTxt("stat-currency", "0.00");
-	const ss = document.getElementById("work-shift-status");
-	if (ss) { ss.className = "label label-light"; ss.textContent = "Silakan Login untuk Bekerja"; }
+	renderSidebarGuestState();
 }
 
 let lastLoadedJobs = null;
@@ -2367,20 +2351,15 @@ async function initPage() {
 			if (user) {
 				supabasePlayerEconomy = null;
 				supabaseEconLoadFailed = false;
+				clearCachedPlayerState();
 				try {
 					const snap = await getDoc(doc(db, "users", user.uid));
 					if (snap.exists()) {
 						const rawProfile = snap.data() || {};
 						// Simpan hanya untuk bootstrap 1x bila baris player_economy belum ada di Supabase (tidak pernah dipakai untuk tampilan)
-						legacyBootstrapInitial = {
-							energy: rawProfile.energy,
-							gold: rawProfile.gold,
-							economic_score: rawProfile.economic_score,
-							gathering_skill: rawProfile.gathering_skill
-						};
+						legacyBootstrapInitial = extractBootstrapInitial(rawProfile);
 						// Hapus Energy, Gold & Shift dari objek profil Firestore agar sidebar/topbar hanya memakai Supabase smooth-service
-						const { energy: _e, gold: _g, shifts_worked_today: _sw, economic_score: _eco, gathering_skill: _sk, org_bonus: _ob, ...nonEconomyProfile } = rawProfile;
-						currentUserProfile = nonEconomyProfile;
+						currentUserProfile = stripFirestoreEconomyFields(rawProfile);
 						renderPlayerProfile(currentUserProfile, user);
 						window.dispatchEvent(new CustomEvent("wc:sync-profile", { detail: { uid: user.uid } }));
 						if (headerAuthContainer) {

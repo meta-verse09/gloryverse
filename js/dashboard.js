@@ -28,6 +28,13 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js';
+import {
+  syncSidebarPlayerState,
+  renderSidebarPlayerState,
+  renderSidebarGuestState,
+  stripFirestoreEconomyFields,
+  extractBootstrapInitial
+} from './player-state.js';
 
 let app = null;
 let db = null;
@@ -94,11 +101,14 @@ function setupAuth() {
         const userRef = doc(db, 'users', user.uid);
         const userSnap = await getDoc(userRef);
 
+        let legacyInitial = null;
         if (userSnap.exists()) {
-          currentUserProfile = userSnap.data();
+          const rawProfile = userSnap.data() || {};
+          legacyInitial = extractBootstrapInitial(rawProfile);
+          currentUserProfile = stripFirestoreEconomyFields(rawProfile);
         } else {
           // Initialize fresh user document with clean default starting values
-          currentUserProfile = {
+          const rawProfile = {
             id: user.uid,
             username: user.displayName || user.email.split('@')[0],
             email: user.email,
@@ -119,10 +129,13 @@ function setupAuth() {
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString()
           };
-          await setDoc(userRef, currentUserProfile);
+          await setDoc(userRef, rawProfile);
+          legacyInitial = extractBootstrapInitial(rawProfile);
+          currentUserProfile = stripFirestoreEconomyFields(rawProfile);
         }
 
         renderPlayerProfile(currentUserProfile, user);
+        syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true });
 
         if (headerAuthContainer) {
           headerAuthContainer.innerHTML = `
@@ -204,15 +217,12 @@ function renderPlayerProfile(p, user) {
   if (dashNationalityEl) dashNationalityEl.textContent = p.country_name || 'Indonesia';
   if (dashLocationEl) dashLocationEl.textContent = (p.country_name || 'Indonesia') + ' (' + (p.region_name || 'Jakarta') + ')';
 
-  const energy = Number(p.energy !== undefined ? p.energy : 100);
   const health = Number(p.health !== undefined ? p.health : 100);
   const level = Number(p.level || 1);
   const xp = Number(p.xp || 0);
 
-  const energyVal = document.getElementById('stat-energy-val');
-  const energyBar = document.getElementById('stat-energy-bar');
-  if (energyVal) energyVal.textContent = energy + '%';
-  if (energyBar) energyBar.style.width = Math.min(100, Math.max(0, energy)) + '%';
+  // Energy, Gold & Shift hanya berasal dari Supabase smooth-service (js/player-state.js)
+  renderSidebarPlayerState(null, false);
 
   const healthVal = document.getElementById('stat-health-val');
   const healthBar = document.getElementById('stat-health-bar');
@@ -226,12 +236,10 @@ function renderPlayerProfile(p, user) {
 
   const svctEl = document.getElementById('stat-svct');
   const euroEl = document.getElementById('stat-euro');
-  const goldEl = document.getElementById('stat-gold');
   const currEl = document.getElementById('stat-currency');
 
   if (svctEl) svctEl.textContent = Number(p.svct || 0).toFixed(3);
   if (euroEl) euroEl.textContent = Number(p.euro || 0).toFixed(2);
-  if (goldEl) goldEl.textContent = Number(p.gold !== undefined ? p.gold : 10).toFixed(2);
   if (currEl) currEl.textContent = Number(p.currency || 0).toFixed(2);
 
   const incomeBadge = document.getElementById('player-income-badge');
@@ -253,13 +261,12 @@ function renderGuestState() {
 
   const svctEl = document.getElementById('stat-svct');
   const euroEl = document.getElementById('stat-euro');
-  const goldEl = document.getElementById('stat-gold');
   const currEl = document.getElementById('stat-currency');
 
   if (svctEl) svctEl.textContent = '0.00';
   if (euroEl) euroEl.textContent = '0.00';
-  if (goldEl) goldEl.textContent = '0.00';
   if (currEl) currEl.textContent = '0.00';
+  renderSidebarGuestState();
 }
 
 // 1. One-time Fetch: Wars
