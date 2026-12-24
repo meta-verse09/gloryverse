@@ -63,7 +63,7 @@ service cloud.firestore {
                'gold', 'euro', 'svct', 'currency', 'diamond', 'income', 'alerts', 'messages',
                'work_bonus', 'shifts_worked_today', 'economic_score', 'org_bonus',
                'gathering_skill', 'hand_working_skill', 'guest_servicing_skill',
-               'engineering_skill', 'writing_aesthetics_skill', 'extraction_skill',
+               'engineering_skill', 'writing_aesthetics_skill', 'writing_skill', 'extraction_skill',
                'citizenship_code', 'citizenship_country_id', 'citizenship_changed_at',
                'current_region_id', 'last_shift_utc_date', 'last_shift_id', 'last_shift_at',
                'created_at', 'updated_at'
@@ -96,6 +96,7 @@ service cloud.firestore {
              (!('guest_servicing_skill' in data) || (data.guest_servicing_skill is number && data.guest_servicing_skill >= 0 && data.guest_servicing_skill <= 100)) &&
              (!('engineering_skill' in data) || (data.engineering_skill is number && data.engineering_skill >= 0 && data.engineering_skill <= 100)) &&
              (!('writing_aesthetics_skill' in data) || (data.writing_aesthetics_skill is number && data.writing_aesthetics_skill >= 0 && data.writing_aesthetics_skill <= 100)) &&
+             (!('writing_skill' in data) || (data.writing_skill is number && data.writing_skill >= 0 && data.writing_skill <= 100)) &&
              (!('extraction_skill' in data) || (data.extraction_skill is number && data.extraction_skill >= 0 && data.extraction_skill <= 100)) &&
              (!('citizenship_code' in data) || (data.citizenship_code is string && data.citizenship_code.size() <= 5)) &&
              (!('citizenship_country_id' in data) || (data.citizenship_country_id is string && data.citizenship_country_id.size() <= 64)) &&
@@ -340,7 +341,7 @@ service cloud.firestore {
              d.resourceType == wp.resourceType &&
              d.skillKey == wp.skillKey &&
              d.inventoryId == (wp.companyId + '_' + wp.resourceType) &&
-             (!('current_region_id' in user) || user.current_region_id == wp.regionId) &&
+             (!('current_region_id' in user) || user.current_region_id == null || user.current_region_id == '' || user.current_region_id == wp.regionId) &&
              isValidWorkShiftMath(d, user, country, wp) &&
              isValidWorkShiftAfter(shiftId, d);
     }

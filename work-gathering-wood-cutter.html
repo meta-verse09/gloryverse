@@ -976,6 +976,7 @@
 			</div>
 
 			<!-- Transaction Status / Seed / Feedback Banner -->
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-1600</div>
 			<div id="wc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 			<div id="wc-seed-bar" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; border:1px dashed #e4be5b; background:#fef9e7; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; color:#5c3a06;">
 				<span><i class="fa-solid fa-database" style="margin-right:6px;"></i> Data percobaan <b>Wood Cutter</b> belum ada di Firestore. Klik tombol ini sekali (akun admin) untuk membuat negara uji, region Capital (50 Wood), region biasa (15 Wood), company, branch, workplace, dan licence (kuota 500).</span>
@@ -1669,7 +1670,25 @@ async function wcExecuteBackendWork(explicitWorkplaceId) {
 			const parsed = JSON.parse(msg);
 			if (parsed && parsed.error) msg = parsed.error;
 		} catch {}
-		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Pekerjaan ditolak: <b>${escapeHtml(msg)}</b>`);
+		const d = err && err.txDebug;
+		let debugHtml = "";
+		if (d) {
+			const extraNotes = [];
+			if (Array.isArray(d.userExtraKeys) && d.userExtraKeys.length) extraNotes.push(`users extra keys: <code>${escapeHtml(d.userExtraKeys.join(", "))}</code>`);
+			if (Array.isArray(d.userNullKeys) && d.userNullKeys.length) extraNotes.push(`users null keys: <code>${escapeHtml(d.userNullKeys.join(", "))}</code>`);
+			if (Array.isArray(d.compExtraKeys) && d.compExtraKeys.length) extraNotes.push(`companies extra keys: <code>${escapeHtml(d.compExtraKeys.join(", "))}</code>`);
+			if (Array.isArray(d.compNullKeys) && d.compNullKeys.length) extraNotes.push(`companies null keys: <code>${escapeHtml(d.compNullKeys.join(", "))}</code>`);
+			if (Array.isArray(d.invExtraKeys) && d.invExtraKeys.length) extraNotes.push(`companyInventory extra keys: <code>${escapeHtml(d.invExtraKeys.join(", "))}</code>`);
+			debugHtml = `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #fca5a5; font-size:11.5px; line-height:1.45;">` +
+				`<b>Ringkasan transaksi yang dicoba</b> (<code>shiftId</code>: <code>${escapeHtml(d.shiftIdMasked)}</code>, UTC: <code>${escapeHtml(d.utcDate)}</code>, slot: <b>${escapeHtml(d.slot)}</b>):<br>` +
+				`PROD: <b>${fmtId(d.prodPct)}%</b> &bull; Hasil: <b>${fmtId(d.actualOutput)}</b> (rumus ${fmtId(d.formulaOutput)}) &bull; Upah: <b>${fmtId(d.wagePaidGold)} Gold</b> (${fmtId(d.hourlyWageGold)}/jam)<br>` +
+				`Stok: <b>${fmtId(d.stockBefore)} &rarr; ${fmtId(d.stockAfter)}</b> &bull; Kuota: <b>${fmtId(d.quotaBefore)} &rarr; ${fmtId(d.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(d.compBalBefore)} &rarr; ${fmtId(d.compBalAfter)}</b> &bull; Inv: <b>${fmtId(d.invBefore)} &rarr; ${fmtId(d.invAfter)}</b><br>` +
+				`Energy: <b>${fmtId(d.energyBefore)} &rarr; ${fmtId(d.energyAfter)}</b> (tipe: <code>${escapeHtml(d.energyType)}</code>) &bull; Gold pemain: <b>${fmtId(d.goldBefore)} &rarr; ${fmtId(d.goldAfter)}</b> &bull; Region: <code>${escapeHtml(d.currentRegionId)}</code> / wp: <code>${escapeHtml(d.wpRegionId)}</code><br>` +
+				`Dokumen (${d.docs.length}): ${d.docs.map((p) => `<code>${escapeHtml(p)}</code>`).join(", ")}` +
+				(extraNotes.length ? `<br><b>Anomali skema:</b> ${extraNotes.join(" &bull; ")}` : "") +
+				`</div>`;
+		}
+		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Pekerjaan ditolak: <b>${escapeHtml(msg)}</b>${debugHtml}`);
 	} finally {
 		wcState.txInFlight = false;
 		wcUpdateUI();

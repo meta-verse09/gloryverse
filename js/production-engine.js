@@ -521,6 +521,28 @@ export async function executeWorkShift(db, auth, { workplaceId, requestedSlot = 
   const userRef = doc(db, "users", user.uid);
   const wpRef = doc(db, "workplaces", workplaceId);
 
+  let txDebug = null;
+  const ALLOWED_USER_KEYS = [
+    "id", "username", "email", "country_code", "country_name",
+    "region", "region_name", "level", "xp", "energy", "health",
+    "gold", "euro", "svct", "currency", "diamond", "income", "alerts", "messages",
+    "work_bonus", "shifts_worked_today", "economic_score", "org_bonus",
+    "gathering_skill", "hand_working_skill", "guest_servicing_skill",
+    "engineering_skill", "writing_aesthetics_skill", "writing_skill", "extraction_skill",
+    "citizenship_code", "citizenship_country_id", "citizenship_changed_at",
+    "current_region_id", "last_shift_utc_date", "last_shift_id", "last_shift_at",
+    "created_at", "updated_at"
+  ];
+  const ALLOWED_COMPANY_KEYS = [
+    "id", "owner_uid", "name", "countryId", "homeRegionId", "category", "resourceType",
+    "balanceGold", "diamondBalance", "hourlyWageGold", "active", "lastShiftId",
+    "createdAt", "updatedAt"
+  ];
+  const ALLOWED_INV_KEYS = ["id", "companyId", "resourceType", "quantity", "lastShiftId", "updatedAt"];
+  const findExtraKeys = (obj, allowed) => Object.keys(obj || {}).filter((k) => !allowed.includes(k));
+  const findNullKeys = (obj) => Object.keys(obj || {}).filter((k) => obj[k] === null);
+  const maskUidSuffix = (uid) => (uid && uid.length > 6 ? `***${uid.slice(-6)}` : "***");
+
   try {
     const result = await runTransaction(db, async (tx) => {
       // 1) Read authentic server-side documents inside transaction
@@ -582,6 +604,7 @@ export async function executeWorkShift(db, auth, { workplaceId, requestedSlot = 
       }
 
       const shiftId = `shift_${user.uid}_${utcDate}_${slot}`;
+      const shiftIdMasked = `shift_${maskUidSuffix(user.uid)}_${utcDate}_${slot}`;
       const shiftRef = doc(db, "workShifts", shiftId);
       const existingShift = await tx.get(shiftRef);
       if (existingShift.exists()) {
@@ -635,6 +658,46 @@ export async function executeWorkShift(db, auth, { workplaceId, requestedSlot = 
       const newSkill = Math.min(PRODUCTION_CONSTANTS.MAX_SKILL, skillBefore + 1);
       const newShiftsToday = slot;
       const newXp = Number(u.xp || 0) + 15;
+
+      // Capture safe diagnostic summary (no full uid, no PII values)
+      txDebug = {
+        docs: [
+          `workShifts/${shiftIdMasked} (create)`,
+          `regionResources/${wp.regionResourceId} (update)`,
+          `productionLicenses/${wp.licenseId} (update)`,
+          `companies/${wp.companyId} (update)`,
+          `companyInventory/${invId} (${invSnap.exists() ? "update" : "create"})`,
+          `users/${maskUidSuffix(user.uid)} (update)`
+        ],
+        shiftIdMasked,
+        utcDate,
+        slot,
+        prodPct: calc.prodPct,
+        formulaOutput: calc.formulaOutput,
+        actualOutput: calc.actualOutput,
+        hourlyWageGold,
+        wagePaidGold: calc.wagePaidGold,
+        stockBefore: calc.stockBefore,
+        stockAfter: calc.stockAfter,
+        quotaBefore: calc.quotaBefore,
+        quotaAfter: calc.quotaAfter,
+        compBalBefore: companyBalanceBefore,
+        compBalAfter: newCompanyBalance,
+        invBefore: Number(inv.quantity || 0),
+        invAfter: newInventoryQty,
+        energyType: typeof u.energy,
+        energyBefore,
+        energyAfter: newEnergy,
+        goldBefore: Number(u.gold || 0),
+        goldAfter: newGold,
+        currentRegionId: u.current_region_id === undefined ? "(tidak ada)" : (u.current_region_id === null ? "(null)" : (u.current_region_id || "(kosong)")),
+        wpRegionId: wp.regionId,
+        userExtraKeys: findExtraKeys(u, ALLOWED_USER_KEYS),
+        userNullKeys: findNullKeys(u),
+        compExtraKeys: findExtraKeys(comp, ALLOWED_COMPANY_KEYS),
+        compNullKeys: findNullKeys(comp),
+        invExtraKeys: invSnap.exists() ? findExtraKeys(inv, ALLOWED_INV_KEYS) : []
+      };
 
       // 7) Atomic writes — all 6 docs succeed together or fail together
       tx.set(shiftRef, {
@@ -748,8 +811,16 @@ export async function executeWorkShift(db, auth, { workplaceId, requestedSlot = 
   } catch (err) {
     // Re-throw clean user-facing validation errors without swallowing them
     if (err instanceof Error && !err.message.toLowerCase().includes("permission")) {
+      if (txDebug) err.txDebug = txDebug;
       throw err;
     }
-    handleFirestoreError(auth, err, OperationType.WRITE, "workShifts/transaction");
+    try {
+      handleFirestoreError(auth, err, OperationType.WRITE, "workShifts/transaction");
+    } catch (wrapped) {
+      if (wrapped instanceof Error && txDebug) {
+        wrapped.txDebug = txDebug;
+      }
+      throw wrapped;
+    }
   }
 }
