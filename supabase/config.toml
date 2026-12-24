@@ -1,0 +1,2 @@
+[functions.work-shift]
+verify_jwt = false

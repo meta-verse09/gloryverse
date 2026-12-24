@@ -976,7 +976,7 @@
 			</div>
 
 			<!-- Transaction Status / Seed / Feedback Banner -->
-			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-1700</div>
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-supabase-1</div>
 			<div id="wc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 			<div id="wc-seed-bar" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; border:1px dashed #e4be5b; background:#fef9e7; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; color:#5c3a06;">
 				<span><i class="fa-solid fa-database" style="margin-right:6px;"></i> Data percobaan <b>Wood Cutter</b> belum ada di Firestore. Klik tombol ini sekali (akun admin) untuk membuat negara uji, region Capital (50 Wood), region biasa (15 Wood), company, branch, workplace, dan licence (kuota 500).</span>
@@ -1016,7 +1016,7 @@
 						<button type="button" id="wc-btn-save-wage" class="btn btn-default btn-sm" style="padding:3px 9px;">Simpan Upah</button>
 					</div>
 					<div class="small" style="color: #64748b; margin-top: 7px;">
-						<b>Data asli dari Firestore</b> (tahap Starter Tier: transaksi Firestore + <code>firestore.rules</code> ketat). Angka desimal stok &amp; kuota disimpan apa adanya.
+						<b>Data asli dari Supabase Postgres</b> (login tetap memakai Firebase Google Auth; transaksi <code>Kerja</code> lewat Edge Function <code>work-shift</code>). Angka desimal stok &amp; kuota disimpan apa adanya.
 					</div>
 				</div>
 
@@ -1244,15 +1244,15 @@ import {
 	SEED_IDS,
 	round2,
 	fmtId,
-	getUtcDateString,
 	testFirestoreConnection,
 	calculateProduction,
-	loadProductionState,
-	seedWoodCutterTestData,
-	updateWorkplaceHourlyWage,
-	travelPlayerToRegion,
-	executeWorkShift
+	travelPlayerToRegion
 } from "/js/production-engine.js";
+import {
+	loadSupabasePublicWoodState,
+	fetchSupabasePlayerEconomy,
+	executeSupabaseWorkShift
+} from "/js/supabase-wood-cutter.js";
 
 const SUBFIELD_NAME = "Wood Cutter";
 const SUBFIELD_ICON = "fa-tree";
@@ -1409,7 +1409,7 @@ function renderSubfieldJobsTable(jobs) {
 			const lowEnergy = wcState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
 			const usedToday = wcState.shiftsTodayCount;
 			const maxReached = usedToday >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
-			const wrongRegion = !!(currentUserProfile?.current_region_id && currentUserProfile.current_region_id !== wp.regionId);
+			const wrongRegion = false;
 
 			let btnHtml = `<button class="btn btn-warning-bvl btn-sm btn-work-engine" data-workplace-id="${escapeHtml(wp.id)}" data-mode="${modeKey}" ${(wcState.txInFlight || wcState.animating || isOutOfStock || isOutOfQuota || isBranchOff || isWpOff || lowEnergy || maxReached) ? "disabled" : ""}><i class='fa-solid fa-hammer'></i> Kerja</button>`;
 			if (isOutOfStock) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Resource region habis">Stok Habis</button>`;
@@ -1554,20 +1554,19 @@ async function loadSubfieldJobs() {
 }
 
 async function refreshProductionFromFirestore() {
-	if (!db) return;
-	const state = await loadProductionState(db, auth, "wood");
+	const state = await loadSupabasePublicWoodState();
 	prodSnapshot = state;
 
+	const errorLines = [];
 	if (Array.isArray(state.readErrors) && state.readErrors.length > 0) {
-		const lines = state.readErrors
-			.map((e) => `Gagal membaca <code>${escapeHtml(e.path)}</code>: <b>${escapeHtml(e.message)}</b>`)
-			.join("<br>");
-		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> ${lines}`);
+		state.readErrors.forEach((e) => {
+			errorLines.push(`Gagal membaca <code>${escapeHtml(e.path)}</code>: <b>${escapeHtml(e.message)}</b>`);
+		});
 	}
 
 	const seedBar = document.getElementById("wc-seed-bar");
 	if (seedBar) {
-		seedBar.style.display = state.seeded ? "none" : "flex";
+		seedBar.style.display = "none";
 	}
 
 	if (state.seeded) {
@@ -1578,18 +1577,44 @@ async function refreshProductionFromFirestore() {
 		wcState.licenseQuota = Number(state.license?.quotaRemaining ?? 0);
 		wcState.companyBalance = state.company ? Number(state.company.balanceGold ?? 0) : null;
 		wcState.companyInventory = state.inventory ? Number(state.inventory.quantity ?? 0) : null;
-		wcState.countryBonus = Number(state.country?.countryBonus ?? 0);
-		wcState.stats.bonusCountry = wcState.countryBonus;
-		wcState.shiftsTodayCount = Array.isArray(state.myShiftsToday) ? state.myShiftsToday.length : 0;
+		wcState.countryBonus = 0;
+		wcState.stats.bonusCountry = 0;
+		wcState.shiftsTodayCount = 0;
 
 		const wageRow = document.getElementById("wc-owner-wage-row");
-		const wageInput = document.getElementById("wc-owner-wage-input");
-		if (wageRow && state.company && currentUser && state.company.owner_uid === currentUser.uid) {
-			wageRow.style.display = "flex";
-			if (wageInput) wageInput.value = Number(state.company.hourlyWageGold ?? 2.5);
-		} else if (wageRow) {
-			wageRow.style.display = "none";
+		if (wageRow) wageRow.style.display = "none";
+
+		// Baca player_economy & shift UTC hari ini lewat Edge Function (login Firebase verified)
+		if (currentUser) {
+			try {
+				const econ = await fetchSupabasePlayerEconomy(currentUser, currentUserProfile);
+				wcState.stats.energy = econ.player.energy;
+				wcState.stats.eco = econ.player.economic_score;
+				wcState.stats.skill = econ.player.gathering_skill;
+				wcState.stats.bonusCountry = econ.player.country_bonus;
+				wcState.stats.bonusOrg = econ.player.org_bonus;
+				wcState.shiftsTodayCount = econ.shiftsToday.length;
+
+				currentUserProfile = {
+					...currentUserProfile,
+					energy: econ.player.energy,
+					gold: econ.player.gold,
+					economic_score: econ.player.economic_score,
+					gathering_skill: econ.player.gathering_skill,
+					shifts_worked_today: econ.shiftsToday.length
+				};
+				renderPlayerProfile(currentUserProfile, currentUser);
+			} catch (err) {
+				const msg = err instanceof Error ? err.message : String(err);
+				errorLines.push(`Supabase <code>work-shift</code> (state): <b>${escapeHtml(msg)}</b>`);
+			}
 		}
+	} else if (errorLines.length === 0) {
+		errorLines.push(`Data Wood Cutter belum ada di Supabase. Jalankan file <code>supabase/wood-cutter.sql</code> di SQL Editor Supabase terlebih dahulu.`);
+	}
+
+	if (errorLines.length > 0) {
+		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> ${errorLines.join("<br>")}`);
 	}
 
 	if (!wcState.animating) {
@@ -1618,11 +1643,11 @@ async function wcHandleTravel(regionId, regionName) {
 async function wcExecuteBackendWork(explicitWorkplaceId) {
 	if (wcState.txInFlight || wcState.animating) return;
 	if (!currentUser) {
-		showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan <b>Login</b> terlebih dahulu sebelum bekerja.`);
+		showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan <b>Login</b> Google terlebih dahulu sebelum bekerja.`);
 		return;
 	}
 	if (!prodSnapshot || !prodSnapshot.seeded) {
-		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data percobaan belum disiapkan di Firestore.`);
+		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data Wood Cutter belum siap di Supabase. Jalankan <code>supabase/wood-cutter.sql</code> dulu.`);
 		return;
 	}
 
@@ -1637,59 +1662,51 @@ async function wcExecuteBackendWork(explicitWorkplaceId) {
 	wcUpdateUI();
 
 	try {
-		// Execute atomic Firestore transaction (server rules verify every formula & field!)
-		const res = await executeWorkShift(db, auth, { workplaceId });
+		// Eksekusi transaksi atomik di Supabase Postgres melalui Edge Function work-shift
+		const res = await executeSupabaseWorkShift(currentUser, workplaceId, currentUserProfile);
 
-		// Update local profile state from authoritative transaction result
 		currentUserProfile = {
 			...currentUserProfile,
 			...res.userAfter
 		};
 		renderPlayerProfile(currentUserProfile, currentUser);
 
-		// Reload authoritative DB snapshot so stock, quota, balance, inventory & shifts match Firestore
-		await refreshProductionFromFirestore();
-
-		// Now trigger pine chopping animation matching EXACT actualOutput from Firestore!
+		// Perbarui tampilan langsung dari respons server Supabase yang sah
 		wcState.stats.energy = res.userAfter.energy;
 		wcState.stats.eco = res.userAfter.economic_score;
 		wcState.stats.skill = res.userAfter.gathering_skill ?? wcState.stats.skill;
+		wcState.stocks[wcState.mode] = res.stockAfter;
+		wcState.licenseQuota = res.quotaAfter;
+		wcState.companyBalance = res.companyBalanceAfter;
+		wcState.companyInventory = res.inventoryAfter;
+		wcState.shiftsTodayCount = res.shiftSlot;
 
+		const shiftShort = res.shiftId ? res.shiftId.replace(/shift_[^_]+/, "shift_***") : "-";
 		showTxAlert(
 			"success",
-			`<i class="fa-solid fa-circle-check"></i> <b>Shift ${res.shiftSlot} berhasil!</b> (ID: <code>${escapeHtml(res.shiftId)}</code>)<br>` +
+			`<i class="fa-solid fa-circle-check"></i> <b>Shift ${res.shiftSlot} berhasil!</b> (<code>${escapeHtml(shiftShort)}</code>)<br>` +
 			`PROD: <b>${fmtId(res.prodPct)}%</b> &bull; HasilAktual: <b>${fmtId(res.actualOutput)} Wood</b> (${res.treesFelledVisual} pohon tumbang) &bull; ` +
-			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b> &bull; Sisa stok: <b>${fmtId(res.stockAfter)}</b> &bull; Sisa kuota licence: <b>${fmtId(res.quotaAfter)}</b> &bull; Inventaris company: <b>${fmtId(res.inventoryAfter)} Wood</b>.`
+			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b> &bull; Sisa stok: <b>${fmtId(res.stockAfter)}</b> &bull; Sisa kuota licence: <b>${fmtId(res.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(res.companyBalanceAfter)}</b> &bull; Inventaris company: <b>${fmtId(res.inventoryAfter)} Wood</b> &bull; Energy: <b>${fmtId(res.userAfter.energy)}%</b> &bull; Gold: <b>${fmtId(res.userAfter.gold)}</b>.`
 		);
 
 		wcTriggerVisualAnimation(res.stockBefore, res.stockAfter, res.actualOutput);
+		// Sinkronisasi ulang snapshot publik Supabase tanpa menimpa animasi berjalan
+		loadSupabasePublicWoodState().then((fresh) => {
+			if (fresh && fresh.seeded) {
+				prodSnapshot = fresh;
+				wcState.stocks = {
+					capital: Number(fresh.regions.capital.resource?.stockRemaining ?? wcState.stocks.capital),
+					region: Number(fresh.regions.region.resource?.stockRemaining ?? wcState.stocks.region)
+				};
+				wcState.licenseQuota = Number(fresh.license?.quotaRemaining ?? wcState.licenseQuota);
+				wcState.companyBalance = fresh.company ? Number(fresh.company.balanceGold ?? wcState.companyBalance) : wcState.companyBalance;
+				wcState.companyInventory = fresh.inventory ? Number(fresh.inventory.quantity ?? wcState.companyInventory) : wcState.companyInventory;
+			}
+		}).catch(() => {});
 	} catch (err) {
-		console.warn("Work shift rejected:", err);
-		let msg = err instanceof Error ? err.message : String(err);
-		try {
-			const parsed = JSON.parse(msg);
-			if (parsed && parsed.error) msg = parsed.error;
-		} catch {}
-		const d = err && err.txDebug;
-		let debugHtml = "";
-		if (d) {
-			const extraNotes = [];
-			if (Array.isArray(d.userExtraKeys) && d.userExtraKeys.length) extraNotes.push(`users extra keys: <code>${escapeHtml(d.userExtraKeys.join(", "))}</code>`);
-			if (Array.isArray(d.userNullKeys) && d.userNullKeys.length) extraNotes.push(`users null keys: <code>${escapeHtml(d.userNullKeys.join(", "))}</code>`);
-			if (Array.isArray(d.compExtraKeys) && d.compExtraKeys.length) extraNotes.push(`companies extra keys: <code>${escapeHtml(d.compExtraKeys.join(", "))}</code>`);
-			if (Array.isArray(d.compNullKeys) && d.compNullKeys.length) extraNotes.push(`companies null keys: <code>${escapeHtml(d.compNullKeys.join(", "))}</code>`);
-			if (Array.isArray(d.invExtraKeys) && d.invExtraKeys.length) extraNotes.push(`companyInventory extra keys: <code>${escapeHtml(d.invExtraKeys.join(", "))}</code>`);
-			if (Array.isArray(d.ruleFailures) && d.ruleFailures.length) extraNotes.push(`validasi gagal: <code>${escapeHtml(d.ruleFailures.join(", "))}</code>`);
-			debugHtml = `<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #fca5a5; font-size:11.5px; line-height:1.45;">` +
-				`<b>Ringkasan transaksi yang dicoba</b> (<code>shiftId</code>: <code>${escapeHtml(d.shiftIdMasked)}</code>, UTC: <code>${escapeHtml(d.utcDate)}</code>, slot: <b>${escapeHtml(d.slot)}</b>):<br>` +
-				`PROD: <b>${fmtId(d.prodPct)}%</b> &bull; Hasil: <b>${fmtId(d.actualOutput)}</b> (rumus ${fmtId(d.formulaOutput)}) &bull; Upah: <b>${fmtId(d.wagePaidGold)} Gold</b> (${fmtId(d.hourlyWageGold)}/jam)<br>` +
-				`Stok: <b>${fmtId(d.stockBefore)} &rarr; ${fmtId(d.stockAfter)}</b> &bull; Kuota: <b>${fmtId(d.quotaBefore)} &rarr; ${fmtId(d.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(d.compBalBefore)} &rarr; ${fmtId(d.compBalAfter)}</b> &bull; Inv: <b>${fmtId(d.invBefore)} &rarr; ${fmtId(d.invAfter)}</b><br>` +
-				`Energy: <b>${fmtId(d.energyBefore)} &rarr; ${fmtId(d.energyAfter)}</b> (tipe: <code>${escapeHtml(d.energyType)}</code>) &bull; Gold pemain: <b>${fmtId(d.goldBefore)} &rarr; ${fmtId(d.goldAfter)}</b> &bull; Region: <code>${escapeHtml(d.currentRegionId)}</code> / wp: <code>${escapeHtml(d.wpRegionId)}</code><br>` +
-				`Dokumen (${d.docs.length}): ${d.docs.map((p) => `<code>${escapeHtml(p)}</code>`).join(", ")}` +
-				(extraNotes.length ? `<br><b>Anomali skema:</b> ${extraNotes.join(" &bull; ")}` : "") +
-				`</div>`;
-		}
-		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Pekerjaan ditolak: <b>${escapeHtml(msg)}</b>${debugHtml}`);
+		console.warn("Supabase work shift rejected:", err);
+		const msg = err instanceof Error ? err.message : String(err);
+		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Pekerjaan ditolak: <b>${escapeHtml(msg)}</b>`);
 	} finally {
 		wcState.txInFlight = false;
 		wcUpdateUI();
@@ -2015,11 +2032,7 @@ function wcUpdateUI() {
 	setTxt("wc-loc-badge-region", playerRegionId === SEED_IDS.regularRegionId ? "• Lokasi Anda" : "");
 
 	const travelRow = document.getElementById("wc-travel-row");
-	const travelTxt = document.getElementById("wc-travel-text");
-	if (travelRow && currentUser && prodSnapshot?.seeded && playerRegionId && playerRegionId !== activeRegionId) {
-		travelRow.style.display = "flex";
-		if (travelTxt) travelTxt.textContent = `Anda belum berada di ${activeRegionName}.`;
-	} else if (travelRow) {
+	if (travelRow) {
 		travelRow.style.display = "none";
 	}
 
@@ -2230,23 +2243,8 @@ function wcSetupController() {
 	if (btnChop) btnChop.addEventListener("click", () => wcExecuteBackendWork(null));
 
 	if (btnSeed) {
-		btnSeed.addEventListener("click", async () => {
-			if (!currentUser) {
-				showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan login sebagai admin terlebih dahulu.`);
-				return;
-			}
-			btnSeed.disabled = true;
-			btnSeed.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyiapkan...`;
-			try {
-				await seedWoodCutterTestData(db, auth);
-				await refreshProductionFromFirestore();
-				showTxAlert("success", `<i class="fa-solid fa-circle-check"></i> Data percobaan Wood Cutter berhasil dibuat di Firestore!`);
-			} catch (err) {
-				showTxAlert("error", `<i class="fa-solid fa-ban"></i> Seed ditolak: ${escapeHtml(err.message || err)}`);
-			} finally {
-				btnSeed.disabled = false;
-				btnSeed.innerHTML = `<i class="fa-solid fa-seedling"></i> Siapkan Data Percobaan`;
-			}
+		btnSeed.addEventListener("click", () => {
+			showTxAlert("info", `<i class="fa-solid fa-database"></i> Data awal Wood Cutter dikelola dari <b>supabase/wood-cutter.sql</b> di SQL Editor Supabase.`);
 		});
 	}
 
@@ -2260,18 +2258,8 @@ function wcSetupController() {
 	}
 
 	if (btnSaveWage) {
-		btnSaveWage.addEventListener("click", async () => {
-			const val = Number(document.getElementById("wc-owner-wage-input")?.value);
-			btnSaveWage.disabled = true;
-			try {
-				await updateWorkplaceHourlyWage(db, auth, SEED_IDS.companyId, [SEED_IDS.capitalWorkplaceId, SEED_IDS.regularWorkplaceId], val);
-				await refreshProductionFromFirestore();
-				showTxAlert("success", `<i class="fa-solid fa-circle-check"></i> Upah per jam perusahaan diperbarui menjadi <b>${fmtId(val)} Gold/jam</b>.`);
-			} catch (err) {
-				showTxAlert("error", `<i class="fa-solid fa-ban"></i> Gagal mengubah upah: ${escapeHtml(err.message || err)}`);
-			} finally {
-				btnSaveWage.disabled = false;
-			}
+		btnSaveWage.addEventListener("click", () => {
+			showTxAlert("info", `<i class="fa-solid fa-lock"></i> Perubahan upah dikelola langsung di tabel <b>public.workplaces</b> Supabase.`);
 		});
 	}
 
