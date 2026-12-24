@@ -280,15 +280,15 @@ service cloud.firestore {
              data.completedAt == request.time;
     }
 
-    function isValidWorkShiftMath(d, user, country, rr, lic, wp) {
+    function isValidWorkShiftMath(d, user, country, wp) {
       let prodRaw = (getNumOrZero(user, 'energy') * 0.45)
                   + (getNumOrZero(user, 'economic_score') * 0.30)
                   + (getNumOrZero(user, wp.skillKey) * 0.25)
                   + getNumOrZero(country, 'countryBonus')
                   + getNumOrZero(user, 'org_bonus');
       let expectedProd = prodRaw < 0 ? 0 : prodRaw;
-      let expectedFormula = wp.baseOutput * (expectedProd / 100.0) * (rr.stockRemaining / 100.0);
-      let expectedActual = minNum(minNum(expectedFormula, rr.stockRemaining), lic.quotaRemaining);
+      let expectedFormula = wp.baseOutput * (expectedProd / 100.0) * (d.stockBefore / 100.0);
+      let expectedActual = minNum(minNum(expectedFormula, d.stockBefore), d.quotaBefore);
       let expectedWage = wp.hourlyWageGold * 4.0 * (expectedProd / 100.0);
 
       return getNumOrZero(user, 'energy') >= 40 &&
@@ -297,19 +297,17 @@ service cloud.firestore {
              d.skillBefore == getNumOrZero(user, wp.skillKey) &&
              d.countryBonus == getNumOrZero(country, 'countryBonus') &&
              d.orgBonus == getNumOrZero(user, 'org_bonus') &&
-             d.stockBefore == rr.stockRemaining &&
-             d.quotaBefore == lic.quotaRemaining &&
              d.hourlyWageGold == wp.hourlyWageGold &&
-             rr.stockRemaining > 0 &&
-             lic.quotaRemaining > 0 &&
+             d.stockBefore > 0 &&
+             d.quotaBefore > 0 &&
              absNum(d.prodPct - expectedProd) <= 0.01 &&
              absNum(d.formulaOutput - expectedFormula) <= 0.01 &&
              absNum(d.actualOutput - expectedActual) <= 0.01 &&
-             d.actualOutput <= rr.stockRemaining &&
-             d.actualOutput <= lic.quotaRemaining &&
+             d.actualOutput <= d.stockBefore &&
+             d.actualOutput <= d.quotaBefore &&
              absNum(d.wagePaidGold - expectedWage) <= 0.01 &&
-             absNum(d.stockAfter - (rr.stockRemaining - d.actualOutput)) <= 0.01 &&
-             absNum(d.quotaAfter - (lic.quotaRemaining - d.actualOutput)) <= 0.01;
+             absNum(d.stockAfter - (d.stockBefore - d.actualOutput)) <= 0.01 &&
+             absNum(d.quotaAfter - (d.quotaBefore - d.actualOutput)) <= 0.01;
     }
 
     function isValidWorkShiftAfter(shiftId, d) {
@@ -327,32 +325,23 @@ service cloud.firestore {
     function isValidWorkShiftTransaction(shiftId, d) {
       let user = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
       let country = get(/databases/$(database)/documents/countries/$(d.countryId)).data;
-      let rr = get(/databases/$(database)/documents/regionResources/$(d.regionResourceId)).data;
-      let lic = get(/databases/$(database)/documents/productionLicenses/$(d.licenseId)).data;
       let wp = get(/databases/$(database)/documents/workplaces/$(d.workplaceId)).data;
-      let comp = get(/databases/$(database)/documents/companies/$(d.companyId)).data;
 
       return d.workerUid == request.auth.uid &&
              d.utcDate == serverUtcDate(request.time) &&
              shiftId == ('shift_' + request.auth.uid + '_' + d.utcDate + '_' + string(d.shiftSlot)) &&
              wp.active == true &&
-             comp.active == true &&
-             lic.active == true &&
-             wp.companyId == comp.id &&
+             d.companyId == wp.companyId &&
              d.branchId == wp.branchId &&
-             wp.countryId == d.countryId &&
-             wp.regionId == d.regionId &&
-             wp.regionResourceId == rr.id &&
-             wp.licenseId == lic.id &&
-             rr.resourceType == wp.resourceType &&
-             lic.companyId == comp.id &&
-             lic.resourceType == wp.resourceType &&
+             d.countryId == wp.countryId &&
+             d.regionId == wp.regionId &&
+             d.regionResourceId == wp.regionResourceId &&
+             d.licenseId == wp.licenseId &&
              d.resourceType == wp.resourceType &&
              d.skillKey == wp.skillKey &&
-             d.inventoryId == (comp.id + '_' + wp.resourceType) &&
+             d.inventoryId == (wp.companyId + '_' + wp.resourceType) &&
              (!('current_region_id' in user) || user.current_region_id == wp.regionId) &&
-             comp.balanceGold >= d.wagePaidGold &&
-             isValidWorkShiftMath(d, user, country, rr, lic, wp) &&
+             isValidWorkShiftMath(d, user, country, wp) &&
              isValidWorkShiftAfter(shiftId, d);
     }
 
@@ -369,6 +358,10 @@ service cloud.firestore {
              incoming().stockRemaining <= existing().maxStock &&
              s.workerUid == request.auth.uid &&
              s.regionResourceId == rrId &&
+             existing().id == rrId &&
+             existing().resourceType == s.resourceType &&
+             existing().stockRemaining > 0 &&
+             existing().stockRemaining == s.stockBefore &&
              branch.active == true &&
              branch.id == s.branchId &&
              branch.companyId == s.companyId &&
@@ -388,6 +381,12 @@ service cloud.firestore {
              incoming().quotaRemaining >= 0 &&
              s.workerUid == request.auth.uid &&
              s.licenseId == licId &&
+             existing().id == licId &&
+             existing().active == true &&
+             existing().companyId == s.companyId &&
+             existing().resourceType == s.resourceType &&
+             existing().quotaRemaining > 0 &&
+             existing().quotaRemaining == s.quotaBefore &&
              absNum(incoming().quotaRemaining - (existing().quotaRemaining - s.actualOutput)) <= 0.01 &&
              absNum(incoming().quotaRemaining - s.quotaAfter) <= 0.01;
     }
@@ -401,7 +400,9 @@ service cloud.firestore {
              incoming().diff(existing()).affectedKeys().hasOnly(['balanceGold', 'lastShiftId', 'updatedAt']) &&
              incoming().updatedAt == request.time &&
              incoming().balanceGold >= 0 &&
+             existing().active == true &&
              ('balanceGold' in existing() && existing().balanceGold is number) &&
+             existing().balanceGold >= s.wagePaidGold &&
              s.workerUid == request.auth.uid &&
              s.companyId == companyId &&
              absNum(incoming().balanceGold - (existing().balanceGold - s.wagePaidGold)) <= 0.01;

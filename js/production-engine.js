@@ -11,14 +11,9 @@
 import {
   doc,
   getDoc,
-  getDocs,
   getDocFromServer,
   setDoc,
   updateDoc,
-  collection,
-  query,
-  where,
-  limit,
   runTransaction,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
@@ -185,12 +180,21 @@ export async function loadProductionState(db, auth, resourceType = "wood") {
   const cfg = RESOURCE_REGISTRY[resourceType];
   if (!cfg) throw new Error(`Resource tidak dikenal: ${resourceType}`);
 
+  const readErrors = [];
   const readDoc = async (coll, id) => {
     const path = `${coll}/${id}`;
     try {
       return await getDoc(doc(db, coll, id));
     } catch (err) {
-      handleFirestoreError(auth, err, OperationType.GET, path);
+      const msg = err instanceof Error ? err.message : String(err);
+      readErrors.push({ path, message: msg });
+      console.error("Firestore Read Error:", JSON.stringify({
+        path,
+        error: msg,
+        uid: auth?.currentUser?.uid || null,
+        email: auth?.currentUser?.email || null
+      }));
+      return null;
     }
   };
 
@@ -205,7 +209,10 @@ export async function loadProductionState(db, auth, resourceType = "wood") {
     readDoc("productionLicenses", `lic_${SEED_IDS.companyId}_${resourceType}`)
   ]);
 
-  const seeded = countrySnap.exists() && capResSnap.exists() && regResSnap.exists() && licSnap.exists() && capWpSnap.exists() && regWpSnap.exists();
+  const exists = (s) => !!(s && s.exists());
+  const data = (s) => (exists(s) ? s.data() : null);
+
+  const seeded = exists(countrySnap) && exists(capResSnap) && exists(regResSnap) && exists(licSnap) && exists(capWpSnap) && exists(regWpSnap);
 
   let company = null;
   let inventory = null;
@@ -218,8 +225,8 @@ export async function loadProductionState(db, auth, resourceType = "wood") {
       readDoc("companyBranches", SEED_IDS.capitalBranchId),
       readDoc("companyBranches", SEED_IDS.regularBranchId)
     ]);
-    capitalBranch = cbSnap.exists() ? cbSnap.data() : null;
-    regularBranch = rbSnap.exists() ? rbSnap.data() : null;
+    capitalBranch = data(cbSnap);
+    regularBranch = data(rbSnap);
   }
 
   const utcDate = getUtcDateString();
@@ -231,31 +238,32 @@ export async function loadProductionState(db, auth, resourceType = "wood") {
       readDoc("workShifts", `shift_${uid}_${utcDate}_1`),
       readDoc("workShifts", `shift_${uid}_${utcDate}_2`)
     ]);
-    company = compSnap.exists() ? compSnap.data() : null;
-    inventory = invSnap.exists() ? invSnap.data() : null;
-    if (shift1Snap.exists()) myShiftsToday.push(shift1Snap.data());
-    if (shift2Snap.exists()) myShiftsToday.push(shift2Snap.data());
+    company = data(compSnap);
+    inventory = data(invSnap);
+    if (exists(shift1Snap)) myShiftsToday.push(shift1Snap.data());
+    if (exists(shift2Snap)) myShiftsToday.push(shift2Snap.data());
   }
 
   return {
     seeded,
+    readErrors,
     utcDate,
-    country: countrySnap.exists() ? countrySnap.data() : null,
-    license: licSnap.exists() ? licSnap.data() : null,
+    country: data(countrySnap),
+    license: data(licSnap),
     company,
     inventory,
     myShiftsToday,
     regions: {
       capital: {
-        region: capRegSnap.exists() ? capRegSnap.data() : null,
-        resource: capResSnap.exists() ? capResSnap.data() : null,
-        workplace: capWpSnap.exists() ? capWpSnap.data() : null,
+        region: data(capRegSnap),
+        resource: data(capResSnap),
+        workplace: data(capWpSnap),
         branch: capitalBranch
       },
       region: {
-        region: regRegSnap.exists() ? regRegSnap.data() : null,
-        resource: regResSnap.exists() ? regResSnap.data() : null,
-        workplace: regWpSnap.exists() ? regWpSnap.data() : null,
+        region: data(regRegSnap),
+        resource: data(regResSnap),
+        workplace: data(regWpSnap),
         branch: regularBranch
       }
     }

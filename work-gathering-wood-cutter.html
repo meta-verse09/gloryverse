@@ -1546,6 +1546,8 @@ async function loadSubfieldJobs() {
 	} catch (err) {
 		console.warn("Error fetching legacy jobs:", err);
 		lastLoadedJobs = [];
+		const msg = err instanceof Error ? err.message : String(err);
+		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> Gagal membaca <code>jobs</code>: <b>${escapeHtml(msg)}</b>`);
 	}
 	renderSubfieldJobsTable(lastLoadedJobs);
 }
@@ -1554,6 +1556,13 @@ async function refreshProductionFromFirestore() {
 	if (!db) return;
 	const state = await loadProductionState(db, auth, "wood");
 	prodSnapshot = state;
+
+	if (Array.isArray(state.readErrors) && state.readErrors.length > 0) {
+		const lines = state.readErrors
+			.map((e) => `Gagal membaca <code>${escapeHtml(e.path)}</code>: <b>${escapeHtml(e.message)}</b>`)
+			.join("<br>");
+		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> ${lines}`);
+	}
 
 	const seedBar = document.getElementById("wc-seed-bar");
 	if (seedBar) {
@@ -2338,6 +2347,8 @@ async function initPage() {
 					}
 				} catch (err) {
 					console.warn("Error fetching profile:", err);
+					const msg = err instanceof Error ? err.message : String(err);
+					showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> Gagal membaca <code>users/${escapeHtml(user.uid)}</code>: <b>${escapeHtml(msg)}</b>`);
 				}
 			} else {
 				currentUserProfile = null;
@@ -2357,7 +2368,7 @@ async function initPage() {
 			await refreshProductionFromFirestore();
 		});
 
-		await Promise.all([refreshProductionFromFirestore(), loadSubfieldJobs()]);
+		await loadSubfieldJobs();
 	} catch (err) {
 		console.error("Firebase init error:", err);
 		if (statusEl) { statusEl.className = "label label-danger"; statusEl.textContent = "Koneksi Gagal"; }
