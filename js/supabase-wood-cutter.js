@@ -4,14 +4,14 @@
  * Hanya memakai URL publik dan publishable key Supabase (TIDAK ADA service_role key).
  * Pembacaan publik (region_resources, companies, production_licenses, company_inventory, workplaces)
  * lewat REST API dengan policy SELECT-only.
- * Pembacaan player_economy & eksekusi tombol Kerja selalu melewati Edge Function `work-shift`
+ * Pembacaan player_economy & eksekusi tombol Kerja selalu melewati Edge Function `smooth-service`
  * dengan Firebase ID token di header Authorization.
  */
 
 export const SUPABASE_CONFIG = Object.freeze({
   URL: "https://gfhcqbosxtcuvxttmzsm.supabase.co",
   PUBLISHABLE_KEY: "sb_publishable_yFwUs9GLJb8PvnB5Qj8rAA_vLF32P6l",
-  EDGE_WORK_SHIFT_URL: "https://gfhcqbosxtcuvxttmzsm.supabase.co/functions/v1/work-shift",
+  EDGE_WORK_SHIFT_URL: "https://gfhcqbosxtcuvxttmzsm.supabase.co/functions/v1/smooth-service",
 });
 
 export const WC_SUPABASE_IDS = Object.freeze({
@@ -181,7 +181,7 @@ async function callWorkShiftEdge(firebaseUser, payload) {
     });
   } catch (networkErr) {
     throw new Error(
-      "Edge Function work-shift di Supabase belum bisa dihubungi (pastikan sudah di-deploy dan CORS aktif)."
+      "Edge Function smooth-service di Supabase belum bisa dihubungi (pastikan sudah di-deploy dan CORS aktif)."
     );
   }
 
@@ -231,7 +231,7 @@ export async function fetchSupabasePlayerEconomy(firebaseUser, initialProfile) {
 }
 
 /**
- * Jalankan transaksi Kerja atomik melalui Edge Function work-shift (service_role di server Supabase).
+ * Jalankan transaksi Kerja atomik melalui Edge Function smooth-service (service_role di server Supabase).
  */
 export async function executeSupabaseWorkShift(firebaseUser, workplaceId, initialProfile) {
   const initial = initialProfile

@@ -976,7 +976,7 @@
 			</div>
 
 			<!-- Transaction Status / Seed / Feedback Banner -->
-			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-supabase-1</div>
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-24-supabase-2</div>
 			<div id="wc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 			<div id="wc-seed-bar" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; border:1px dashed #e4be5b; background:#fef9e7; align-items:center; justify-content:space-between; gap:12px; font-size:12.5px; color:#5c3a06;">
 				<span><i class="fa-solid fa-database" style="margin-right:6px;"></i> Data percobaan <b>Wood Cutter</b> belum ada di Firestore. Klik tombol ini sekali (akun admin) untuk membuat negara uji, region Capital (50 Wood), region biasa (15 Wood), company, branch, workplace, dan licence (kuota 500).</span>
@@ -1016,7 +1016,7 @@
 						<button type="button" id="wc-btn-save-wage" class="btn btn-default btn-sm" style="padding:3px 9px;">Simpan Upah</button>
 					</div>
 					<div class="small" style="color: #64748b; margin-top: 7px;">
-						<b>Data asli dari Supabase Postgres</b> (login tetap memakai Firebase Google Auth; transaksi <code>Kerja</code> lewat Edge Function <code>work-shift</code>). Angka desimal stok &amp; kuota disimpan apa adanya.
+						<b>Data asli dari Supabase Postgres</b> (login tetap memakai Firebase Google Auth; transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code>). Angka desimal stok &amp; kuota disimpan apa adanya.
 					</div>
 				</div>
 
@@ -1606,7 +1606,7 @@ async function refreshProductionFromFirestore() {
 				renderPlayerProfile(currentUserProfile, currentUser);
 			} catch (err) {
 				const msg = err instanceof Error ? err.message : String(err);
-				errorLines.push(`Supabase <code>work-shift</code> (state): <b>${escapeHtml(msg)}</b>`);
+				errorLines.push(`Supabase <code>smooth-service</code> (state): <b>${escapeHtml(msg)}</b>`);
 			}
 		}
 	} else if (errorLines.length === 0) {
@@ -1662,7 +1662,7 @@ async function wcExecuteBackendWork(explicitWorkplaceId) {
 	wcUpdateUI();
 
 	try {
-		// Eksekusi transaksi atomik di Supabase Postgres melalui Edge Function work-shift
+		// Eksekusi transaksi atomik di Supabase Postgres melalui Edge Function smooth-service
 		const res = await executeSupabaseWorkShift(currentUser, workplaceId, currentUserProfile);
 
 		currentUserProfile = {
@@ -1689,7 +1689,7 @@ async function wcExecuteBackendWork(explicitWorkplaceId) {
 			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b> &bull; Sisa stok: <b>${fmtId(res.stockAfter)}</b> &bull; Sisa kuota licence: <b>${fmtId(res.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(res.companyBalanceAfter)}</b> &bull; Inventaris company: <b>${fmtId(res.inventoryAfter)} Wood</b> &bull; Energy: <b>${fmtId(res.userAfter.energy)}%</b> &bull; Gold: <b>${fmtId(res.userAfter.gold)}</b>.`
 		);
 
-		wcTriggerVisualAnimation(res.stockBefore, res.stockAfter, res.actualOutput);
+		wcTriggerVisualAnimation(res.stockBefore, res.stockAfter, res.actualOutput, res.treesFelledVisual);
 		// Sinkronisasi ulang snapshot publik Supabase tanpa menimpa animasi berjalan
 		loadSupabasePublicWoodState().then((fresh) => {
 			if (fresh && fresh.seeded) {
@@ -2169,11 +2169,16 @@ function wcStepAnimation(now) {
 	wcState.rafId = requestAnimationFrame(wcStepAnimation);
 }
 
-function wcTriggerVisualAnimation(stockBefore, stockAfter, actualOutput) {
+function wcTriggerVisualAnimation(stockBefore, stockAfter, actualOutput, serverTreesFelled) {
 	wcClearAnimation();
 	const maxStock = WC_MAX_STOCK[wcState.mode];
 	const felledBefore = wcCalcFelledFromStock(maxStock, stockBefore);
-	const felledAfter = wcCalcFelledFromStock(maxStock, stockAfter);
+	const serverFelledDelta = Number.isFinite(Number(serverTreesFelled))
+		? Math.max(0, Math.floor(Number(serverTreesFelled)))
+		: null;
+	const felledAfter = serverFelledDelta !== null
+		? Math.min(maxStock, felledBefore + serverFelledDelta)
+		: wcCalcFelledFromStock(maxStock, stockAfter);
 	// Render forest at pre-shift state so animation clearly shows the newly felled trees
 	wcRenderForest(felledBefore);
 
