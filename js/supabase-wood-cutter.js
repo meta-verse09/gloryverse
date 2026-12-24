@@ -5,7 +5,7 @@
  * Pembacaan publik (region_resources, companies, production_licenses, company_inventory, workplaces)
  * lewat REST API dengan policy SELECT-only.
  * Pembacaan player_economy & eksekusi tombol Kerja selalu melewati Edge Function `smooth-service`
- * dengan Firebase ID token di header Authorization.
+ * dengan Firebase ID token di header x-firebase-token (header Authorization memakai publishable key Supabase).
  */
 
 export const SUPABASE_CONFIG = Object.freeze({
@@ -175,7 +175,8 @@ async function callWorkShiftEdge(firebaseUser, payload) {
       headers: {
         "Content-Type": "application/json",
         apikey: SUPABASE_CONFIG.PUBLISHABLE_KEY,
-        Authorization: `Bearer ${idToken}`,
+        Authorization: `Bearer ${SUPABASE_CONFIG.PUBLISHABLE_KEY}`,
+        "x-firebase-token": idToken,
       },
       body: JSON.stringify(payload),
     });

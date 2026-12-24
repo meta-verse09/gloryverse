@@ -23,7 +23,7 @@ function corsHeaders(req: Request): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type, apikey, x-client-info",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, apikey, x-client-info, x-firebase-token",
     "Vary": "Origin",
     "Content-Type": "application/json; charset=utf-8",
   };
@@ -43,12 +43,21 @@ function clampNum(val: unknown, min: number, max: number, fallback: number): num
 }
 
 async function verifyFirebaseIdToken(req: Request): Promise<string> {
-  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
-  const match = authHeader.match(/^Bearer\s+(.+)$/i);
-  if (!match || !match[1]) {
-    throw new Error("Token login Firebase tidak ditemukan di header Authorization.");
+  const customHeader = (
+    req.headers.get("x-firebase-token") ||
+    req.headers.get("X-Firebase-Token") ||
+    ""
+  ).trim();
+
+  let token = customHeader;
+  if (!token) {
+    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization") || "";
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
+    if (!match || !match[1]) {
+      throw new Error("Token login Firebase tidak ditemukan di header x-firebase-token maupun Authorization.");
+    }
+    token = match[1].trim();
   }
-  const token = match[1].trim();
   const { payload } = await jwtVerify(token, JWKS, {
     issuer: FIREBASE_ISSUER,
     audience: FIREBASE_PROJECT_ID,
