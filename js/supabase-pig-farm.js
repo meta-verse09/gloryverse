@@ -18,7 +18,7 @@
 import {
   SUPABASE_STATE_CONFIG,
   setCachedPlayerState,
-} from "./player-state.js?v=2026-12-27-supabase-5";
+} from "./player-state.js?v=2026-12-27-supabase-7";
 
 export const PF_SUPABASE_CONFIG = Object.freeze({
   URL: SUPABASE_STATE_CONFIG.URL,
@@ -119,7 +119,11 @@ export async function loadSupabasePublicPigFarmState() {
           id: recipe.id,
           workplaceType: recipe.workplace_type,
           inputResource: recipe.input_resource,
-          inputRatio: Number(recipe.input_ratio ?? 1),
+          inputRatio: Number(recipe.input_ratio ?? 0.2),
+          input2Resource: recipe.input2_resource || PF_SUPABASE_IDS.secondaryInputResource,
+          input2Ratio: recipe.input2_ratio !== null && recipe.input2_ratio !== undefined
+            ? Number(recipe.input2_ratio)
+            : 0.8,
           outputResource: recipe.output_resource,
           outputRatio: Number(recipe.output_ratio ?? 1),
           output2Resource: recipe.output2_resource || null,
@@ -265,7 +269,11 @@ export async function executeSupabasePigFarmProductionShift(firebaseUser, workpl
     regionId: r.region_id,
     inputResource: r.input_resource,
     outputResource: r.output_resource,
-    inputRatio: Number(r.input_ratio ?? 1),
+    inputRatio: Number(r.input_ratio ?? 0.2),
+    input2Resource: r.input2_resource || null,
+    input2Ratio: r.input2_ratio !== null && r.input2_ratio !== undefined ? Number(r.input2_ratio) : 0,
+    input2Used: Number(r.bahan2_terpakai ?? 0),
+    input2RemainingAfter: r.sisa_bahan2 !== null && r.sisa_bahan2 !== undefined ? Number(r.sisa_bahan2) : null,
     outputRatio: Number(r.output_ratio ?? 1),
     prodPct: Number(r.prod),
     formulaOutput: Number(r.formula_output),

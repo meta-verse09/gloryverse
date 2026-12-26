@@ -586,7 +586,7 @@
 					<div class="cap-icon"><i class="fa-solid fa-bacon"></i></div>
 					<div>
 						<h1>Pig Farm</h1>
-						<div class="cap-sub">Hand Working &bull; Corn Flour &rarr; Bacon</div>
+						<div class="cap-sub">Hand Working &bull; Corn Flour + Vegetables &rarr; Bacon</div>
 					</div>
 				</div>
 
@@ -598,7 +598,7 @@
 
 					<div class="wc-hud-meter">
 						<div class="wc-hud-meter-top">
-							<span>Bahan Corn Flour: <b id="pf-hud-corn">-</b> unit (<span id="pf-hud-prod">-</span>)</span>
+							<span>Corn Flour: <b id="pf-hud-corn">-</b> &bull; Vegetables: <b id="pf-hud-veg">-</b> (<span id="pf-hud-prod">-</span>)</span>
 							<span id="pf-hud-status">Memuat data...</span>
 						</div>
 						<div class="wc-progress-track">
@@ -795,10 +795,10 @@
 					<h2>
 						<i class="fa-solid fa-bacon" style="color: var(--accent);"></i>
 						Pig Farm
-						<span class="resource-badge"><i class="fa-solid fa-repeat"></i> <span id="pf-recipe-badge">1 Corn Flour &rarr; 1 Bacon</span></span>
+						<span class="resource-badge"><i class="fa-solid fa-repeat"></i> <span id="pf-recipe-badge">0.2 Corn Flour + 0.8 Vegetables &rarr; 1 Bacon</span></span>
 					</h2>
 					<div class="small" style="color: #64748b;">
-						Resep produksi, stok bahan <b>Corn Flour</b> (&amp; referensi <b>Vegetables</b>), inventaris <b>Bacon</b>, &amp; kuota licence dibaca langsung dari <b>Supabase Postgres</b>. Login tetap memakai Firebase Google Auth.
+						Resep produksi, stok bahan <b>Corn Flour</b> &amp; <b>Vegetables</b>, inventaris <b>Bacon</b>, &amp; kuota licence dibaca langsung dari <b>Supabase Postgres</b>. Login tetap memakai Firebase Google Auth.
 					</div>
 				</div>
 				<div style="white-space: nowrap;">
@@ -806,7 +806,7 @@
 				</div>
 			</div>
 
-			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-27-supabase-5</div>
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-27-supabase-7</div>
 			<div id="pf-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 
 			<!-- Productivity & Pig Farm Recipe Panel -->
@@ -818,7 +818,7 @@
 					</h5>
 					<div class="wc-formula-box">
 						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (SkillHandWorking &times; 0.25) + BonusNegara + BonusOrg<br>
-						Hasil = PROD (<span id="pf-formula-ratio">1 Corn Flour &rarr; 1 Bacon</span>) &bull; Upah = Upah/Jam &times; 4 &times; (PROD / 100)
+						Hasil = PROD (<span id="pf-formula-ratio">0.2 Corn Flour + 0.8 Vegetables &rarr; 1 Bacon</span>) &bull; Upah = Upah/Jam &times; 4 &times; (PROD / 100)
 					</div>
 					<div class="wc-calc-grid">
 						<div class="wc-metric-chip"><span>Energy</span><b id="pf-m-energy">...</b></div>
@@ -826,18 +826,18 @@
 						<div class="wc-metric-chip"><span>Skill HW</span><b id="pf-m-skill">...</b></div>
 						<div class="wc-metric-chip"><span>Bonus Negara</span><b id="pf-m-bcountry">0%</b></div>
 						<div class="wc-metric-chip"><span>Bonus Org</span><b id="pf-m-borg">0%</b></div>
-						<div class="wc-metric-chip is-base"><span>Rasio Resep</span><b id="pf-m-ratio">1 : 1</b></div>
+						<div class="wc-metric-chip is-base"><span>Rasio Resep</span><b id="pf-m-ratio">0.2+0.8 : 1</b></div>
 					</div>
 					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; font-size:11.5px; color:#334155;">
-						<span><i class="fa-solid fa-wheat-awn" style="color:#b45309; margin-right:4px;"></i> Stok Corn Flour Company: <b id="pf-comp-corn">-</b></span>
-						<span><i class="fa-solid fa-carrot" style="color:#15803d; margin-right:4px;"></i> Stok Vegetables (ref. docs): <b id="pf-comp-veg">-</b></span>
+						<span><i class="fa-solid fa-wheat-awn" style="color:#b45309; margin-right:4px;"></i> Stok Corn Flour: <b id="pf-comp-corn">-</b></span>
+						<span><i class="fa-solid fa-carrot" style="color:#15803d; margin-right:4px;"></i> Stok Vegetables: <b id="pf-comp-veg">-</b></span>
 						<span><i class="fa-solid fa-bacon" style="color:#be123c; margin-right:4px;"></i> Inventaris Bacon: <b id="pf-comp-bacon">-</b></span>
 						<span><i class="fa-solid fa-file-contract" style="color:#0f766e; margin-right:4px;"></i> Kuota Licence: <b id="pf-lic-quota">-</b> / <span id="pf-lic-total">500</span></span>
 						<span><i class="fa-solid fa-coins" style="color:#ca8a04; margin-right:4px;"></i> Saldo Company: <b id="pf-comp-bal">-</b> Gold</span>
 						<span><i class="fa-regular fa-clock" style="color:#2563eb; margin-right:4px;"></i> Shift UTC: <b id="pf-utc-shifts">-</b></span>
 					</div>
 					<div class="small" style="color: #64748b; margin-top: 7px;">
-						<b>Data asli dari Supabase Postgres</b> (login tetap Firebase Google Auth; transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code> &rarr; RPC <code>production_shift</code>).<br><span style="color:#64748b;">Catatan docs: Pig Farm memiliki 1 output (<b>Bacon</b>) dan 2 input (<b>Corn Flour 0.2</b> + <b>Vegetables 0.8</b>). Karena RPC saat ini tidak diubah, hanya <b>Corn Flour</b> yang dipotong otomatis.</span>
+						<b>Data asli dari Supabase Postgres</b> (login tetap Firebase Google Auth; transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code> &rarr; RPC <code>production_shift</code>).<br><span style="color:#64748b;">Resep multi-input aktif sesuai <code>documentation.html</code>: <b>Corn Flour 0.2</b> + <b>Vegetables 0.8</b> &rarr; <b>Bacon 1</b> (Electricity 0.03, Water 0.15 belum dipotong RPC).</span>
 					</div>
 				</div>
 
@@ -849,12 +849,16 @@
 
 					<div class="wc-stock-box is-active" id="pf-preview-box">
 						<div class="wc-stock-head">
-							<b>Bahan Baku: Corn Flour (company_inventory)</b>
-							<b id="pf-prev-corn">- unit</b>
+							<b>Bahan Baku: Corn Flour &amp; Vegetables</b>
+							<b id="pf-prev-corn">- / -</b>
 						</div>
 						<div class="wc-stock-line">
 							<span>Corn Flour yang akan dipakai</span>
 							<b id="pf-prev-used">-</b>
+						</div>
+						<div class="wc-stock-line">
+							<span>Vegetables yang akan dipakai</span>
+							<b id="pf-prev-used2">-</b>
 						</div>
 						<div class="wc-stock-line">
 							<span>Perkiraan hasil Bacon (= PROD)</span>
@@ -863,6 +867,10 @@
 						<div class="wc-stock-line" id="pf-prev-rem-row">
 							<span>Sisa Corn Flour sesudah produksi</span>
 							<b id="pf-prev-rem">-</b>
+						</div>
+						<div class="wc-stock-line" id="pf-prev-rem2-row">
+							<span>Sisa Vegetables sesudah produksi</span>
+							<b id="pf-prev-rem2">-</b>
 						</div>
 					</div>
 
@@ -888,7 +896,7 @@
 					<thead>
 						<tr style="background: #fafbfc;">
 							<th>Perusahaan / Lokasi</th>
-							<th class="text-center" width="115">Stok Corn Flour</th>
+							<th class="text-center" width="135">Stok Corn / Veg</th>
 							<th class="text-center" width="125">Hasil Bacon</th>
 							<th class="text-center" width="108">Upah per Jam</th>
 							<th class="text-center" width="128">Perkiraan Upah</th>
@@ -1057,7 +1065,7 @@ import {
 	PRODUCTION_CONSTANTS,
 	round2,
 	fmtId
-} from "/js/production-engine.js?v=2026-12-27-supabase-5";
+} from "/js/production-engine.js?v=2026-12-27-supabase-7";
 import {
 	syncSidebarPlayerState,
 	renderSidebarPlayerState,
@@ -1065,11 +1073,11 @@ import {
 	clearCachedPlayerState,
 	stripFirestoreEconomyFields,
 	extractBootstrapInitial
-} from "/js/player-state.js?v=2026-12-27-supabase-5";
+} from "/js/player-state.js?v=2026-12-27-supabase-7";
 import {
 	loadSupabasePublicPigFarmState,
 	executeSupabasePigFarmProductionShift
-} from "/js/supabase-pig-farm.js?v=2026-12-27-supabase-5";
+} from "/js/supabase-pig-farm.js?v=2026-12-27-supabase-7";
 
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
@@ -1093,7 +1101,8 @@ let supabaseEconLoadFailed = false;
 const pfState = {
 	mode: "capital",
 	txInFlight: false,
-	recipeInputRatio: 1,
+	recipeInputRatio: 0.2,
+	recipeInput2Ratio: 0.8,
 	recipeOutputRatio: 1,
 	cornStock: null,
 	vegStock: null,
@@ -1201,6 +1210,7 @@ function pfCalcMetrics(modeKey) {
 	const shiftHours = Number(wp?.shiftHours ?? 4);
 	const quota = pfState.licenseQuota !== null ? pfState.licenseQuota : 500;
 	const corn_flour = pfState.cornStock !== null ? pfState.cornStock : 0;
+	const vegetables = pfState.vegStock !== null ? pfState.vegStock : 0;
 
 	const prodRaw = (pfState.stats.energy * 0.45)
 		+ (pfState.stats.eco * 0.30)
@@ -1211,7 +1221,9 @@ function pfCalcMetrics(modeKey) {
 	const formulaOutput = round2(Math.max(0, prodPct * pfState.recipeOutputRatio));
 	const actualOutput = round2(Math.max(0, Math.min(formulaOutput, quota)));
 	const inputUsed = round2(Math.max(0, actualOutput * (pfState.recipeInputRatio / pfState.recipeOutputRatio)));
+	const input2Used = round2(Math.max(0, actualOutput * (pfState.recipeInput2Ratio / pfState.recipeOutputRatio)));
 	const cornAfter = round2(corn_flour - inputUsed);
+	const vegAfter = round2(vegetables - input2Used);
 	const quotaAfter = round2(Math.max(0, quota - actualOutput));
 	const energyAfter = round2(Math.max(0, pfState.stats.energy - PRODUCTION_CONSTANTS.ENERGY_COST_PER_SHIFT));
 
@@ -1225,9 +1237,13 @@ function pfCalcMetrics(modeKey) {
 		formulaOutput,
 		actualOutput,
 		inputUsed,
+		input2Used,
 		corn_flour,
+		vegetables,
 		cornAfter,
+		vegAfter,
 		cornEnough: corn_flour >= inputUsed,
+		vegEnough: vegetables >= input2Used,
 		quota,
 		quotaAfter,
 		wage,
@@ -1241,10 +1257,9 @@ function pfUpdateUI() {
 	const m = pfCalcMetrics(pfState.mode);
 	const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 
-	const ratioLabel = `${pfState.recipeInputRatio} Corn Flour -> ${pfState.recipeOutputRatio} Bacon`;
-	setTxt("pf-recipe-badge", `${pfState.recipeInputRatio} Corn Flour → ${pfState.recipeOutputRatio} Bacon`);
-	setTxt("pf-formula-ratio", `${pfState.recipeInputRatio} Corn Flour → ${pfState.recipeOutputRatio} Bacon`);
-	setTxt("pf-m-ratio", `${pfState.recipeInputRatio} : ${pfState.recipeOutputRatio}`);
+	setTxt("pf-recipe-badge", `${pfState.recipeInputRatio} Corn Flour + ${pfState.recipeInput2Ratio} Vegetables → ${pfState.recipeOutputRatio} Bacon`);
+	setTxt("pf-formula-ratio", `${pfState.recipeInputRatio} Corn Flour + ${pfState.recipeInput2Ratio} Vegetables → ${pfState.recipeOutputRatio} Bacon`);
+	setTxt("pf-m-ratio", `${pfState.recipeInputRatio}+${pfState.recipeInput2Ratio} : ${pfState.recipeOutputRatio}`);
 
 	setTxt("pf-calc-prod-badge", pfState.statsLoaded ? `PROD: ${fmtId(m.prodPct)}%` : "PROD: -");
 	setTxt("pf-m-energy", pfState.statsLoaded ? `${fmtId(pfState.stats.energy)}%` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
@@ -1267,8 +1282,9 @@ function pfUpdateUI() {
 	);
 
 	setTxt("pf-calc-mode-label", pfState.mode === "capital" ? "Lokasi: Jakarta (Capital)" : "Lokasi: Bandung");
-	setTxt("pf-prev-corn", pfState.cornStock !== null ? `${fmtId(pfState.cornStock)} unit` : "-");
+	setTxt("pf-prev-corn", (pfState.cornStock !== null && pfState.vegStock !== null) ? `${fmtId(pfState.cornStock)} / ${fmtId(pfState.vegStock)}` : "-");
 	setTxt("pf-prev-used", pfState.statsLoaded ? `${fmtId(m.inputUsed)} Corn Flour` : "-");
+	setTxt("pf-prev-used2", pfState.statsLoaded ? `${fmtId(m.input2Used)} Vegetables` : "-");
 	setTxt("pf-prev-yield", pfState.statsLoaded ? `${fmtId(m.actualOutput)} Bacon` : "-");
 	setTxt(
 		"pf-prev-rem",
@@ -1276,8 +1292,16 @@ function pfUpdateUI() {
 			? (m.cornEnough ? `${fmtId(m.cornAfter)} Corn Flour` : `Kurang (${fmtId(m.cornAfter)} Corn Flour)`)
 			: "-"
 	);
+	setTxt(
+		"pf-prev-rem2",
+		pfState.statsLoaded && pfState.vegStock !== null
+			? (m.vegEnough ? `${fmtId(m.vegAfter)} Vegetables` : `Kurang (${fmtId(m.vegAfter)} Vegetables)`)
+			: "-"
+	);
 	const remRow = document.getElementById("pf-prev-rem-row");
 	if (remRow) remRow.classList.toggle("is-empty", pfState.statsLoaded && pfState.cornStock !== null && !m.cornEnough);
+	const rem2Row = document.getElementById("pf-prev-rem2-row");
+	if (rem2Row) rem2Row.classList.toggle("is-empty", pfState.statsLoaded && pfState.vegStock !== null && !m.vegEnough);
 
 	setTxt("pf-prev-energy-after", pfState.statsLoaded ? `Energy sesudah: ${fmtId(m.energyAfter)}%` : "Energy sesudah: -");
 	setTxt("pf-prev-wage", pfState.statsLoaded ? `+${fmtId(m.wage)} Gold` : "-");
@@ -1290,8 +1314,10 @@ function pfUpdateUI() {
 
 	setTxt("pf-hud-prod", pfState.statsLoaded ? `PROD ${fmtId(m.prodPct)}%` : "-");
 	setTxt("pf-hud-corn", pfState.cornStock !== null ? fmtId(pfState.cornStock) : "-");
+	setTxt("pf-hud-veg", pfState.vegStock !== null ? fmtId(pfState.vegStock) : "-");
 
-	const pct = pfState.cornStock !== null ? Math.min(100, Math.max(0, (pfState.cornStock / 100) * 100)) : 0;
+	const minStock = (pfState.cornStock !== null && pfState.vegStock !== null) ? Math.min(pfState.cornStock, pfState.vegStock) : null;
+	const pct = minStock !== null ? Math.min(100, Math.max(0, (minStock / 100) * 100)) : 0;
 	const bar = document.getElementById("pf-hud-progress");
 	if (bar) {
 		bar.style.width = pct.toFixed(1) + "%";
@@ -1301,6 +1327,7 @@ function pfUpdateUI() {
 
 	const isSeeded = !!(prodSnapshot && prodSnapshot.seeded);
 	const noCorn = pfState.cornStock !== null && pfState.statsLoaded && !m.cornEnough;
+	const noVeg = pfState.vegStock !== null && pfState.statsLoaded && !m.vegEnough;
 	const isQuotaEmpty = pfState.licenseQuota !== null && pfState.licenseQuota <= 0;
 	const lowEnergy = pfState.statsLoaded && pfState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
 	const maxShiftReached = pfState.shiftsTodayCount !== null && pfState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
@@ -1312,7 +1339,9 @@ function pfUpdateUI() {
 		else if (!isSeeded) statusEl.textContent = "Belum ada data di Supabase";
 		else if (!hasActiveSlot) statusEl.textContent = "Lokasi belum tersedia";
 		else if (isQuotaEmpty) statusEl.textContent = "Kuota licence habis";
+		else if (noCorn && noVeg) statusEl.textContent = "Stok Corn & Vegetables kurang";
 		else if (noCorn) statusEl.textContent = "Stok Corn Flour kurang";
+		else if (noVeg) statusEl.textContent = "Stok Vegetables kurang";
 		else if (pfState.statsLoaded) statusEl.textContent = `+${fmtId(m.actualOutput)} Bacon/shift`;
 		else statusEl.textContent = "Siap produksi";
 	}
@@ -1328,7 +1357,9 @@ function pfUpdateUI() {
 	if (hint) {
 		if (!isSeeded) { hint.textContent = "Jalankan supabase/pig-farm.sql dulu"; hint.classList.add("is-low"); }
 		else if (isQuotaEmpty) { hint.textContent = "Kuota licence habis"; hint.classList.add("is-low"); }
+		else if (noCorn && noVeg) { hint.textContent = "Stok Corn & Vegetables kurang (server akan tolak)"; hint.classList.add("is-low"); }
 		else if (noCorn) { hint.textContent = "Stok Corn Flour kurang (server akan tolak)"; hint.classList.add("is-low"); }
+		else if (noVeg) { hint.textContent = "Stok Vegetables kurang (server akan tolak)"; hint.classList.add("is-low"); }
 		else if (maxShiftReached) { hint.textContent = "Batas 2 shift/hari UTC"; hint.classList.add("is-low"); }
 		else if (lowEnergy) { hint.textContent = "Energy di bawah 40% (nonaktif)"; hint.classList.add("is-low"); }
 		else { hint.textContent = `Min. Energy 40% • Kuota: ${pfState.licenseQuota !== null ? fmtId(pfState.licenseQuota) : "-"}`; hint.classList.remove("is-low"); }
@@ -1348,6 +1379,7 @@ function renderPigFarmWorkplacesTable() {
 	const quotaVal = pfState.licenseQuota !== null ? pfState.licenseQuota : Number(lic?.quotaRemaining ?? 0);
 	const quotaTotal = Number(lic?.quotaTotal ?? 500);
 	const cornVal = pfState.cornStock !== null ? pfState.cornStock : 0;
+	const vegVal = pfState.vegStock !== null ? pfState.vegStock : 0;
 
 	if (prodSnapshot && prodSnapshot.seeded && prodSnapshot.regions) {
 		["capital", "region"].forEach((modeKey) => {
@@ -1383,8 +1415,8 @@ function renderPigFarmWorkplacesTable() {
 						</div>
 					</td>
 					<td class="text-center" style="vertical-align: middle;">
-						<b style="color:${cornVal <= 0 ? "#b91c1c" : "#0f172a"};">${fmtId(cornVal)}</b><br>
-						<span class="small" style="color: var(--muted);">Corn Flour</span>
+						<b style="color:${cornVal <= 0 ? "#b91c1c" : "#0f172a"};">${fmtId(cornVal)}</b> <span class="small" style="color:var(--muted);">Corn</span><br>
+						<b style="color:${vegVal <= 0 ? "#b91c1c" : "#0f172a"};">${fmtId(vegVal)}</b> <span class="small" style="color:var(--muted);">Veg</span>
 					</td>
 					<td class="text-center" style="vertical-align: middle;">
 						${pfState.statsLoaded ? `<b style="color:#6d28d9;">${fmtId(m.actualOutput)}</b><br><span class="small" style="color:var(--muted);">Bacon</span>` : "-"}
@@ -1443,7 +1475,8 @@ async function refreshPigFarmState() {
 	}
 
 	if (state.seeded) {
-		pfState.recipeInputRatio = Number(state.recipe?.inputRatio ?? 1);
+		pfState.recipeInputRatio = Number(state.recipe?.inputRatio ?? 0.2);
+		pfState.recipeInput2Ratio = state.recipe?.input2Ratio !== undefined ? Number(state.recipe.input2Ratio) : 0.8;
 		pfState.recipeOutputRatio = Number(state.recipe?.outputRatio ?? 1);
 		pfState.cornStock = state.inputInventory ? Number(state.inputInventory.quantity ?? 0) : 0;
 		pfState.vegStock = state.secondaryInputInventory ? Number(state.secondaryInputInventory.quantity ?? 0) : 0;
@@ -1534,6 +1567,7 @@ async function pfExecuteProduction(explicitWorkplaceId) {
 		pfState.stats.eco = res.userAfter.economic_score;
 		pfState.stats.hwSkill = res.userAfter.hand_working_skill ?? pfState.stats.hwSkill;
 		pfState.cornStock = res.inputRemainingAfter;
+		if (res.input2RemainingAfter !== null && res.input2RemainingAfter !== undefined) pfState.vegStock = res.input2RemainingAfter;
 		pfState.baconInventory = res.outputInventoryAfter;
 		pfState.licenseQuota = res.quotaAfter;
 		pfState.companyBalance = res.companyBalanceAfter;
@@ -1545,7 +1579,9 @@ async function pfExecuteProduction(explicitWorkplaceId) {
 			`<i class="fa-solid fa-circle-check"></i> <b>Produksi Pig Farm Shift ${res.shiftSlot} berhasil!</b> (<code>${escapeHtml(shiftShort)}</code>)<br>` +
 			`Hasil: <b>${fmtId(res.actualOutput)} Bacon</b> &bull; ` +
 			`Corn Flour terpakai: <b>${fmtId(res.inputUsed)}</b> &bull; ` +
+			`Vegetables terpakai: <b>${fmtId(res.input2Used)}</b> &bull; ` +
 			`Sisa Corn Flour: <b>${fmtId(res.inputRemainingAfter)}</b> &bull; ` +
+			`Sisa Vegetables: <b>${fmtId(res.input2RemainingAfter !== null ? res.input2RemainingAfter : (pfState.vegStock ?? 0))}</b> &bull; ` +
 			`Sisa kuota: <b>${fmtId(res.quotaAfter)}</b> &bull; ` +
 			`Saldo company: <b>${fmtId(res.companyBalanceAfter)} Gold</b> &bull; ` +
 			`Inventaris Bacon: <b>${fmtId(res.outputInventoryAfter)}</b> &bull; ` +
