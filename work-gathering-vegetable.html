@@ -67,12 +67,12 @@
 		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
 		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
 
-		/* ZOOMED REGION HERO BANNER */
+		/* FULL 1280px VEGETABLE FARM HERO BANNER */
 		.foe-hero {
 			position: relative;
 			width: 1280px;
 			min-width: 1280px;
-			height: 680px;
+			height: 720px;
 			margin: 0;
 			padding: 0;
 			background: #0d1917;
@@ -82,13 +82,13 @@
 		.zoom-map-stage {
 			position: relative;
 			width: 1280px;
-			height: 680px;
+			height: 720px;
 			overflow: hidden;
 			background-color: #10211d;
-			background-image: url("/img/work-gathering.webp");
+			background-image: url("/assets/vegetable-farm-bg.webp");
 			background-repeat: no-repeat;
-			background-size: 2816px 1584px;
-			background-position: -1268px -460px;
+			background-size: cover;
+			background-position: center center;
 		}
 		.zoom-map-scrim {
 			position: absolute;
@@ -335,6 +335,228 @@
 			background: #fafbfc; border: 1px solid var(--border); border-radius: 6px;
 		}
 
+		/* Bottom Floating Action Bar (Vegetable Farm caption + controls) */
+		.wc-hud-bottom {
+			position: absolute;
+			bottom: 14px;
+			left: 244px;
+			right: 16px;
+			z-index: 8;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			pointer-events: none;
+		}
+		.wc-hud-bottom > * { pointer-events: auto; }
+		.zoom-hero-caption {
+			position: static !important;
+			flex-shrink: 0;
+			padding: 10px 14px !important;
+		}
+		.wc-control-bar {
+			flex: 1;
+			max-width: 720px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 10px 14px;
+			border-radius: 10px;
+			background: rgba(11, 26, 22, 0.78);
+			border: 1px solid var(--foe-gold-border);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+			color: #f8f5ec;
+		}
+		.wc-mode-switch {
+			display: inline-flex;
+			border: 1px solid rgba(228, 190, 91, 0.48);
+			border-radius: 7px;
+			overflow: hidden;
+			background: rgba(7, 17, 14, 0.65);
+			flex-shrink: 0;
+		}
+		.wc-mode-btn {
+			background: transparent;
+			border: 0;
+			color: #e6dec8;
+			font-size: 11px;
+			font-weight: 700;
+			padding: 6px 10px;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: background-color 0.15s ease, color 0.15s ease;
+		}
+		.wc-mode-btn.is-active {
+			background: #e4be5b;
+			color: #16241f;
+		}
+		.wc-hud-meter {
+			flex: 1;
+			min-width: 190px;
+		}
+		.wc-hud-meter-top {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 11px;
+			margin-bottom: 4px;
+			color: #efe9d6;
+		}
+		.wc-hud-meter-top b { color: #f7d97e; }
+		.wc-progress-track {
+			height: 8px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			overflow: hidden;
+		}
+		.wc-progress-fill {
+			height: 100%;
+			width: 100%;
+			border-radius: 999px;
+			background: linear-gradient(90deg, #16a34a, #84cc16);
+			transition: width 0.25s ease, background 0.25s ease;
+		}
+		.wc-progress-fill.is-mid {
+			background: linear-gradient(90deg, #d97706, #eab308);
+		}
+		.wc-progress-fill.is-low {
+			background: linear-gradient(90deg, #b91c1c, #ef4444);
+		}
+		.wc-hud-actions {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.wc-btn-chop {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 7px 14px;
+			border-radius: 7px;
+			border: 1px solid #f5d477;
+			background: linear-gradient(180deg, #f3c446 0%, #d49419 100%);
+			color: #1f1705;
+			font-family: "Roboto Slab", serif;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+			white-space: nowrap;
+		}
+		.wc-btn-chop:hover:not(:disabled) { filter: brightness(1.06); }
+		.wc-btn-chop:disabled {
+			opacity: 0.52;
+			cursor: not-allowed;
+			filter: grayscale(0.45);
+		}
+		.wc-energy-hint {
+			font-size: 10px;
+			color: #d6ceb6;
+			white-space: nowrap;
+		}
+		.wc-energy-hint.is-low { color: #fca5a5; font-weight: 700; }
+
+		/* Productivity Calculation Card below hero */
+		.wc-calc-panel {
+			display: grid;
+			grid-template-columns: 1.25fr 1.2fr;
+			gap: 14px;
+			margin-bottom: 16px;
+		}
+		.wc-calc-card {
+			background: #f8fafc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 13px 16px;
+		}
+		.wc-calc-card h5 {
+			margin: 0 0 8px;
+			font-family: "Roboto Slab", serif;
+			font-size: 13.5px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+		.wc-formula-box {
+			background: #ffffff;
+			border: 1px dashed #cbd5e1;
+			border-radius: 6px;
+			padding: 6px 10px;
+			font-family: monospace;
+			font-size: 11px;
+			color: #1e293b;
+			margin-bottom: 6px;
+			line-height: 1.45;
+		}
+		.wc-calc-grid {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 6px;
+			margin-top: 8px;
+		}
+		.wc-metric-chip {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 6px;
+			padding: 6px 6px;
+			text-align: center;
+		}
+		.wc-metric-chip.is-base {
+			background: #fef9e7;
+			border-color: #e4be5b;
+		}
+		.wc-metric-chip span {
+			display: block;
+			font-size: 9.5px;
+			color: #64748b;
+			margin-bottom: 2px;
+			white-space: nowrap;
+		}
+		.wc-metric-chip b {
+			font-size: 12px;
+			color: #0f172a;
+			white-space: nowrap;
+		}
+		.wc-stock-box {
+			border-radius: 6px;
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			padding: 8px 10px;
+			margin-bottom: 8px;
+			font-size: 11.5px;
+		}
+		.wc-stock-box.is-active {
+			background: #fef9e7;
+			border-color: #e4be5b;
+		}
+		.wc-stock-box:last-of-type { margin-bottom: 0; }
+		.wc-stock-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding-bottom: 4px;
+			margin-bottom: 4px;
+			border-bottom: 1px dashed #cbd5e1;
+			color: #0f172a;
+		}
+		.wc-stock-line {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			color: #334155;
+			padding: 1.5px 0;
+		}
+		.wc-stock-line b { color: #0f172a; }
+		.wc-stock-line.is-empty b { color: #b91c1c; }
+
 		.ad-wrap { width: 1280px; padding: 0 18px; background: #f4f5f8; text-align: center; }
 		body.foe-desktop .footer { width: 1280px; min-width: 1280px; margin-top: 0 !important; padding: 20px 18px; }
 	</style>
@@ -345,7 +567,7 @@
 <div class="page">
 <div class="contents">
 
-	<!-- ZOOMED HERO BANNER FROM img/work-gathering.webp -->
+	<!-- HERO BANNER FROM assets/vegetable-farm-bg.webp -->
 	<div class="foe-hero">
 		<div class="zoom-map-stage" aria-label="Kawasan Vegetable Farm">
 			<div class="zoom-map-scrim"></div>
@@ -358,11 +580,38 @@
 				<span id="dash-weather-text">Memuat cuaca...</span>
 			</div>
 
-			<div class="zoom-hero-caption">
-				<div class="cap-icon"><i class="fa-solid fa-carrot"></i></div>
-				<div>
-					<h1>Vegetable Farm</h1>
-					<div class="cap-sub">Gathering &bull; Resource: Vegetables</div>
+			<!-- Bottom Floating Caption + Vegetable Farm Control Bar -->
+			<div class="wc-hud-bottom">
+				<div class="zoom-hero-caption">
+					<div class="cap-icon"><i class="fa-solid fa-carrot"></i></div>
+					<div>
+						<h1>Vegetable Farm</h1>
+						<div class="cap-sub">Gathering &bull; Resource: Vegetables</div>
+					</div>
+				</div>
+
+				<div class="wc-control-bar">
+					<div class="wc-mode-switch" role="group" aria-label="Pilih region kebun sayuran">
+						<button type="button" class="wc-mode-btn is-active" id="vg-mode-capital" data-vg-mode="capital">Capital (50)</button>
+						<button type="button" class="wc-mode-btn" id="vg-mode-region" data-vg-mode="region">Region Biasa (15)</button>
+					</div>
+
+					<div class="wc-hud-meter">
+						<div class="wc-hud-meter-top">
+							<span>Stok Vegetables: <b id="vg-hud-stock">-</b> / <span id="vg-hud-target">50</span> unit (<span id="vg-hud-prod">-</span>)</span>
+							<span id="vg-hud-status">Memuat stok...</span>
+						</div>
+						<div class="wc-progress-track">
+							<div id="vg-hud-progress" class="wc-progress-fill" style="width: 0%;"></div>
+						</div>
+					</div>
+
+					<div class="wc-hud-actions">
+						<button type="button" id="vg-btn-work" class="wc-btn-chop" disabled>
+							<i class="fa-solid fa-hammer"></i> Kerja
+						</button>
+						<span id="vg-energy-hint" class="wc-energy-hint">Min. Energy 40%</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -459,9 +708,9 @@
 			</div>
 
 			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
-				<span><b>Energy:</b></span><span id="stat-energy-val" style="font-weight: 700;">100%</span>
+				<span><b>Energy:</b></span><span id="stat-energy-val" style="font-weight: 700;">...</span>
 			</div>
-			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 100%;"></div></div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
 
 			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
 				<span><b>Health:</b></span><span id="stat-health-val" style="font-weight: 700;">100%</span>
@@ -474,7 +723,7 @@
 			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
 
 			<div class="text-center" style="margin: 6px 0;">
-				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Siap Bekerja (Tersedia 2 Shift)</span>
+				<span class="label label-light" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
 			</div>
 
 			<div class="well well-sm">
@@ -485,7 +734,7 @@
 					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span><b><span id="stat-euro">0.00</span></b>
 				</div>
 				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
-					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span><b><span id="stat-gold">10.00</span></b>
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span><b><span id="stat-gold">...</span></b>
 				</div>
 				<div style="display: flex; justify-content: space-between;">
 					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span><b><span id="stat-currency">0.00</span></b>
@@ -546,7 +795,7 @@
 						<span class="resource-badge"><i class="fa-solid fa-box"></i> Resource: Vegetables</span>
 					</h2>
 					<div class="small" style="color: #64748b;">
-						Menampilkan hanya lowongan perusahaan <b>Vegetable Farm</b> dari database Firebase aktif. Data kolom yang belum tersedia ditampilkan sebagai <b>-</b>.
+						Stok region &amp; kuota licence <b>Vegetable Farm</b> dibaca langsung dari <b>Supabase Postgres</b>. Login tetap memakai Firebase Google Auth.
 					</div>
 				</div>
 				<div style="white-space: nowrap;">
@@ -554,24 +803,98 @@
 				</div>
 			</div>
 
+			<!-- Transaction Status / Feedback Banner -->
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-26-supabase-4</div>
+			<div id="vg-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
+
+			<!-- Productivity & Vegetables Yield Calculation Panel -->
+			<div class="wc-calc-panel" id="vg-calc-panel">
+				<div class="wc-calc-card">
+					<h5>
+						<span><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Produktivitas Pemain &amp; Rumus Vegetables</span>
+						<span class="label label-success" id="vg-calc-prod-badge" style="font-size: 11.5px;">PROD: -</span>
+					</h5>
+					<div class="wc-formula-box">
+						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (SkillGathering &times; 0.25) + BonusNegara + BonusOrg<br>
+						HasilRumus = 10 &times; (PROD / 100) &times; (StokResourceRegion / 100) &bull; HasilAktual = min(HasilRumus, Stok, Kuota)
+					</div>
+					<div class="wc-calc-grid">
+						<div class="wc-metric-chip"><span>Energy</span><b id="vg-m-energy">...</b></div>
+						<div class="wc-metric-chip"><span>Economic</span><b id="vg-m-eco">...</b></div>
+						<div class="wc-metric-chip"><span>Skill Gather</span><b id="vg-m-skill">...</b></div>
+						<div class="wc-metric-chip"><span>Bonus Negara</span><b id="vg-m-bcountry">0%</b></div>
+						<div class="wc-metric-chip"><span>Bonus Org</span><b id="vg-m-borg">0%</b></div>
+						<div class="wc-metric-chip is-base"><span>Kemampuan Dasar</span><b>10 Vegetables/shift</b></div>
+					</div>
+					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; font-size:11.5px; color:#334155;">
+						<span><i class="fa-solid fa-file-contract" style="color:#0f766e; margin-right:4px;"></i> Kuota Licence Vegetables: <b id="vg-lic-quota">-</b> / <span id="vg-lic-total">500</span></span>
+						<span><i class="fa-solid fa-boxes-stacked" style="color:#6d28d9; margin-right:4px;"></i> Inventaris Company: <b id="vg-comp-inv">-</b> Vegetables</span>
+						<span><i class="fa-solid fa-coins" style="color:#ca8a04; margin-right:4px;"></i> Saldo Company: <b id="vg-comp-bal">-</b> Gold</span>
+						<span><i class="fa-regular fa-clock" style="color:#2563eb; margin-right:4px;"></i> Shift UTC: <b id="vg-utc-shifts">-</b></span>
+					</div>
+					<div class="small" style="color: #64748b; margin-top: 7px;">
+						<b>Data asli dari Supabase Postgres</b> (login tetap memakai Firebase Google Auth; transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code>). Angka desimal stok &amp; kuota disimpan apa adanya.
+					</div>
+				</div>
+
+				<div class="wc-calc-card">
+					<h5>
+						<span><i class="fa-solid fa-warehouse" style="color: #6d28d9; margin-right: 6px;"></i> Persediaan Region &amp; Perkiraan Hasil Kamu</span>
+						<span class="small" style="color: #64748b; font-weight: 500;" id="vg-calc-mode-label">Pratinjau: Capital</span>
+					</h5>
+
+					<div class="wc-stock-box is-active" id="vg-cmp-capital">
+						<div class="wc-stock-head">
+							<b>Stok Vegetables Capital</b>
+							<b id="vg-cmp-capital-stock">- / 50 unit</b>
+						</div>
+						<div class="wc-stock-line">
+							<span>Perkiraan hasil kamu di capital</span>
+							<b id="vg-cmp-capital-yield">-</b>
+						</div>
+						<div class="wc-stock-line" id="vg-cmp-capital-rem-row">
+							<span>Stok tersisa setelah kamu bekerja</span>
+							<b id="vg-cmp-capital-rem">-</b>
+						</div>
+					</div>
+
+					<div class="wc-stock-box" id="vg-cmp-region">
+						<div class="wc-stock-head">
+							<b>Stok Vegetables Region Biasa</b>
+							<b id="vg-cmp-region-stock">- / 15 unit</b>
+						</div>
+						<div class="wc-stock-line">
+							<span>Perkiraan hasil kamu di region biasa</span>
+							<b id="vg-cmp-region-yield">-</b>
+						</div>
+						<div class="wc-stock-line" id="vg-cmp-region-rem-row">
+							<span>Stok tersisa setelah kamu bekerja</span>
+							<b id="vg-cmp-region-rem">-</b>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<div class="table-responsive">
-				<table class="table table-hover" style="background: #ffffff; border: 1px solid var(--border); border-radius: 6px; width: 100%;">
+				<table class="table table-hover" style="background: #ffffff; border: 1px solid var(--border); border-radius: 6px; width: 100%; font-size: 12.5px;">
 					<thead>
 						<tr style="background: #fafbfc;">
 							<th>Perusahaan / Pemilik</th>
-							<th class="text-center" width="125">Upah</th>
-							<th class="text-center" width="125">Lama Bekerja</th>
-							<th class="text-center" width="135">Jumlah Resource</th>
-							<th class="text-center" width="145">Biaya Transportasi</th>
-							<th class="text-center" width="145">Waktu Transportasi</th>
-							<th class="text-center" width="120">Aksi Kerja</th>
+							<th class="text-center" width="115">Stok Vegetables Region</th>
+							<th class="text-center" width="120">Perkiraan Hasil Kamu</th>
+							<th class="text-center" width="108">Upah per Jam</th>
+							<th class="text-center" width="128">Perkiraan Upah Diterima</th>
+							<th class="text-center" width="96">Lama Bekerja</th>
+							<th class="text-center" width="112">Biaya Transportasi</th>
+							<th class="text-center" width="112">Waktu Transportasi</th>
+							<th class="text-center" width="105">Aksi Kerja</th>
 						</tr>
 					</thead>
 					<tbody id="subfield-jobs-body">
 						<tr>
-							<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
+							<td colspan="9" class="text-center" style="padding: 36px 14px; color: #88898b;">
 								<i class="fa-solid fa-carrot" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
-								Memuat lowongan pekerjaan <b>Vegetable Farm</b> dari Firebase...
+								Memuat lowongan pekerjaan <b>Vegetable Farm</b> dari Supabase...
 							</td>
 						</tr>
 					</tbody>
@@ -720,19 +1043,31 @@ document.getElementById("btn-manual-refresh").addEventListener("click", function
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import { getFirestore, doc, getDoc, updateDoc, collection, query, getDocs, limit, addDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import {
+	PRODUCTION_CONSTANTS,
+	round2,
+	fmtId,
+	calculateProduction
+} from "/js/production-engine.js?v=2026-12-26-supabase-4";
 import {
 	syncSidebarPlayerState,
 	renderSidebarPlayerState,
 	renderSidebarGuestState,
+	clearCachedPlayerState,
 	stripFirestoreEconomyFields,
 	extractBootstrapInitial
-} from "/js/player-state.js";
+} from "/js/player-state.js?v=2026-12-26-supabase-4";
+import {
+	loadSupabasePublicVegetablesState,
+	executeSupabaseVegetablesWorkShift
+} from "/js/supabase-vegetables.js?v=2026-12-26-supabase-4";
 
 const SUBFIELD_NAME = "Vegetable Farm";
 const SUBFIELD_ICON = "fa-carrot";
-const MATCH_TERMS = ["vegetable farm","vegetables farm","vegetable_farm","vegetables","vegetable"];
+const RESOURCE_LABEL = "Vegetables";
+const MATCH_TERMS = ["vegetable farm", "vegetables farm", "vegetable_farm", "vegetables", "vegetable"];
 
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
@@ -748,6 +1083,34 @@ const firebaseConfig = {
 };
 
 let db = null, auth = null, currentUser = null, currentUserProfile = null;
+let legacyBootstrapInitial = null;
+let prodSnapshot = null;
+let lastLoadedJobs = [];
+let supabasePlayerEconomy = null;
+let supabaseEconLoadFailed = false;
+
+const VG_MAX_STOCK = { capital: 50, region: 15 };
+const vgState = {
+	mode: "capital",
+	txInFlight: false,
+	licenseQuota: null,
+	licenseTotal: 500,
+	companyBalance: null,
+	companyInventory: null,
+	shiftsTodayCount: null,
+	statsLoaded: false,
+	stats: {
+		energy: 0,
+		eco: 0,
+		skill: 0,
+		bonusCountry: 0,
+		bonusOrg: 0
+	},
+	stocks: {
+		capital: null,
+		region: null
+	}
+};
 
 function escapeHtml(str) {
 	if (str === null || str === undefined) return "";
@@ -759,12 +1122,37 @@ function fmtOrDash(val, suffix) {
 	return escapeHtml(val) + (suffix ? " " + suffix : "");
 }
 
+function showTxAlert(type, html) {
+	const el = document.getElementById("vg-tx-alert");
+	if (!el) return;
+	el.style.display = "block";
+	if (type === "success") {
+		el.style.background = "#f0fdf4";
+		el.style.borderColor = "#86efac";
+		el.style.color = "#14532d";
+	} else if (type === "error") {
+		el.style.background = "#fef2f2";
+		el.style.borderColor = "#fca5a5";
+		el.style.color = "#7f1d1d";
+	} else {
+		el.style.background = "#eff6ff";
+		el.style.borderColor = "#93c5fd";
+		el.style.color = "#1e3a8a";
+	}
+	el.innerHTML = html;
+}
+
 function matchesSubfield(job) {
 	const candidates = [job.type, job.sub_category, job.subcategory, job.sub_field, job.resource]
 		.filter(Boolean)
 		.map((s) => String(s).toLowerCase().trim());
 	if (candidates.length === 0) return false;
 	return candidates.some((c) => MATCH_TERMS.some((term) => c === term || c.includes(term)));
+}
+
+function getActiveWorkplaceData(modeKey) {
+	if (!prodSnapshot || !prodSnapshot.regions) return null;
+	return prodSnapshot.regions[modeKey] || null;
 }
 
 function renderPlayerProfile(p, user) {
@@ -780,7 +1168,17 @@ function renderPlayerProfile(p, user) {
 	const xp = Number(p.xp || 0);
 
 	// Energy, Gold & Shift hanya berasal dari Supabase smooth-service (js/player-state.js)
-	renderSidebarPlayerState(null, false);
+	if (supabasePlayerEconomy) {
+		renderSidebarPlayerState({
+			player: {
+				energy: supabasePlayerEconomy.energy,
+				gold: supabasePlayerEconomy.gold
+			},
+			shiftsWorkedToday: supabasePlayerEconomy.shifts_worked_today
+		}, false);
+	} else {
+		renderSidebarPlayerState(null, supabaseEconLoadFailed);
+	}
 	setTxt("stat-health-val", health + "%");
 	const hb = document.getElementById("stat-health-bar"); if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
 	setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
@@ -792,7 +1190,6 @@ function renderPlayerProfile(p, user) {
 	setTxt("player-income-badge", `Income (${p.income || 0})`);
 	setTxt("player-alerts-badge", `Alerts (${p.alerts || 0})`);
 	setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
-
 }
 
 function renderGuestState() {
@@ -803,45 +1200,255 @@ function renderGuestState() {
 	setTxt("stat-svct", "0.00");
 	setTxt("stat-euro", "0.00");
 	setTxt("stat-currency", "0.00");
+	supabasePlayerEconomy = null;
+	supabaseEconLoadFailed = false;
+	vgState.statsLoaded = false;
+	vgState.shiftsTodayCount = null;
+	vgState.stats = { energy: 0, eco: 0, skill: 0, bonusCountry: 0, bonusOrg: 0 };
 	renderSidebarGuestState();
 }
 
-async function loadSubfieldJobs() {
+function vgCalcMetrics() {
+	const build = (modeKey) => {
+		const slot = getActiveWorkplaceData(modeKey);
+		const maxStock = Number(slot?.resource?.maxStock ?? VG_MAX_STOCK[modeKey]);
+		const rawStock = vgState.stocks[modeKey];
+		const hasStock = rawStock !== null && rawStock !== undefined;
+		const currentStock = hasStock ? round2(Math.min(maxStock, Math.max(0, rawStock))) : 0;
+		const quotaForCalc = vgState.licenseQuota !== null ? vgState.licenseQuota : 500;
+		const calc = calculateProduction({
+			energy: vgState.stats.energy,
+			economicScore: vgState.stats.eco,
+			skill: vgState.stats.skill,
+			countryBonus: vgState.stats.bonusCountry,
+			orgBonus: vgState.stats.bonusOrg,
+			baseOutput: Number(slot?.workplace?.baseOutput ?? PRODUCTION_CONSTANTS.GATHERING_BASE_OUTPUT),
+			regionStock: currentStock,
+			licenseQuota: quotaForCalc,
+			hourlyWageGold: Number(slot?.workplace?.hourlyWageGold ?? 0)
+		});
+		return {
+			hasStock,
+			maxStock,
+			currentStock,
+			formulaOutput: calc.formulaOutput,
+			yieldVegetables: calc.actualOutput,
+			remAfter: calc.stockAfter,
+			prodPct: calc.prodPct
+		};
+	};
+	const cap = build("capital");
+	const reg = build("region");
+	return { prod: cap.prodPct, capital: cap, region: reg };
+}
+
+function vgUpdateUI() {
+	const metrics = vgCalcMetrics();
+	const active = metrics[vgState.mode];
+	const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+	setTxt("vg-calc-prod-badge", vgState.statsLoaded ? `PROD: ${fmtId(metrics.prod)}%` : "PROD: -");
+	setTxt("vg-m-energy", vgState.statsLoaded ? `${fmtId(vgState.stats.energy)}%` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
+	setTxt("vg-m-eco", vgState.statsLoaded ? `${vgState.stats.eco}` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
+	setTxt("vg-m-skill", vgState.statsLoaded ? `${vgState.stats.skill}` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
+	setTxt("vg-m-bcountry", `${vgState.stats.bonusCountry}%`);
+	setTxt("vg-m-borg", `${vgState.stats.bonusOrg}%`);
+	setTxt("vg-lic-quota", vgState.licenseQuota !== null ? fmtId(vgState.licenseQuota) : "-");
+	setTxt("vg-lic-total", String(vgState.licenseTotal));
+	setTxt("vg-comp-inv", vgState.companyInventory !== null ? fmtId(vgState.companyInventory) : "-");
+	setTxt("vg-comp-bal", vgState.companyBalance !== null ? fmtId(vgState.companyBalance) : "-");
+	setTxt(
+		"vg-utc-shifts",
+		vgState.shiftsTodayCount !== null
+			? `${vgState.shiftsTodayCount}/${PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY}`
+			: "-"
+	);
+
+	const cap = metrics.capital;
+	const reg = metrics.region;
+	setTxt(
+		"vg-cmp-capital-stock",
+		!cap.hasStock ? `- / ${cap.maxStock} unit` : (cap.currentStock <= 0 ? `0,00 / ${cap.maxStock} unit (habis)` : `${fmtId(cap.currentStock)} / ${cap.maxStock} unit`)
+	);
+	setTxt(
+		"vg-cmp-capital-yield",
+		cap.hasStock && vgState.statsLoaded ? `${fmtId(cap.yieldVegetables)} ${RESOURCE_LABEL}` : "-"
+	);
+	setTxt(
+		"vg-cmp-capital-rem",
+		cap.hasStock && vgState.statsLoaded ? `${fmtId(cap.remAfter)} unit` : "-"
+	);
+	const capRemRow = document.getElementById("vg-cmp-capital-rem-row");
+	if (capRemRow) capRemRow.classList.toggle("is-empty", cap.hasStock && cap.currentStock <= 0);
+
+	setTxt(
+		"vg-cmp-region-stock",
+		!reg.hasStock ? `- / ${reg.maxStock} unit` : (reg.currentStock <= 0 ? `0,00 / ${reg.maxStock} unit (habis)` : `${fmtId(reg.currentStock)} / ${reg.maxStock} unit`)
+	);
+	setTxt(
+		"vg-cmp-region-yield",
+		reg.hasStock && vgState.statsLoaded ? `${fmtId(reg.yieldVegetables)} ${RESOURCE_LABEL}` : "-"
+	);
+	setTxt(
+		"vg-cmp-region-rem",
+		reg.hasStock && vgState.statsLoaded ? `${fmtId(reg.remAfter)} unit` : "-"
+	);
+	const regRemRow = document.getElementById("vg-cmp-region-rem-row");
+	if (regRemRow) regRemRow.classList.toggle("is-empty", reg.hasStock && reg.currentStock <= 0);
+
+	setTxt("vg-calc-mode-label", vgState.mode === "capital" ? `Pratinjau: Capital (${cap.maxStock})` : `Pratinjau: Region Biasa (${reg.maxStock})`);
+
+	const cmpCap = document.getElementById("vg-cmp-capital");
+	const cmpReg = document.getElementById("vg-cmp-region");
+	if (cmpCap) cmpCap.classList.toggle("is-active", vgState.mode === "capital");
+	if (cmpReg) cmpReg.classList.toggle("is-active", vgState.mode === "region");
+
+	const btnCap = document.getElementById("vg-mode-capital");
+	const btnReg = document.getElementById("vg-mode-region");
+	if (btnCap) btnCap.classList.toggle("is-active", vgState.mode === "capital");
+	if (btnReg) btnReg.classList.toggle("is-active", vgState.mode === "region");
+
+	setTxt("vg-hud-prod", vgState.statsLoaded ? `${fmtId(metrics.prod)}%` : "-");
+	setTxt("vg-hud-stock", active.hasStock ? fmtId(active.currentStock) : "-");
+	setTxt("vg-hud-target", String(active.maxStock));
+
+	const pct = active.hasStock && active.maxStock > 0
+		? Math.min(100, Math.max(0, (active.currentStock / active.maxStock) * 100))
+		: 0;
+	const bar = document.getElementById("vg-hud-progress");
+	if (bar) {
+		bar.style.width = pct.toFixed(1) + "%";
+		bar.classList.toggle("is-mid", pct > 15 && pct <= 45);
+		bar.classList.toggle("is-low", pct <= 15);
+	}
+
+	const isSeeded = !!(prodSnapshot && prodSnapshot.seeded);
+	const isDepleted = active.hasStock && active.currentStock <= 0;
+	const isQuotaEmpty = vgState.licenseQuota !== null && vgState.licenseQuota <= 0;
+	const lowEnergy = vgState.statsLoaded && vgState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
+	const maxShiftReached = vgState.shiftsTodayCount !== null && vgState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
+	const hasActiveSlot = !!getActiveWorkplaceData(vgState.mode)?.workplace?.id;
+
+	const statusEl = document.getElementById("vg-hud-status");
+	if (statusEl) {
+		if (vgState.txInFlight) statusEl.textContent = "Memproses transaksi...";
+		else if (!isSeeded) statusEl.textContent = "Belum ada data di Supabase";
+		else if (!active.hasStock || !hasActiveSlot) statusEl.textContent = "Region belum tersedia";
+		else if (isDepleted) statusEl.textContent = "Resource region habis";
+		else if (isQuotaEmpty) statusEl.textContent = "Kuota licence habis";
+		else if (vgState.statsLoaded) statusEl.textContent = `${fmtId(active.currentStock)} ${RESOURCE_LABEL} • +${fmtId(active.yieldVegetables)}/shift`;
+		else statusEl.textContent = `${fmtId(active.currentStock)} ${RESOURCE_LABEL} tersedia`;
+	}
+
+	const btnWork = document.getElementById("vg-btn-work");
+	const hint = document.getElementById("vg-energy-hint");
+	if (btnWork) {
+		btnWork.disabled = vgState.txInFlight || !isSeeded || !hasActiveSlot || isDepleted || isQuotaEmpty || lowEnergy || maxShiftReached;
+		btnWork.innerHTML = vgState.txInFlight
+			? `<i class="fa-solid fa-spinner fa-spin"></i> Proses...`
+			: `<i class="fa-solid fa-hammer"></i> Kerja`;
+	}
+	if (hint) {
+		if (!isSeeded) { hint.textContent = "Jalankan SQL Vegetables dulu"; hint.classList.add("is-low"); }
+		else if (isDepleted) { hint.textContent = "Resource region habis"; hint.classList.add("is-low"); }
+		else if (isQuotaEmpty) { hint.textContent = "Kuota licence habis"; hint.classList.add("is-low"); }
+		else if (maxShiftReached) { hint.textContent = "Batas 2 shift/hari UTC"; hint.classList.add("is-low"); }
+		else if (lowEnergy) { hint.textContent = "Energy di bawah 40% (nonaktif)"; hint.classList.add("is-low"); }
+		else { hint.textContent = `Min. Energy 40% • Kuota: ${vgState.licenseQuota !== null ? fmtId(vgState.licenseQuota) : "-"}`; hint.classList.remove("is-low"); }
+	}
+
+	renderSubfieldJobsTable(lastLoadedJobs);
+}
+
+function renderSubfieldJobsTable(jobs) {
 	const tbody = document.getElementById("subfield-jobs-body");
 	const countBadge = document.getElementById("jobs-count-badge");
-	try {
-		const snap = await getDocs(query(collection(db, "jobs"), limit(50)));
-		const matched = [];
-		snap.forEach((d) => {
-			const job = { id: d.id, ...d.data() };
-			if (matchesSubfield(job)) matched.push(job);
-		});
+	if (!tbody) return;
 
-		if (countBadge) countBadge.textContent = `${matched.length} Lowongan Aktif`;
+	const rows = [];
+	const comp = prodSnapshot?.company || null;
+	const lic = prodSnapshot?.license || null;
+	const quotaVal = vgState.licenseQuota !== null ? vgState.licenseQuota : Number(lic?.quotaRemaining ?? 0);
+	const quotaTotal = Number(lic?.quotaTotal ?? 500);
 
-		if (!tbody) return;
-		if (matched.length === 0) {
-			tbody.innerHTML = `
+	if (prodSnapshot && prodSnapshot.seeded && prodSnapshot.regions) {
+		["capital", "region"].forEach((modeKey) => {
+			const slot = prodSnapshot.regions[modeKey];
+			const wp = slot?.workplace;
+			const rr = slot?.resource;
+			const reg = slot?.region;
+			if (!wp || !rr) return;
+
+			const stockVal = Number(rr.stockRemaining ?? 0);
+			const hourlyWage = Number(wp.hourlyWageGold ?? 0);
+			const shiftHours = Number(wp.shiftHours ?? 4);
+			const est = vgState.statsLoaded
+				? calculateProduction({
+						energy: vgState.stats.energy,
+						economicScore: vgState.stats.eco,
+						skill: vgState.stats.skill,
+						countryBonus: vgState.stats.bonusCountry,
+						orgBonus: vgState.stats.bonusOrg,
+						baseOutput: Number(wp.baseOutput || 10),
+						regionStock: stockVal,
+						licenseQuota: quotaVal,
+						hourlyWageGold: hourlyWage
+					})
+				: null;
+
+			const compName = comp?.name || "Nusantara Vegetable Co.";
+			const regionLabel = reg?.name || (modeKey === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
+			const isOutOfStock = stockVal <= 0;
+			const isOutOfQuota = quotaVal <= 0;
+			const isWpOff = wp.active !== true || (comp && comp.active !== true);
+			const lowEnergy = vgState.statsLoaded && vgState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
+			const maxReached = vgState.shiftsTodayCount !== null && vgState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
+
+			let btnHtml = `<button class="btn btn-warning-bvl btn-sm btn-work-engine" data-workplace-id="${escapeHtml(wp.id)}" data-mode="${modeKey}" ${(vgState.txInFlight || isOutOfStock || isOutOfQuota || isWpOff || lowEnergy || maxReached) ? "disabled" : ""}><i class='fa-solid fa-hammer'></i> Kerja</button>`;
+			if (isOutOfStock) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Resource region habis">Stok Habis</button>`;
+			else if (isOutOfQuota) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Kuota licence produksi habis">Kuota Habis</button>`;
+			else if (isWpOff) btnHtml = `<button class="btn btn-default btn-sm" disabled title="Workplace tidak aktif">Nonaktif</button>`;
+
+			rows.push(`
 				<tr>
-					<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
-						<i class="fa-solid ${SUBFIELD_ICON}" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
-						Belum ada lowongan pekerjaan aktif untuk <b>${escapeHtml(SUBFIELD_NAME)}</b>.<br>
-						<small style="color: var(--accent);">Data dimuat langsung dari Firebase saat halaman di-refresh (F5).</small>
+					<td>
+						<div class="job-employer-cell">
+							<img src="/img/logo-site.png" class="job-employer-avatar" onerror="this.src='/img/logo-site.png'">
+							<div>
+								<b>${escapeHtml(compName)}</b>
+								<span class="label ${modeKey === "capital" ? "label-warning" : "label-info"}" style="padding:1px 5px; font-size:9.5px; margin-left:4px;">${modeKey === "capital" ? "CAPITAL" : "REGION"}</span><br>
+								<span class="small" style="color: var(--muted);">
+									${escapeHtml(regionLabel)} &bull; Kuota Licence: <b>${fmtId(quotaVal)}</b>/${quotaTotal}
+								</span>
+							</div>
+						</div>
 					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<b style="color:${isOutOfStock ? "#b91c1c" : "#0f172a"};">${fmtId(stockVal)}</b><br>
+						<span class="small" style="color:${isOutOfStock ? "#b91c1c" : "var(--muted)"};">${isOutOfStock ? "Resource habis" : `/ ${rr.maxStock} unit`}</span>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						${est ? `<b style="color:#6d28d9;">${fmtId(est.actualOutput)}</b><br><span class="small" style="color:var(--muted);">${RESOURCE_LABEL}</span>` : "-"}
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						<b style="font-size:13px; color:var(--gold-dark);">${fmtId(hourlyWage)}</b><br>
+						<span class="small" style="color:var(--muted);">Gold / Jam</span>
+					</td>
+					<td class="text-center" style="vertical-align: middle;">
+						${est ? `<b style="font-size:13px; color:#0f766e;">${fmtId(est.wagePaidGold)}</b><br><span class="small" style="color:var(--muted);">Gold (${shiftHours} jam)</span>` : "-"}
+					</td>
+					<td class="text-center" style="vertical-align: middle;">${shiftHours} jam</td>
+					<td class="text-center" style="vertical-align: middle;">-</td>
+					<td class="text-center" style="vertical-align: middle;">-</td>
+					<td class="text-center" style="vertical-align: middle;">${btnHtml}</td>
 				</tr>
-			`;
-			return;
-		}
+			`);
+		});
+	}
 
-		tbody.innerHTML = matched.map((j) => {
-			const wageCell = j.wage !== undefined && j.wage !== null && j.wage !== ""
-				? `<b style="font-size: 13.5px; color: var(--gold-dark);">${Number(j.wage).toFixed(1)}</b><br><span class="small" style="color: var(--muted);">Gold / Shift</span>`
-				: "-";
-			const durationCell = fmtOrDash(j.duration_hours ?? j.work_duration ?? j.shift_hours ?? j.duration);
-			const resourceCell = fmtOrDash(j.resource_amount ?? j.resource_qty ?? j.quantity);
-			const transCostCell = fmtOrDash(j.transport_cost ?? j.shipping_cost);
-			const transTimeCell = fmtOrDash(j.transport_time ?? j.shipping_time);
-			return `
+	if (Array.isArray(jobs) && jobs.length > 0) {
+		jobs.forEach((j) => {
+			rows.push(`
 				<tr>
 					<td>
 						<div class="job-employer-cell">
@@ -855,73 +1462,221 @@ async function loadSubfieldJobs() {
 							</div>
 						</div>
 					</td>
-					<td class="text-center" style="vertical-align: middle;">${wageCell}</td>
-					<td class="text-center" style="vertical-align: middle;">${durationCell}</td>
-					<td class="text-center" style="vertical-align: middle;">${resourceCell}</td>
-					<td class="text-center" style="vertical-align: middle;">${transCostCell}</td>
-					<td class="text-center" style="vertical-align: middle;">${transTimeCell}</td>
-					<td class="text-center" style="vertical-align: middle;">
-						<button class="btn btn-warning-bvl btn-sm btn-work-now" data-job-id="${escapeHtml(j.id)}" data-wage="${escapeHtml(j.wage ?? 0)}">
-							<i class='fa-solid fa-hammer'></i> Bekerja
-						</button>
-					</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.resource_amount ?? j.resource_qty ?? j.quantity)}</td>
+					<td class="text-center" style="vertical-align: middle;">-</td>
+					<td class="text-center" style="vertical-align: middle;">${j.wage !== undefined && j.wage !== null && j.wage !== "" ? `<b>${fmtId(j.wage)}</b><br><span class="small">Gold / Jam</span>` : "-"}</td>
+					<td class="text-center" style="vertical-align: middle;">-</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.duration_hours ?? j.work_duration ?? j.shift_hours ?? j.duration)}</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.transport_cost ?? j.shipping_cost)}</td>
+					<td class="text-center" style="vertical-align: middle;">${fmtOrDash(j.transport_time ?? j.shipping_time)}</td>
+					<td class="text-center" style="vertical-align: middle;"><span class="small" style="color:#64748b;">Legacy</span></td>
 				</tr>
-			`;
-		}).join("");
-
-		document.querySelectorAll(".btn-work-now").forEach((btn) => {
-			btn.addEventListener("click", handleWorkAction);
+			`);
 		});
+	}
+
+	if (countBadge) countBadge.textContent = `${rows.length} Lowongan Aktif`;
+
+	if (rows.length === 0) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="9" class="text-center" style="padding: 36px 14px; color: #88898b;">
+					<i class="fa-solid ${SUBFIELD_ICON}" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
+					Belum ada workplace aktif untuk <b>${escapeHtml(SUBFIELD_NAME)}</b> di Supabase.<br>
+					<small style="color: var(--accent);">Jalankan file <code>supabase/vegetables.sql</code> di SQL Editor Supabase.</small>
+				</td>
+			</tr>
+		`;
+		return;
+	}
+
+	tbody.innerHTML = rows.join("");
+	document.querySelectorAll(".btn-work-engine").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const wpId = btn.getAttribute("data-workplace-id");
+			const mode = btn.getAttribute("data-mode");
+			if (mode && mode !== vgState.mode) vgSwitchMode(mode);
+			vgExecuteBackendWork(wpId);
+		});
+	});
+}
+
+async function loadSubfieldJobs() {
+	try {
+		const snap = await getDocs(query(collection(db, "jobs"), limit(50)));
+		const matched = [];
+		snap.forEach((d) => {
+			const job = { id: d.id, ...d.data() };
+			if (matchesSubfield(job)) matched.push(job);
+		});
+		lastLoadedJobs = matched;
 	} catch (err) {
-		console.warn("Error fetching subfield jobs:", err);
-		if (countBadge) countBadge.textContent = "0 Lowongan";
-		if (tbody) {
-			tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding: 28px; color: #b91c1c;">Gagal memuat data lowongan dari Firebase.</td></tr>`;
+		console.warn("Error fetching legacy vegetable jobs:", err);
+		lastLoadedJobs = [];
+	}
+	renderSubfieldJobsTable(lastLoadedJobs);
+}
+
+async function refreshVegetablesState() {
+	const state = await loadSupabasePublicVegetablesState();
+	prodSnapshot = state;
+
+	const errorLines = [];
+	if (Array.isArray(state.readErrors) && state.readErrors.length > 0) {
+		state.readErrors.forEach((e) => {
+			errorLines.push(`Gagal membaca <code>${escapeHtml(e.path)}</code>: <b>${escapeHtml(e.message)}</b>`);
+		});
+	}
+
+	if (state.seeded) {
+		vgState.stocks = {
+			capital: state.regions.capital.resource ? Number(state.regions.capital.resource.stockRemaining ?? 0) : null,
+			region: state.regions.region.resource ? Number(state.regions.region.resource.stockRemaining ?? 0) : null
+		};
+		vgState.licenseQuota = state.license ? Number(state.license.quotaRemaining ?? 0) : 0;
+		vgState.licenseTotal = state.license ? Number(state.license.quotaTotal ?? 500) : 500;
+		vgState.companyBalance = state.company ? Number(state.company.balanceGold ?? 0) : null;
+		vgState.companyInventory = state.inventory ? Number(state.inventory.quantity ?? 0) : 0;
+	} else if (errorLines.length === 0) {
+		errorLines.push(`Data Vegetable Farm belum ada di Supabase. Jalankan file <code>supabase/vegetables.sql</code> di SQL Editor Supabase terlebih dahulu.`);
+	}
+
+	// Satu panggilan action: "state" per halaman lewat js/player-state.js
+	if (currentUser) {
+		try {
+			const econ = await syncSidebarPlayerState(currentUser, { initial: legacyBootstrapInitial, swallowError: false });
+			supabaseEconLoadFailed = false;
+			supabasePlayerEconomy = {
+				energy: econ.player.energy,
+				gold: econ.player.gold,
+				economic_score: econ.player.economic_score,
+				gathering_skill: econ.player.gathering_skill,
+				country_bonus: econ.player.country_bonus,
+				org_bonus: econ.player.org_bonus,
+				shifts_worked_today: econ.shiftsToday.length
+			};
+			vgState.statsLoaded = true;
+			vgState.stats.energy = econ.player.energy;
+			vgState.stats.eco = econ.player.economic_score;
+			vgState.stats.skill = econ.player.gathering_skill;
+			vgState.stats.bonusCountry = econ.player.country_bonus;
+			vgState.stats.bonusOrg = econ.player.org_bonus;
+			vgState.shiftsTodayCount = econ.shiftsToday.length;
+			renderPlayerProfile(currentUserProfile || {}, currentUser);
+		} catch (err) {
+			supabasePlayerEconomy = null;
+			supabaseEconLoadFailed = true;
+			vgState.statsLoaded = false;
+			vgState.shiftsTodayCount = null;
+			renderPlayerProfile(currentUserProfile || {}, currentUser);
+			const msg = err instanceof Error ? err.message : String(err);
+			errorLines.push(`Supabase <code>smooth-service</code> (state): <b>${escapeHtml(msg)}</b>`);
 		}
+	}
+
+	if (errorLines.length > 0) {
+		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> ${errorLines.join("<br>")}`);
+	}
+	vgUpdateUI();
+}
+
+async function vgExecuteBackendWork(explicitWorkplaceId) {
+	if (vgState.txInFlight) return;
+	if (!currentUser) {
+		showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan <b>Login</b> Google terlebih dahulu sebelum bekerja.`);
+		return;
+	}
+	if (!prodSnapshot || !prodSnapshot.seeded) {
+		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data Vegetable Farm belum siap di Supabase. Jalankan <code>supabase/vegetables.sql</code> dulu.`);
+		return;
+	}
+
+	const slotData = getActiveWorkplaceData(vgState.mode);
+	const workplaceId = explicitWorkplaceId || slotData?.workplace?.id;
+	if (!workplaceId) {
+		showTxAlert("error", `<i class="fa-solid fa-circle-xmark"></i> Workplace Vegetable Farm tidak ditemukan.`);
+		return;
+	}
+
+	vgState.txInFlight = true;
+	vgUpdateUI();
+
+	try {
+		const res = await executeSupabaseVegetablesWorkShift(currentUser, workplaceId, legacyBootstrapInitial);
+
+		supabaseEconLoadFailed = false;
+		supabasePlayerEconomy = {
+			...(supabasePlayerEconomy || {}),
+			energy: res.userAfter.energy,
+			gold: res.userAfter.gold,
+			economic_score: res.userAfter.economic_score,
+			gathering_skill: res.userAfter.gathering_skill ?? vgState.stats.skill,
+			shifts_worked_today: res.shiftSlot
+		};
+		renderPlayerProfile(currentUserProfile || {}, currentUser);
+
+		vgState.statsLoaded = true;
+		vgState.stats.energy = res.userAfter.energy;
+		vgState.stats.eco = res.userAfter.economic_score;
+		vgState.stats.skill = res.userAfter.gathering_skill ?? vgState.stats.skill;
+		vgState.stocks[vgState.mode] = res.stockAfter;
+		vgState.licenseQuota = res.quotaAfter;
+		vgState.companyBalance = res.companyBalanceAfter;
+		vgState.companyInventory = res.inventoryAfter;
+		vgState.shiftsTodayCount = res.shiftSlot;
+
+		const shiftShort = res.shiftId ? res.shiftId.replace(/shift_[^_]+/, "shift_***") : "-";
+		showTxAlert(
+			"success",
+			`<i class="fa-solid fa-circle-check"></i> <b>Shift ${res.shiftSlot} berhasil!</b> (<code>${escapeHtml(shiftShort)}</code>)<br>` +
+			`PROD: <b>${fmtId(res.prodPct)}%</b> &bull; HasilAktual: <b>${fmtId(res.actualOutput)} ${RESOURCE_LABEL}</b> &bull; ` +
+			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b> &bull; Sisa stok: <b>${fmtId(res.stockAfter)}</b> &bull; ` +
+			`Sisa kuota licence: <b>${fmtId(res.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(res.companyBalanceAfter)}</b> &bull; ` +
+			`Inventaris company: <b>${fmtId(res.inventoryAfter)} ${RESOURCE_LABEL}</b> &bull; Energy: <b>${fmtId(res.userAfter.energy)}%</b> &bull; ` +
+			`Gold: <b>${fmtId(res.userAfter.gold)}</b>.`
+		);
+
+		loadSupabasePublicVegetablesState().then((fresh) => {
+			if (fresh && fresh.seeded) {
+				prodSnapshot = fresh;
+				vgState.stocks = {
+					capital: fresh.regions.capital.resource ? Number(fresh.regions.capital.resource.stockRemaining ?? 0) : vgState.stocks.capital,
+					region: fresh.regions.region.resource ? Number(fresh.regions.region.resource.stockRemaining ?? 0) : vgState.stocks.region
+				};
+				vgState.licenseQuota = fresh.license ? Number(fresh.license.quotaRemaining ?? vgState.licenseQuota) : vgState.licenseQuota;
+				vgState.companyBalance = fresh.company ? Number(fresh.company.balanceGold ?? vgState.companyBalance) : vgState.companyBalance;
+				vgState.companyInventory = fresh.inventory ? Number(fresh.inventory.quantity ?? vgState.companyInventory) : vgState.companyInventory;
+				vgUpdateUI();
+			}
+		}).catch(() => {});
+	} catch (err) {
+		console.warn("Supabase vegetables work shift rejected:", err);
+		const msg = err instanceof Error ? err.message : String(err);
+		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Pekerjaan ditolak: <b>${escapeHtml(msg)}</b>`);
+	} finally {
+		vgState.txInFlight = false;
+		vgUpdateUI();
 	}
 }
 
-async function handleWorkAction(e) {
-	const btn = e.currentTarget;
-	const wage = Number(btn.getAttribute("data-wage") || 0);
-	if (!currentUser) {
-		window.location.href = "/authys.html";
-		return;
-	}
-	const currentEnergy = Number(currentUserProfile?.energy !== undefined ? currentUserProfile.energy : 100);
-	const shiftsWorked = Number(currentUserProfile?.shifts_worked_today || 0);
-	if (currentEnergy < 20 || shiftsWorked >= 2) {
-		return;
-	}
-	btn.disabled = true;
-	btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Bekerja...";
-	try {
-		const newEnergy = Math.max(0, currentEnergy - 20);
-		const newGold = Number(currentUserProfile?.gold || 10) + wage;
-		const newXp = Number(currentUserProfile?.xp || 0) + 15;
-		const newShifts = shiftsWorked + 1;
+function vgSwitchMode(nextMode) {
+	if (nextMode !== "capital" && nextMode !== "region") return;
+	vgState.mode = nextMode;
+	vgUpdateUI();
+}
 
-		await updateDoc(doc(db, "users", currentUser.uid), {
-			energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts,
-			updated_at: new Date().toISOString()
-		});
-		await addDoc(collection(db, "work_history"), {
-			uid: currentUser.uid,
-			username: currentUserProfile?.username || "Pemain",
-			wage_earned: wage,
-			timestamp: new Date().toISOString()
-		});
-		currentUserProfile = { ...currentUserProfile, energy: newEnergy, gold: newGold, xp: newXp, shifts_worked_today: newShifts };
-		renderPlayerProfile(currentUserProfile, currentUser);
-	} catch (err) {
-		console.error("Work action error:", err);
-	} finally {
-		btn.disabled = false;
-		btn.innerHTML = "<i class='fa-solid fa-hammer'></i> Bekerja";
-	}
+function vgSetupController() {
+	const btnCap = document.getElementById("vg-mode-capital");
+	const btnReg = document.getElementById("vg-mode-region");
+	const btnWork = document.getElementById("vg-btn-work");
+	if (btnCap) btnCap.addEventListener("click", () => vgSwitchMode("capital"));
+	if (btnReg) btnReg.addEventListener("click", () => vgSwitchMode("region"));
+	if (btnWork) btnWork.addEventListener("click", () => vgExecuteBackendWork(null));
+	vgUpdateUI();
 }
 
 async function initPage() {
+	vgSetupController();
 	const statusEl = document.getElementById("firebase-connection-status");
 	try {
 		const app = initializeApp(firebaseConfig);
@@ -935,14 +1690,16 @@ async function initPage() {
 		onAuthStateChanged(auth, async (user) => {
 			currentUser = user;
 			if (user) {
+				supabasePlayerEconomy = null;
+				supabaseEconLoadFailed = false;
+				clearCachedPlayerState();
 				try {
 					const snap = await getDoc(doc(db, "users", user.uid));
 					if (snap.exists()) {
 						const rawProfile = snap.data() || {};
-						const legacyInitial = extractBootstrapInitial(rawProfile);
+						legacyBootstrapInitial = extractBootstrapInitial(rawProfile);
 						currentUserProfile = stripFirestoreEconomyFields(rawProfile);
 						renderPlayerProfile(currentUserProfile, user);
-						syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true });
 						if (headerAuthContainer) {
 							headerAuthContainer.innerHTML = `
 								<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUserProfile.username || "Pemain")}</a>
@@ -972,6 +1729,7 @@ async function initPage() {
 					`;
 				}
 			}
+			await refreshVegetablesState();
 		});
 
 		await loadSubfieldJobs();
