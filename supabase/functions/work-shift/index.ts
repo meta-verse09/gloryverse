@@ -193,7 +193,42 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // 3) Mode eksekusi Kerja (memanggil RPC work_shift via service_role)
+    // 3) Mode eksekusi Produksi Hand Working (memanggil RPC production_shift via service_role)
+    if (action === "produce" || action === "production") {
+      const workplaceId = typeof body.workplaceId === "string"
+        ? body.workplaceId.trim()
+        : (typeof body.workplace_id === "string" ? body.workplace_id.trim() : "");
+
+      if (!workplaceId || !/^[a-zA-Z0-9_-]{1,128}$/.test(workplaceId)) {
+        return jsonRes(req, 400, { ok: false, error: "workplaceId tidak valid." });
+      }
+
+      const rawWorkplaceType = typeof body.workplaceType === "string"
+        ? body.workplaceType.trim().toLowerCase()
+        : (typeof body.workplace_type === "string" ? body.workplace_type.trim().toLowerCase() : "");
+
+      if (rawWorkplaceType && !/^[a-z0-9_]{1,40}$/.test(rawWorkplaceType)) {
+        return jsonRes(req, 400, { ok: false, error: "workplaceType tidak valid." });
+      }
+
+      const prodRpcParams: Record<string, unknown> = {
+        p_firebase_uid: uid,
+        p_workplace_id: workplaceId,
+      };
+      if (rawWorkplaceType) {
+        prodRpcParams.p_workplace_type = rawWorkplaceType;
+      }
+
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("production_shift", prodRpcParams);
+
+      if (rpcErr) {
+        return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Transaksi produksi ditolak." });
+      }
+
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    // 4) Mode eksekusi Kerja Gathering (memanggil RPC work_shift via service_role)
     const workplaceId = typeof body.workplaceId === "string"
       ? body.workplaceId.trim()
       : (typeof body.workplace_id === "string" ? body.workplace_id.trim() : "");
