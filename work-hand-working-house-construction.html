@@ -811,10 +811,10 @@
 					<h2>
 						<i class="fa-solid fa-trowel-bricks" style="color: var(--accent);"></i>
 						House Construction
-						<span class="resource-badge"><i class="fa-solid fa-repeat"></i> 3 Produk &times; 5 Bahan</span>
+						<span class="resource-badge"><i class="fa-solid fa-repeat"></i> 3 Produk &times; 2 Bahan</span>
 					</h2>
 					<div class="small" style="color: #64748b;">
-						Stok <b>Steel</b>, <b>Wood</b>, <b>Stone</b>, <b>House Window</b>, &amp; <b>Sand</b>, inventaris <b>Small House</b>, <b>Nice Apartment</b>, &amp; <b>Mansion</b>, ketiga kuota licence, dan saldo company dibaca langsung dari <b>Supabase Postgres</b>. Login tetap Firebase Google Auth.
+						Stok <b>Stone</b> &amp; <b>Steel</b> (2 bahan terbesar), inventaris <b>Small House</b>, <b>Nice Apartment</b>, &amp; <b>Mansion</b>, ketiga kuota licence, dan saldo company dibaca langsung dari <b>Supabase Postgres</b>. Login tetap Firebase Google Auth.
 					</div>
 				</div>
 				<div style="white-space: nowrap;">
@@ -825,7 +825,7 @@
 			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-27-supabase-11</div>
 			<div id="hc-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
 
-			<!-- Productivity & 3-Product x 5-Input House Construction Panel -->
+			<!-- Productivity & 3-Product x 2-Input House Construction Panel -->
 			<div class="wc-calc-panel" id="hc-calc-panel">
 				<div class="wc-calc-card">
 					<h5>
@@ -834,9 +834,9 @@
 					</h5>
 					<div class="wc-formula-box">
 						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (SkillHandWorking &times; 0.25) + BonusNegara + BonusOrg<br>
-						<b>A. Small House:</b> <span id="hc-formula-smallHouse">4 Steel + 3 Wood + 10 Stone + 0.2 House Window + 2 Sand &rarr; 1</span><br>
-						<b>B. Nice Apartment:</b> <span id="hc-formula-niceApartment">6 Steel + 5 Wood + 13 Stone + 0.4 House Window + 3 Sand &rarr; 1</span><br>
-						<b>C. Mansion:</b> <span id="hc-formula-mansion">8 Steel + 7 Wood + 16 Stone + 0.6 House Window + 4 Sand &rarr; 1</span>
+						<b>A. Small House:</b> <span id="hc-formula-smallHouse">10 Stone + 4 Steel &rarr; 1 Small House</span><br>
+						<b>B. Nice Apartment:</b> <span id="hc-formula-niceApartment">13 Stone + 6 Steel &rarr; 1 Nice Apartment</span><br>
+						<b>C. Mansion:</b> <span id="hc-formula-mansion">16 Stone + 8 Steel &rarr; 1 Mansion</span>
 					</div>
 					<div class="wc-calc-grid">
 						<div class="wc-metric-chip"><span>Energy</span><b id="hc-m-energy">...</b></div>
@@ -847,11 +847,8 @@
 						<div class="wc-metric-chip is-base"><span>Upah</span><b>1.5 &times; 4j</b></div>
 					</div>
 					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; font-size:11.5px; color:#334155;">
-						<span><i class="fa-solid fa-cubes" style="color:#475569; margin-right:4px;"></i> Steel: <b id="hc-comp-steel">-</b></span>
-						<span><i class="fa-solid fa-tree" style="color:#15803d; margin-right:4px;"></i> Wood: <b id="hc-comp-wood">-</b></span>
-						<span><i class="fa-solid fa-hill-rockslide" style="color:#64748b; margin-right:4px;"></i> Stone: <b id="hc-comp-stone">-</b></span>
-						<span><i class="fa-solid fa-window-maximize" style="color:#0284c7; margin-right:4px;"></i> House Window: <b id="hc-comp-house-window">-</b></span>
-						<span><i class="fa-solid fa-mountain" style="color:#ca8a04; margin-right:4px;"></i> Sand: <b id="hc-comp-sand">-</b></span>
+						<span><i class="fa-solid fa-hill-rockslide" style="color:#64748b; margin-right:4px;"></i> Stok Stone: <b id="hc-comp-stone">-</b></span>
+						<span><i class="fa-solid fa-cubes" style="color:#475569; margin-right:4px;"></i> Stok Steel: <b id="hc-comp-steel">-</b></span>
 						<span><i class="fa-solid fa-house" style="color:#b45309; margin-right:4px;"></i> Inv. Small House: <b id="hc-comp-small-house">-</b></span>
 						<span><i class="fa-solid fa-building" style="color:#0284c7; margin-right:4px;"></i> Inv. Apartment: <b id="hc-comp-nice-apartment">-</b></span>
 						<span><i class="fa-solid fa-landmark" style="color:#6d28d9; margin-right:4px;"></i> Inv. Mansion: <b id="hc-comp-mansion">-</b></span>
@@ -862,9 +859,9 @@
 						<span><i class="fa-regular fa-clock" style="color:#2563eb; margin-right:4px;"></i> Shift UTC: <b id="hc-utc-shifts">-</b></span>
 					</div>
 					<div class="small" style="color: #64748b; margin-top: 7px;">
-						<b>Data asli dari Supabase Postgres</b> (transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code> &rarr; RPC <code>production_shift</code> multi-input s/d 5 bahan).<br>
-						<span style="color:#64748b;">Referensi <code>documentation.html</code> (rasio aktif = 1/10 karena &gt; 2): <b>Small House</b> (Storage 4, Steel 40, Wood 30, Stone 100, House Window 2, Sand 20, Elec 23, Water 23, 50j, lic 60) &bull; <b>Nice Apartment</b> (Storage 3, Steel 60, Wood 50, Stone 130, House Window 4, Sand 30, Elec 36, Water 36, 100j, lic 9) &bull; <b>Mansion</b> (Storage 2, Steel 80, Wood 70, Stone 160, House Window 6, Sand 40, Elec 50, Water 50, 150j, lic 5).</span><br>
-						<span style="color:#b45309;"><b>Catatan stok uji coba:</b> Dengan stok awal 100 per bahan dan rasio 1/10 (Stone 10 / 13 / 16), 1 shift penuh (PROD 45–100) butuh 450–1600 Stone sehingga RPC akan menolak seluruh transaksi sampai stok ditambah atau rasio disesuaikan lebih kecil.</span>
+						<b>Data asli dari Supabase Postgres</b> (transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code> &rarr; RPC <code>production_shift</code> existing, 2 bahan terbesar: <b>Stone</b> &amp; <b>Steel</b>).<br>
+						<span style="color:#64748b;">Referensi <code>documentation.html</code> (rasio aktif = 1/10 karena &gt; 2; <b>Wood, House Window, Sand, Elec, Water</b> belum dipotong RPC): <b>Small House</b> (Storage 4, Steel 40, Wood 30, Stone 100, House Window 2, Sand 20, Elec 23, Water 23, 50j, lic 60) &bull; <b>Nice Apartment</b> (Storage 3, Steel 60, Wood 50, Stone 130, House Window 4, Sand 30, Elec 36, Water 36, 100j, lic 9) &bull; <b>Mansion</b> (Storage 2, Steel 80, Wood 70, Stone 160, House Window 6, Sand 40, Elec 50, Water 50, 150j, lic 5).</span><br>
+						<span style="color:#b45309;"><b>Catatan stok uji coba:</b> Dengan stok awal 100 per bahan dan rasio 1/10 (Stone 10 / 13 / 16), 1 shift penuh (PROD 45–100) butuh 450–1600 Stone sehingga RPC akan menolak transaksi sampai stok ditambah atau rasio disesuaikan lebih kecil.</span>
 					</div>
 				</div>
 
@@ -903,7 +900,7 @@
 							<b id="hc-prev-energy-after">Energy sesudah: -</b>
 						</div>
 						<div class="wc-stock-line">
-							<span>Stok (Steel / Wood / Stone / Win / Sand)</span>
+							<span>Stok bahan (Stone / Steel)</span>
 							<b id="hc-prev-stocks">-</b>
 						</div>
 					</div>
@@ -915,7 +912,7 @@
 					<thead>
 						<tr style="background: #fafbfc;">
 							<th>Perusahaan / Produk / Lokasi</th>
-							<th class="text-center" width="185">Kebutuhan / Stok (5 Bahan)</th>
+							<th class="text-center" width="165">Stok Stone / Steel</th>
 							<th class="text-center" width="120">Perkiraan Hasil</th>
 							<th class="text-center" width="96">Upah / Jam</th>
 							<th class="text-center" width="110">Perkiraan Upah</th>
@@ -1114,11 +1111,8 @@ let supabasePlayerEconomy = null;
 let supabaseEconLoadFailed = false;
 
 const MAT_LABELS = {
-	steel: "Steel",
-	wood: "Wood",
 	stone: "Stone",
-	house_window: "Window",
-	sand: "Sand"
+	steel: "Steel"
 };
 
 const PRODUCT_META = {
@@ -1131,14 +1125,14 @@ const PRODUCT_KEYS = ["smallHouse", "niceApartment", "mansion"];
 const hcState = {
 	mode: "capital",
 	txInFlight: false,
-	stocks: { steel: null, wood: null, stone: null, house_window: null, sand: null },
+	stocks: { stone: null, steel: null },
 	inv: { smallHouse: null, niceApartment: null, mansion: null },
 	quota: { smallHouse: null, niceApartment: null, mansion: null },
 	quotaTotal: { smallHouse: 500, niceApartment: 500, mansion: 500 },
 	ratios: {
-		smallHouse:    { steel: 4, wood: 3, stone: 10, house_window: 0.2, sand: 2 },
-		niceApartment: { steel: 6, wood: 5, stone: 13, house_window: 0.4, sand: 3 },
-		mansion:       { steel: 8, wood: 7, stone: 16, house_window: 0.6, sand: 4 }
+		smallHouse:    { stone: 10, steel: 4 },
+		niceApartment: { stone: 13, steel: 6 },
+		mansion:       { stone: 16, steel: 8 }
 	},
 	outputRatios: { smallHouse: 1, niceApartment: 1, mansion: 1 },
 	companyBalance: null,
@@ -1270,7 +1264,7 @@ function hcUpdateUI() {
 
 	PRODUCT_KEYS.forEach((k) => {
 		const rm = hcState.ratios[k];
-		setTxt(`hc-formula-${k}`, `${rm.steel} Steel + ${rm.wood} Wood + ${rm.stone} Stone + ${rm.house_window} House Window + ${rm.sand} Sand → ${hcState.outputRatios[k]}`);
+		setTxt(`hc-formula-${k}`, `${rm.stone} Stone + ${rm.steel} Steel → ${hcState.outputRatios[k]} ${PRODUCT_META[k].label}`);
 	});
 
 	setTxt("hc-calc-prod-badge", hcState.statsLoaded ? `PROD: ${fmtId(metrics.smallHouse.prodPct)}%` : "PROD: -");
@@ -1280,11 +1274,8 @@ function hcUpdateUI() {
 	setTxt("hc-m-bcountry", `${hcState.stats.bonusCountry}%`);
 	setTxt("hc-m-borg", `${hcState.stats.bonusOrg}%`);
 
-	setTxt("hc-comp-steel", hcState.stocks.steel !== null ? fmtId(hcState.stocks.steel) : "-");
-	setTxt("hc-comp-wood", hcState.stocks.wood !== null ? fmtId(hcState.stocks.wood) : "-");
 	setTxt("hc-comp-stone", hcState.stocks.stone !== null ? fmtId(hcState.stocks.stone) : "-");
-	setTxt("hc-comp-house-window", hcState.stocks.house_window !== null ? fmtId(hcState.stocks.house_window) : "-");
-	setTxt("hc-comp-sand", hcState.stocks.sand !== null ? fmtId(hcState.stocks.sand) : "-");
+	setTxt("hc-comp-steel", hcState.stocks.steel !== null ? fmtId(hcState.stocks.steel) : "-");
 
 	setTxt("hc-comp-small-house", hcState.inv.smallHouse !== null ? fmtId(hcState.inv.smallHouse) : "-");
 	setTxt("hc-comp-nice-apartment", hcState.inv.niceApartment !== null ? fmtId(hcState.inv.niceApartment) : "-");
@@ -1324,7 +1315,7 @@ function hcUpdateUI() {
 
 	setTxt("hc-hud-prod", hcState.statsLoaded ? `PROD ${fmtId(metrics.smallHouse.prodPct)}%` : "-");
 	const loadedStocks = HC_INPUT_RESOURCES.map((r) => hcState.stocks[r]).filter((v) => v !== null);
-	const minStock = loadedStocks.length === 5 ? Math.min(...loadedStocks) : null;
+	const minStock = loadedStocks.length === 2 ? Math.min(...loadedStocks) : null;
 	setTxt("hc-hud-min", minStock !== null ? fmtId(minStock) : "-");
 	const pct = minStock !== null ? Math.min(100, Math.max(0, (minStock / 100) * 100)) : 0;
 	const bar = document.getElementById("hc-hud-progress");
@@ -1361,7 +1352,7 @@ function hcUpdateUI() {
 
 	const hint = document.getElementById("hc-energy-hint");
 	if (hint) {
-		if (!isSeeded) { hint.textContent = "Jalankan supabase/house-construction.sql dulu"; hint.classList.add("is-low"); }
+		if (!isSeeded) { hint.textContent = "Jalankan supabase/house-construction-fix.sql dulu"; hint.classList.add("is-low"); }
 		else if (maxShiftReached) { hint.textContent = "Batas 2 shift/hari UTC"; hint.classList.add("is-low"); }
 		else if (lowEnergy) { hint.textContent = "Energy di bawah 40% (nonaktif)"; hint.classList.add("is-low"); }
 		else { hint.textContent = `Min. Energy 40% • Kuota ${hcState.quota.smallHouse !== null ? fmtId(hcState.quota.smallHouse) : "-"} / ${hcState.quota.niceApartment !== null ? fmtId(hcState.quota.niceApartment) : "-"} / ${hcState.quota.mansion !== null ? fmtId(hcState.quota.mansion) : "-"}`; hint.classList.remove("is-low"); }
@@ -1449,7 +1440,7 @@ function renderHouseConstructionWorkplacesTable() {
 				<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
 					<i class="fa-solid fa-trowel-bricks" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
 					Belum ada workplace aktif untuk <b>House Construction</b> di Supabase.<br>
-					<small style="color: var(--accent);">Jalankan file <code>supabase/house-construction.sql</code> di SQL Editor Supabase.</small>
+					<small style="color: var(--accent);">Jalankan file <code>supabase/house-construction-fix.sql</code> di SQL Editor Supabase.</small>
 				</td>
 			</tr>
 		`;
@@ -1498,7 +1489,7 @@ async function refreshHouseConstructionState() {
 		});
 	}
 	if (!state.seeded && errorLines.length === 0) {
-		errorLines.push(`Data House Construction belum ada di Supabase. Jalankan file <code>supabase/house-construction.sql</code> di SQL Editor Supabase (Edge Function <code>smooth-service</code> tidak perlu di-deploy ulang).`);
+		errorLines.push(`Data House Construction belum ada di Supabase. Jalankan file <code>supabase/house-construction-fix.sql</code> di SQL Editor Supabase (Edge Function <code>smooth-service</code> tidak perlu di-deploy ulang).`);
 	}
 
 	if (currentUser) {
@@ -1547,7 +1538,7 @@ async function hcExecuteProduction(productKey, explicitWorkplaceId, explicitWork
 		return;
 	}
 	if (!prodSnapshot || !prodSnapshot.seeded) {
-		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data House Construction belum siap di Supabase. Jalankan <code>supabase/house-construction.sql</code> dulu.`);
+		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data House Construction belum siap di Supabase. Jalankan <code>supabase/house-construction-fix.sql</code> dulu.`);
 		return;
 	}
 

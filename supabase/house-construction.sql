@@ -1,3 +1,4 @@
+-- JANGAN DIRUN! File lama ini dibatalkan. Gunakan supabase/house-construction-fix.sql.
 -- ============================================================================
 -- Glory Verse — House Construction (Hand Working, 3 Produk x 5 Bahan)
 --             + Upgrade RPC production_shift (Multi-Input s/d 5 Bahan)

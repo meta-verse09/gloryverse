@@ -1,5 +1,5 @@
 /**
- * Glory Verse — Supabase House Construction (Hand Working, 3 Produk x 5 Bahan) Client
+ * Glory Verse — Supabase House Construction (Hand Working, 3 Produk x 2 Bahan Terbesar) Client
  *
  * Hanya memakai URL publik dan publishable key Supabase (TIDAK ADA service_role key).
  * Pembacaan publik (production_recipes, companies, production_licenses, company_inventory, workplaces)
@@ -10,10 +10,11 @@
  *   - Authorization: Bearer <publishable key Supabase>
  *   - x-firebase-token: <Firebase ID token pemain>
  *
- * Tiga produk terpisah di satu company (comp_hc_test), rasio = 1/10 dari documentation.html:
- *   - house_construction_small_house:    steel 4, wood 3, stone 10, house_window 0.2, sand 2 -> 1 small_house
- *   - house_construction_nice_apartment: steel 6, wood 5, stone 13, house_window 0.4, sand 3 -> 1 nice_apartment
- *   - house_construction_mansion:        steel 8, wood 7, stone 16, house_window 0.6, sand 4 -> 1 mansion
+ * Menggunakan RPC production_shift existing (2 bahan terbesar: stone + steel, rasio 1/10):
+ *   - house_construction_small_house:    stone 10, steel 4 -> 1 small_house
+ *   - house_construction_nice_apartment: stone 13, steel 6 -> 1 nice_apartment
+ *   - house_construction_mansion:        stone 16, steel 8 -> 1 mansion
+ * Bahan lain di documentation.html (Wood, House Window, Sand, Elec, Water) hanya referensi.
  */
 
 import {
@@ -27,13 +28,7 @@ export const HC_SUPABASE_CONFIG = Object.freeze({
   EDGE_WORK_SHIFT_URL: SUPABASE_STATE_CONFIG.EDGE_URL,
 });
 
-export const HC_INPUT_RESOURCES = Object.freeze([
-  "steel",
-  "wood",
-  "stone",
-  "house_window",
-  "sand",
-]);
+export const HC_INPUT_RESOURCES = Object.freeze(["stone", "steel"]);
 
 export const HC_SUPABASE_IDS = Object.freeze({
   companyId: "comp_hc_test",
@@ -47,7 +42,7 @@ export const HC_SUPABASE_IDS = Object.freeze({
       licenseId: "lic_comp_hc_test_small_house",
       outputResource: "small_house",
       label: "Small House",
-      defaultRatios: Object.freeze({ steel: 4, wood: 3, stone: 10, house_window: 0.2, sand: 2 }),
+      defaultRatios: Object.freeze({ stone: 10, steel: 4 }),
       capitalWorkplaceId: "comp_hc_test_reg_id_capital_hc_small_1",
       regularWorkplaceId: "comp_hc_test_reg_id_bandung_hc_small_1",
     }),
@@ -58,7 +53,7 @@ export const HC_SUPABASE_IDS = Object.freeze({
       licenseId: "lic_comp_hc_test_nice_apartment",
       outputResource: "nice_apartment",
       label: "Nice Apartment",
-      defaultRatios: Object.freeze({ steel: 6, wood: 5, stone: 13, house_window: 0.4, sand: 3 }),
+      defaultRatios: Object.freeze({ stone: 13, steel: 6 }),
       capitalWorkplaceId: "comp_hc_test_reg_id_capital_hc_apt_1",
       regularWorkplaceId: "comp_hc_test_reg_id_bandung_hc_apt_1",
     }),
@@ -69,7 +64,7 @@ export const HC_SUPABASE_IDS = Object.freeze({
       licenseId: "lic_comp_hc_test_mansion",
       outputResource: "mansion",
       label: "Mansion",
-      defaultRatios: Object.freeze({ steel: 8, wood: 7, stone: 16, house_window: 0.6, sand: 4 }),
+      defaultRatios: Object.freeze({ stone: 16, steel: 8 }),
       capitalWorkplaceId: "comp_hc_test_reg_id_capital_hc_mansion_1",
       regularWorkplaceId: "comp_hc_test_reg_id_bandung_hc_mansion_1",
     }),
@@ -123,9 +118,6 @@ function mapRecipe(rec, defaultRatios) {
   };
   pushIn(rec.input_resource, rec.input_ratio);
   pushIn(rec.input2_resource, rec.input2_ratio);
-  pushIn(rec.input3_resource, rec.input3_ratio);
-  pushIn(rec.input4_resource, rec.input4_ratio);
-  pushIn(rec.input5_resource, rec.input5_ratio);
 
   const ratios = { ...defaultRatios };
   inputs.forEach((it) => { ratios[it.resource] = it.ratio; });
@@ -133,6 +125,10 @@ function mapRecipe(rec, defaultRatios) {
   return {
     id: rec.id,
     workplaceType: rec.workplace_type,
+    inputResource: rec.input_resource,
+    inputRatio: Number(rec.input_ratio ?? defaultRatios.stone),
+    input2Resource: rec.input2_resource || null,
+    input2Ratio: rec.input2_ratio !== null && rec.input2_ratio !== undefined ? Number(rec.input2_ratio) : 0,
     inputs,
     ratios,
     outputResource: rec.output_resource,
@@ -154,8 +150,7 @@ function mapLicense(lic) {
 
 /**
  * Baca data publik House Construction dari Supabase (anon SELECT).
- * Membaca stok 5 bahan baku (steel, wood, stone, house_window, sand),
- * inventaris 3 produk (small_house, nice_apartment, mansion),
+ * Membaca stok 2 bahan (stone, steel), inventaris 3 produk (small_house, nice_apartment, mansion),
  * 3 resep, 3 kuota licence, saldo company, dan 6 workplace.
  */
 export async function loadSupabasePublicHouseConstructionState() {
@@ -257,11 +252,8 @@ export async function loadSupabasePublicHouseConstructionState() {
         }
       : null,
     inventories: {
-      steel: findInv("steel"),
-      wood: findInv("wood"),
       stone: findInv("stone"),
-      house_window: findInv("house_window"),
-      sand: findInv("sand"),
+      steel: findInv("steel"),
       small_house: findInv("small_house"),
       nice_apartment: findInv("nice_apartment"),
       mansion: findInv("mansion"),
@@ -276,8 +268,7 @@ export async function loadSupabasePublicHouseConstructionState() {
 
 /**
  * Jalankan transaksi produksi atomik House Construction melalui Edge Function smooth-service.
- * Memanggil RPC production_shift (multi-input s/d 5 bahan) sesuai workplaceType:
- *   house_construction_small_house / house_construction_nice_apartment / house_construction_mansion.
+ * Memanggil RPC production_shift existing (2 bahan: stone + steel).
  */
 export async function executeSupabaseHouseConstructionProductionShift(
   firebaseUser,
@@ -343,9 +334,6 @@ export async function executeSupabaseHouseConstructionProductionShift(
   };
   pushRes(r.input_resource, r.bahan_terpakai, r.sisa_bahan ?? r.stok_sesudah);
   pushRes(r.input2_resource, r.bahan2_terpakai, r.sisa_bahan2);
-  pushRes(r.input3_resource, r.bahan3_terpakai, r.sisa_bahan3);
-  pushRes(r.input4_resource, r.bahan4_terpakai, r.sisa_bahan4);
-  pushRes(r.input5_resource, r.bahan5_terpakai, r.sisa_bahan5);
 
   const mapped = {
     shiftId: r.shift_id,
