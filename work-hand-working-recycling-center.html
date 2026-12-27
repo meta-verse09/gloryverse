@@ -834,9 +834,9 @@
 					</h5>
 					<div class="wc-formula-box">
 						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (SkillHandWorking &times; 0.25) + BonusNegara + BonusOrg<br>
-						<b>A. Steel:</b> <span id="rc-formula-steel">5 Metal Scraps &rarr; 1 Steel</span> &bull;
-						<b>B. Fabrics:</b> <span id="rc-formula-fabrics">7 Cloth Scraps &rarr; 1 Fabrics</span> &bull;
-						<b>C. Plastic:</b> <span id="rc-formula-plastic">10 Plastic Scraps &rarr; 1 Plastic</span>
+						<b>A. Steel:</b> <span id="rc-formula-steel">0.5 Metal Scraps &rarr; 1 Steel</span> &bull;
+						<b>B. Fabrics:</b> <span id="rc-formula-fabrics">0.7 Cloth Scraps &rarr; 1 Fabrics</span> &bull;
+						<b>C. Plastic:</b> <span id="rc-formula-plastic">1 Plastic Scraps &rarr; 1 Plastic</span>
 					</div>
 					<div class="wc-calc-grid">
 						<div class="wc-metric-chip"><span>Energy</span><b id="rc-m-energy">...</b></div>
@@ -861,8 +861,7 @@
 					</div>
 					<div class="small" style="color: #64748b; margin-top: 7px;">
 						<b>Data asli dari Supabase Postgres</b> (transaksi <code>Kerja</code> lewat Edge Function <code>smooth-service</code> &rarr; RPC <code>production_shift</code> sesuai <code>workplace_type</code>).<br>
-						<span style="color:#64748b;">Referensi <code>documentation.html</code> (rasio aktif = 1/10 karena &gt; 2): <b>Steel</b> (Storage 100, Metal Scraps 50.0, Elec 2.0, Water 1.0, 0.8j, lic 300) &bull; <b>Fabrics</b> (Storage 50, Cloth Scraps 70.0, Elec 3.0, Water 2.0, 1.0j, lic 300) &bull; <b>Plastic</b> (Storage 50, Plastic Scraps 100.0, Elec 14.0, Water 6.0, 2.0j, lic 300).</span><br>
-						<span style="color:#b45309;"><b>Catatan stok uji coba:</b> Dengan stok awal 100 per bahan dan rasio 5 / 7 / 10, 1 shift penuh (PROD 45–100) membutuhkan 225–1000 scraps sehingga RPC akan menolak karena stok kurang sampai stok scraps ditambah atau rasio disesuaikan ke 1/100.</span>
+						<span style="color:#64748b;">Referensi <code>documentation.html</code> (rasio aktif = 1/100 setelah perbaikan): <b>Steel</b> (Storage 100, Metal Scraps 50.0, Elec 2.0, Water 1.0, 0.8j, lic 300) &bull; <b>Fabrics</b> (Storage 50, Cloth Scraps 70.0, Elec 3.0, Water 2.0, 1.0j, lic 300) &bull; <b>Plastic</b> (Storage 50, Plastic Scraps 100.0, Elec 14.0, Water 6.0, 2.0j, lic 300).</span>
 					</div>
 				</div>
 
@@ -1135,11 +1134,11 @@ const rcState = {
 	fabricsQuotaTotal: 500,
 	plasticQuota: null,
 	plasticQuotaTotal: 500,
-	steelInputRatio: 5,
+	steelInputRatio: 0.5,
 	steelOutputRatio: 1,
-	fabricsInputRatio: 7,
+	fabricsInputRatio: 0.7,
 	fabricsOutputRatio: 1,
-	plasticInputRatio: 10,
+	plasticInputRatio: 1,
 	plasticOutputRatio: 1,
 	companyBalance: null,
 	shiftsTodayCount: null,
@@ -1482,11 +1481,11 @@ function applyPublicSnapshot(state) {
 	rcState.plasticQuota = state.products?.plastic?.license ? Number(state.products.plastic.license.quotaRemaining ?? 0) : 0;
 	rcState.plasticQuotaTotal = state.products?.plastic?.license ? Number(state.products.plastic.license.quotaTotal ?? 500) : 500;
 
-	rcState.steelInputRatio = Number(state.products?.steel?.recipe?.inputRatio ?? 5);
+	rcState.steelInputRatio = Number(state.products?.steel?.recipe?.inputRatio ?? 0.5);
 	rcState.steelOutputRatio = Number(state.products?.steel?.recipe?.outputRatio ?? 1);
-	rcState.fabricsInputRatio = Number(state.products?.fabrics?.recipe?.inputRatio ?? 7);
+	rcState.fabricsInputRatio = Number(state.products?.fabrics?.recipe?.inputRatio ?? 0.7);
 	rcState.fabricsOutputRatio = Number(state.products?.fabrics?.recipe?.outputRatio ?? 1);
-	rcState.plasticInputRatio = Number(state.products?.plastic?.recipe?.inputRatio ?? 10);
+	rcState.plasticInputRatio = Number(state.products?.plastic?.recipe?.inputRatio ?? 1);
 	rcState.plasticOutputRatio = Number(state.products?.plastic?.recipe?.outputRatio ?? 1);
 
 	rcState.companyBalance = state.company ? Number(state.company.balanceGold ?? 0) : null;

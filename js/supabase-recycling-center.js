@@ -10,10 +10,10 @@
  *   - Authorization: Bearer <publishable key Supabase>
  *   - x-firebase-token: <Firebase ID token pemain>
  *
- * Tiga produk terpisah di satu company (comp_rc_test), rasio = 1/10 dari documentation.html:
- *   - recycling_center_steel:   5 metal_scraps   -> 1 steel
- *   - recycling_center_fabrics: 7 cloth_scraps   -> 1 fabrics
- *   - recycling_center_plastic: 10 plastic_scraps -> 1 plastic
+ * Tiga produk terpisah di satu company (comp_rc_test), rasio = 1/100 dari documentation.html:
+ *   - recycling_center_steel:   0.5 metal_scraps -> 1 steel
+ *   - recycling_center_fabrics: 0.7 cloth_scraps -> 1 fabrics
+ *   - recycling_center_plastic: 1.0 plastic_scraps -> 1 plastic
  */
 
 import {
@@ -41,7 +41,7 @@ export const RC_SUPABASE_IDS = Object.freeze({
       outputResource: "steel",
       label: "Steel",
       inputLabel: "Metal Scraps",
-      defaultInputRatio: 5,
+      defaultInputRatio: 0.5,
       capitalWorkplaceId: "comp_rc_test_reg_id_capital_rc_steel_1",
       regularWorkplaceId: "comp_rc_test_reg_id_bandung_rc_steel_1",
     }),
@@ -54,7 +54,7 @@ export const RC_SUPABASE_IDS = Object.freeze({
       outputResource: "fabrics",
       label: "Fabrics",
       inputLabel: "Cloth Scraps",
-      defaultInputRatio: 7,
+      defaultInputRatio: 0.7,
       capitalWorkplaceId: "comp_rc_test_reg_id_capital_rc_fabrics_1",
       regularWorkplaceId: "comp_rc_test_reg_id_bandung_rc_fabrics_1",
     }),
@@ -67,7 +67,7 @@ export const RC_SUPABASE_IDS = Object.freeze({
       outputResource: "plastic",
       label: "Plastic",
       inputLabel: "Plastic Scraps",
-      defaultInputRatio: 10,
+      defaultInputRatio: 1,
       capitalWorkplaceId: "comp_rc_test_reg_id_capital_rc_plastic_1",
       regularWorkplaceId: "comp_rc_test_reg_id_bandung_rc_plastic_1",
     }),
