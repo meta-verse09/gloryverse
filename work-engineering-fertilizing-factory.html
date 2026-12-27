@@ -242,15 +242,15 @@
 		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
 			color: var(--foe-gold) !important; background: rgba(228, 190, 91, 0.14) !important; border-bottom-color: var(--foe-gold) !important;
 		}
-		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdoff-menu,
-		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdoff-menu { display: block; }
-		body.foe-desktop .foe-hud-top .topnav .dropdoff-menu {
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
 			background: rgba(10, 22, 19, 0.92); border: 1px solid var(--foe-gold-border);
 			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 		}
-		body.foe-desktop .foe-hud-top .topnav .dropdoff-menu li a { color: #f3eedd; }
-		body.foe-desktop .foe-hud-top .topnav .dropdoff-menu li a:hover { background: rgba(228, 190, 91, 0.18); color: var(--foe-gold); }
-		body.foe-desktop .foe-hud-top .topnav .dropdoff-menu .divider { background: var(--foe-gold-soft); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover { background: rgba(228, 190, 91, 0.18); color: var(--foe-gold); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
 
 		/* FLOATING LEFT SIDEBAR */
 		body.foe-desktop .foe-hero .leftbar {
@@ -665,7 +665,7 @@
 						<ul class="nav topnav-nav">
 							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
 							<li class="active"><a>Activities <span class="caret"></span></a>
-								<ul class="dropdoff-menu">
+								<ul class="dropdown-menu">
 									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
 									<li class="divider"></li>
 									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
@@ -673,7 +673,7 @@
 								</ul>
 							</li>
 							<li><a>Markets <span class="caret"></span></a>
-								<ul class="dropdoff-menu">
+								<ul class="dropdown-menu">
 									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
 									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
 									<li class="divider"></li>
@@ -681,14 +681,14 @@
 								</ul>
 							</li>
 							<li><a>Rankings <span class="caret"></span></a>
-								<ul class="dropdoff-menu">
+								<ul class="dropdown-menu">
 									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
 									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
 									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
 								</ul>
 							</li>
 							<li><a>Community <span class="caret"></span></a>
-								<ul class="dropdoff-menu">
+								<ul class="dropdown-menu">
 									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
 									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
 									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
@@ -1044,7 +1044,7 @@ document.getElementById("btn-manual-refresh").addEventListener("click", function
 	for (var i = 0; i < navItems.length; i++) {
 		(function(li) {
 			var trigger = li.querySelector(":scope > a");
-			var menu = li.querySelector(":scope > .dropdoff-menu");
+			var menu = li.querySelector(":scope > .dropdown-menu");
 			if (!trigger || !menu) return;
 			trigger.addEventListener("click", function(e) {
 				if (!trigger.getAttribute("href")) {
