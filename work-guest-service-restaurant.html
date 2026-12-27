@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=1280">
+	<title>Glory Verse - Restaurant (Guest Service)</title>
+	<meta name="description" content="Glory Verse - Produksi Restaurant (Coffee, Breakfast, Snack, Lunch, Dinner) di kategori Guest Service">
+	<meta name="copyright" content="Glory Verse">
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
+	<link rel="apple-touch-icon" href="/img/favicon.png">
+	<meta name="theme-color" content="#0b1e3a">
+
+	<!-- Google Fonts -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
+
+	<!-- Core Stylesheets -->
+	<link rel="stylesheet" href="/dashboard.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="/js/base.js"></script>
+
+	<style>
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
+		}
+
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
+		}
+
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+		}
+
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .row { display: flex !important; flex-wrap: nowrap !important; margin: 0 -8px; }
+		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
+		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
+
+		/* FULL 1280px RESTAURANT HERO BANNER */
+		.foe-hero {
+			position: relative;
+			width: 1280px;
+			min-width: 1280px;
+			height: 720px;
+			margin: 0;
+			padding: 0;
+			background: #0d1917;
+			overflow: visible;
+		}
+
+		.zoom-map-stage {
+			position: relative;
+			width: 1280px;
+			height: 720px;
+			overflow: hidden;
+			background-color: #10211d;
+			background-image: url("/assets/restaurant-bg.webp");
+			background-repeat: no-repeat;
+			background-size: cover;
+			background-position: center center;
+		}
+		.zoom-map-scrim {
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			pointer-events: none;
+			background: linear-gradient(to top, rgba(10, 22, 19, 0.56) 0%, rgba(10, 22, 19, 0.08) 38%, rgba(10, 22, 19, 0.14) 100%);
+		}
+
+		/* Weather & Day/Night Layer */
+		.dash-map-tint { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: background-color 0.6s ease; }
+		.dash-map-fog { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; transition: background-color 0.6s ease; }
+		.dash-map-fog.is-foggy { background: rgba(226, 232, 240, 0.28); }
+		.dash-map-particles { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+		.dash-rain-drop {
+			position: absolute; top: -18px; width: 1.5px; height: 15px; border-radius: 2px;
+			background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.85));
+			animation: dashRainFall linear infinite;
+		}
+		.dash-snow-flake {
+			position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%;
+			background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
+			animation: dashSnowFall linear infinite;
+		}
+		@keyframes dashRainFall {
+			0% { top: -8%; transform: translate3d(0, 0, 0) rotate(12deg); opacity: 0; }
+			15% { opacity: 0.9; }
+			85% { opacity: 0.85; }
+			100% { top: 106%; transform: translate3d(-24px, 0, 0) rotate(12deg); opacity: 0; }
+		}
+		@keyframes dashSnowFall {
+			0% { top: -6%; transform: translate3d(0, 0, 0); opacity: 0; }
+			15% { opacity: 0.92; }
+			50% { transform: translate3d(12px, 0, 0); }
+			100% { top: 106%; transform: translate3d(-10px, 0, 0); opacity: 0; }
+		}
+
+		.dash-weather-badge {
+			position: absolute;
+			top: 112px;
+			left: 244px;
+			z-index: 6;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 8px;
+			background: var(--foe-bg);
+			border: 1px solid var(--foe-gold-border);
+			color: var(--foe-text);
+			font-size: 12px;
+			font-weight: 600;
+			line-height: 1.2;
+			backdrop-filter: blur(6px);
+			-webkit-backdrop-filter: blur(6px);
+			pointer-events: none;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+		}
+		.dash-weather-badge i { color: var(--foe-gold); font-size: 13px; }
+
+		/* Floating Hero Region Caption */
+		.zoom-hero-caption {
+			position: absolute;
+			bottom: 24px;
+			left: 250px;
+			z-index: 6;
+			display: inline-flex;
+			align-items: center;
+			gap: 14px;
+			padding: 12px 18px;
+			border-radius: 10px;
+			background: rgba(11, 26, 22, 0.72);
+			border: 1px solid var(--foe-gold-border);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+			color: #f8f5ec;
+		}
+		.zoom-hero-caption .cap-icon {
+			width: 44px;
+			height: 44px;
+			border-radius: 8px;
+			background: rgba(228, 190, 91, 0.18);
+			border: 1px solid var(--foe-gold-border);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--foe-gold);
+			font-size: 19px;
+		}
+		.zoom-hero-caption h1 {
+			margin: 0 0 2px;
+			font-family: "Roboto Slab", serif;
+			font-size: 20px;
+			font-weight: 700;
+			color: #f8f5ec;
+			line-height: 1.2;
+		}
+		.zoom-hero-caption .cap-sub {
+			font-size: 12px;
+			color: #e4be5b;
+			font-weight: 600;
+		}
+
+		/* FLOATING HUD TOPBAR & MENU */
+		.foe-hud-top {
+			position: absolute; top: 10px; left: 12px; right: 12px; z-index: 25;
+			display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+		}
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important; min-width: 0 !important; max-width: none !important;
+			display: flex !important; flex-direction: row !important;
+			align-items: center !important; justify-content: space-between !important;
+			flex-wrap: nowrap !important; gap: 12px; padding: 0 !important;
+		}
+		body.foe-desktop .foe-hud-top .brand img { max-height: 36px; width: auto; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
+		body.foe-desktop .foe-hud-top .game-head .pull-right { float: none !important; flex-wrap: nowrap !important; gap: 10px !important; }
+		body.foe-desktop .foe-hud-top .game-head .label-light { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(228, 190, 91, 0.35); color: #fff6d9; }
+		body.foe-desktop .foe-hud-top .game-head .form-control {
+			background: rgba(7, 18, 15, 0.65); border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec; padding: 5px 10px; font-size: 12px; height: 30px; border-radius: 6px;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder { color: rgba(235, 226, 200, 0.72); }
+
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto; position: static !important;
+			background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 9px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+		}
+		body.foe-desktop .foe-hud-top .topnav .container { width: 100% !important; min-width: 0 !important; max-width: none !important; padding: 0 8px !important; }
+		body.foe-desktop .foe-hud-top .topnav-nav { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 2px; }
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important; padding: 8px 13px !important; font-size: 11.5px !important; font-weight: 700;
+			letter-spacing: 0.45px; border-bottom: 2px solid transparent; border-radius: 6px; white-space: nowrap;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
+			color: var(--foe-gold) !important; background: rgba(228, 190, 91, 0.14) !important; border-bottom-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
+			background: rgba(10, 22, 19, 0.92); border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover { background: rgba(228, 190, 91, 0.18); color: var(--foe-gold); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
+
+		/* FLOATING LEFT SIDEBAR */
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute; top: 108px; left: 12px; width: 222px !important; z-index: 20;
+			float: none !important; margin: 0 !important; padding: 10px 10px !important;
+			background: var(--foe-bg) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
+			color: var(--foe-text) !important; font-size: 11px; line-height: 1.35;
+		}
+		body.foe-desktop .foe-hero .leftbar #player-username { color: var(--foe-gold) !important; font-size: 12.5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
+		body.foe-desktop .foe-hero .leftbar #player-avatar { border-color: var(--foe-gold-border) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+		body.foe-desktop .foe-hero .leftbar .small,
+		body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
+		body.foe-desktop .foe-hero .leftbar .progress { background: rgba(255, 255, 255, 0.16); border-color: rgba(228, 190, 91, 0.35); margin-bottom: 6px; height: 5px; }
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 7px 0 !important; padding: 6px 8px !important;
+			background: rgba(6, 15, 13, 0.52) !important; border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px; color: #f8f5ec;
+		}
+		body.foe-desktop .foe-hero .leftbar .well > div { border-bottom-color: rgba(228, 190, 91, 0.22) !important; padding: 2px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .well b { color: var(--foe-gold); }
+		body.foe-desktop .foe-hero .leftbar .list-group { margin: 7px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item {
+			background: rgba(6, 15, 13, 0.48) !important; border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px; padding: 5px 8px !important; margin-bottom: 3px;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f8f5ec !important; font-size: 11px; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active { background: rgba(228, 190, 91, 0.22) !important; border-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active a { color: var(--foe-gold) !important; font-weight: 700; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover { background: rgba(228, 190, 91, 0.18) !important; border-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a { color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar { margin-top: 7px !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well { background: rgba(253, 245, 223, 0.94) !important; color: #5c3a06 !important; padding: 6px 8px !important; }
+
+		/* Refresh Notice Bar */
+		body.foe-desktop .refresh-notice-bar {
+			width: 1280px; background: #0f1f1c; border-top: 2px solid var(--foe-gold-border); border-bottom: 1px solid #d5dbe3;
+			padding: 7px 18px; color: #e9e4d3; font-size: 12px; flex-wrap: nowrap;
+		}
+		body.foe-desktop .refresh-notice-bar b { color: var(--foe-gold); }
+		body.foe-desktop .refresh-notice-bar .btn-default { background: rgba(255, 255, 255, 0.12); color: #f8f5ec; border-color: rgba(228, 190, 91, 0.45); }
+
+		/* Below-map Content */
+		.work-below-sections { width: 1280px; padding: 18px 18px 20px; background: #f4f5f8; }
+		body.foe-desktop .work-below-sections .main {
+			float: none !important; width: 100% !important; margin: 0 !important; padding: 18px !important;
+			background: #ffffff; border: 1px solid #dddedf; border-radius: 8px;
+		}
+
+		.gv-breadcrumb {
+			display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #64748b;
+			margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+		}
+		.gv-breadcrumb a { color: var(--accent, #2e6da4); text-decoration: none; font-weight: 600; }
+		.gv-breadcrumb a:hover { text-decoration: underline; }
+		.gv-breadcrumb .sep { color: #94a3b8; font-size: 11px; }
+		.gv-breadcrumb .current { color: #0f172a; font-weight: 700; }
+
+		.sub-header-bar {
+			display: flex; align-items: center; justify-content: space-between; gap: 16px;
+			margin-bottom: 16px;
+		}
+		.sub-title-group h2 {
+			margin: 0 0 4px; font-family: "Roboto Slab", serif; font-size: 20px; color: #0f172a;
+			display: flex; align-items: center; gap: 10px;
+		}
+		.sub-title-group .resource-badge {
+			display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+			padding: 3px 10px; border-radius: 6px; background: #fef7e0; border: 1px solid #e4be5b; color: #7c5607;
+		}
+
+		.job-employer-cell { display: flex; align-items: center; gap: 10px; }
+		.job-employer-avatar { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); object-fit: cover; }
+
+		.sub-actions-bar {
+			display: flex; justify-content: space-between; align-items: center; gap: 10px;
+			margin-top: 14px; padding: 12px 14px;
+			background: #fafbfc; border: 1px solid var(--border); border-radius: 6px;
+		}
+
+		/* Bottom Floating Action Bar (House Construction caption + controls) */
+		.wc-hud-bottom {
+			position: absolute;
+			bottom: 14px;
+			left: 244px;
+			right: 16px;
+			z-index: 8;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			pointer-events: none;
+		}
+		.wc-hud-bottom > * { pointer-events: auto; }
+		.zoom-hero-caption {
+			position: static !important;
+			flex-shrink: 0;
+			padding: 10px 14px !important;
+		}
+		.wc-control-bar {
+			flex: 1;
+			max-width: 720px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 10px 14px;
+			border-radius: 10px;
+			background: rgba(11, 26, 22, 0.78);
+			border: 1px solid var(--foe-gold-border);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+			color: #f8f5ec;
+		}
+		.wc-mode-switch {
+			display: inline-flex;
+			border: 1px solid rgba(228, 190, 91, 0.48);
+			border-radius: 7px;
+			overflow: hidden;
+			background: rgba(7, 17, 14, 0.65);
+			flex-shrink: 0;
+		}
+		.wc-mode-btn {
+			background: transparent;
+			border: 0;
+			color: #e6dec8;
+			font-size: 11px;
+			font-weight: 700;
+			padding: 6px 10px;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: background-color 0.15s ease, color 0.15s ease;
+		}
+		.wc-mode-btn.is-active {
+			background: #e4be5b;
+			color: #16241f;
+		}
+		.wc-hud-meter {
+			flex: 1;
+			min-width: 190px;
+		}
+		.wc-hud-meter-top {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 11px;
+			margin-bottom: 4px;
+			color: #efe9d6;
+		}
+		.wc-hud-meter-top b { color: #f7d97e; }
+		.wc-progress-track {
+			height: 8px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			overflow: hidden;
+		}
+		.wc-progress-fill {
+			height: 100%;
+			width: 100%;
+			border-radius: 999px;
+			background: linear-gradient(90deg, #16a34a, #84cc16);
+			transition: width 0.25s ease, background 0.25s ease;
+		}
+		.wc-progress-fill.is-mid {
+			background: linear-gradient(90deg, #d97706, #eab308);
+		}
+		.wc-progress-fill.is-low {
+			background: linear-gradient(90deg, #b91c1c, #ef4444);
+		}
+		.wc-hud-actions {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.wc-btn-chop {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 7px 14px;
+			border-radius: 7px;
+			border: 1px solid #f5d477;
+			background: linear-gradient(180deg, #f3c446 0%, #d49419 100%);
+			color: #1f1705;
+			font-family: "Roboto Slab", serif;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+			white-space: nowrap;
+		}
+		.wc-btn-chop:hover:not(:disabled) { filter: brightness(1.06); }
+		.wc-btn-chop:disabled {
+			opacity: 0.52;
+			cursor: not-allowed;
+			filter: grayscale(0.45);
+		}
+		.wc-energy-hint {
+			font-size: 10px;
+			color: #d6ceb6;
+			white-space: nowrap;
+		}
+		.wc-energy-hint.is-low { color: #fca5a5; font-weight: 700; }
+
+		/* Productivity Calculation Card below hero */
+		.wc-calc-panel {
+			display: grid;
+			grid-template-columns: 1.25fr 1.2fr;
+			gap: 14px;
+			margin-bottom: 16px;
+		}
+		.wc-calc-card {
+			background: #f8fafc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 13px 16px;
+		}
+		.wc-calc-card h5 {
+			margin: 0 0 8px;
+			font-family: "Roboto Slab", serif;
+			font-size: 13.5px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+		.wc-formula-box {
+			background: #ffffff;
+			border: 1px dashed #cbd5e1;
+			border-radius: 6px;
+			padding: 6px 10px;
+			font-family: monospace;
+			font-size: 11px;
+			color: #1e293b;
+			margin-bottom: 6px;
+			line-height: 1.45;
+		}
+		.wc-calc-grid {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 6px;
+			margin-top: 8px;
+		}
+		.wc-metric-chip {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 6px;
+			padding: 6px 6px;
+			text-align: center;
+		}
+		.wc-metric-chip.is-base {
+			background: #fef9e7;
+			border-color: #e4be5b;
+		}
+		.wc-metric-chip span {
+			display: block;
+			font-size: 9.5px;
+			color: #64748b;
+			margin-bottom: 2px;
+			white-space: nowrap;
+		}
+		.wc-metric-chip b {
+			font-size: 12px;
+			color: #0f172a;
+			white-space: nowrap;
+		}
+		.wc-stock-box {
+			border-radius: 6px;
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			padding: 8px 10px;
+			margin-bottom: 8px;
+			font-size: 11.5px;
+		}
+		.wc-stock-box.is-active {
+			background: #fef9e7;
+			border-color: #e4be5b;
+		}
+		.wc-stock-box:last-of-type { margin-bottom: 0; }
+		.wc-stock-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding-bottom: 4px;
+			margin-bottom: 4px;
+			border-bottom: 1px dashed #cbd5e1;
+			color: #0f172a;
+		}
+		.wc-stock-line {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			color: #334155;
+			padding: 1.5px 0;
+		}
+		.wc-stock-line b { color: #0f172a; }
+		.wc-stock-line.is-empty b { color: #b91c1c; }
+
+		.ad-wrap { width: 1280px; padding: 0 18px; background: #f4f5f8; text-align: center; }
+		body.foe-desktop .footer { width: 1280px; min-width: 1280px; margin-top: 0 !important; padding: 20px 18px; }
+			.hc-triple-btns { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+		.hc-triple-btns .wc-btn-chop { padding: 7px 8px; font-size: 10.5px; white-space: nowrap; }
+		.hc-btn-apt { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%) !important; border-color: #38bdf8 !important; color: #f8fafc !important; }
+		.hc-btn-mansion { background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%) !important; border-color: #a78bfa !important; color: #f8fafc !important; }
+		.hc-btn-apt:hover:not(:disabled), .hc-btn-mansion:hover:not(:disabled) { filter: brightness(1.06); }
+		.hc-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+		@media (max-width: 1000px) { .hc-preview-grid { grid-template-columns: 1fr; } }
+		.hc-preview-grid .wc-stock-box { margin-bottom: 0; padding: 7px 8px; font-size: 11px; }
+		.ph-select { background: rgba(7, 17, 14, 0.78); color: #f8f5ec; border: 1px solid rgba(228, 190, 91, 0.55); border-radius: 7px; padding: 6px 8px; font-size: 11px; font-weight: 700; outline: none; max-width: 152px; }
+		.ph-preview-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+		.ph-preview-grid .wc-stock-box { margin-bottom: 0; padding: 7px 8px; font-size: 11px; }
+		.ph-preview-grid .wc-stock-box.ph-span-2 { grid-column: span 2; }
+	</style>
+</head>
+
+<body class="foe-desktop">
+<div class="viewport">
+<div class="page">
+<div class="contents">
+
+	<!-- HERO BANNER FROM assets/restaurant-bg.webp -->
+	<div class="foe-hero">
+		<div class="zoom-map-stage" aria-label="Kawasan Restaurant (Guest Service)">
+			<div class="zoom-map-scrim"></div>
+			<div id="dash-map-tint" class="dash-map-tint"></div>
+			<div id="dash-map-fog" class="dash-map-fog"></div>
+			<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
+
+			<div id="dash-weather-badge" class="dash-weather-badge">
+				<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
+				<span id="dash-weather-text">Memuat cuaca...</span>
+			</div>
+
+			<!-- Bottom Floating Caption + Restaurant Control Bar -->
+			<div class="wc-hud-bottom">
+				<div class="zoom-hero-caption">
+					<div class="cap-icon"><i class="fa-solid fa-utensils"></i></div>
+					<div>
+						<h1>Restaurant</h1>
+						<div class="cap-sub">Guest Service &bull; 5 Produk (Kopi &amp; Makanan)</div>
+					</div>
+				</div>
+
+				<div class="wc-control-bar" style="max-width:740px;">
+					<div class="wc-mode-switch" role="group" aria-label="Pilih lokasi restaurant">
+						<button type="button" class="wc-mode-btn is-active" id="rs-mode-capital" data-rs-mode="capital">Capital</button>
+						<button type="button" class="wc-mode-btn" id="rs-mode-region" data-rs-mode="region">Bandung</button>
+					</div>
+
+					<div class="wc-hud-meter">
+						<div class="wc-hud-meter-top">
+							<span>Stok Bahan: <b id="rs-hud-stock">-</b> &bull; (<span id="rs-hud-prod">-</span>)</span>
+							<span id="rs-hud-status">Memuat stok...</span>
+						</div>
+						<div class="wc-progress-track">
+							<div id="rs-hud-progress" class="wc-progress-fill" style="width: 0%;"></div>
+						</div>
+					</div>
+
+					<div class="wc-hud-actions">
+						<div class="hc-triple-btns">
+							<select id="rs-product-select" class="ph-select" aria-label="Pilih produk Restaurant">
+								<option value="coffee">Coffee</option>
+								<option value="breakfast">Breakfast</option>
+								<option value="snack">Snack</option>
+								<option value="lunch">Lunch</option>
+								<option value="dinner">Dinner</option>
+							</select>
+							<button type="button" id="rs-btn-work" class="wc-btn-chop" disabled>
+								<i class="fa-solid fa-utensils"></i> Kerja
+							</button>
+						</div>
+						<span id="rs-energy-hint" class="wc-energy-hint">Min. Energy 40%</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU -->
+		<div class="foe-hud-top">
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<div style="text-align: right;">
+							<span class="label label-light" title="Waktu Resmi Server (London / GMT)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+						<div style="min-width: 200px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
+							</form>
+						</div>
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+							<li class="active"><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+								</ul>
+							</li>
+							<li><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+								</ul>
+							</li>
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<!-- FLOATING LEFT SIDEBAR -->
+		<div class="leftbar">
+			<div style="position: relative; padding-left: 56px; min-height: 48px; margin-bottom: 8px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="46" height="46" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 12.5px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Energy:</b></span><span id="stat-energy-val" style="font-weight: 700;">...</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Health:</b></span><span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>XP Level:</b></span><span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
+
+			<div class="text-center" style="margin: 6px 0;">
+				<span class="label label-light" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
+			</div>
+
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span><b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span><b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span><b><span id="stat-gold">...</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span><b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Dashboard</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
+				<li class="list-group-item"><a href="/work-gathering.html"><i class="fa-solid fa-cubes-stacked" style="margin-right: 6px;"></i> Gathering</a></li>
+				<li class="list-group-item"><a href="/work-hand-working.html"><i class="fa-solid fa-hands" style="margin-right: 6px;"></i> Hand Working</a></li>
+				<li class="list-group-item"><a href="/work-extraction.html"><i class="fa-solid fa-gem" style="margin-right: 6px;"></i> Extraction</a></li>
+				<li class="list-group-item active"><a href="/work-guest-service.html"><i class="fa-solid fa-bell-concierge" style="margin-right: 6px;"></i> Guest Service</a></li>
+				<li class="list-group-item"><a href="/my_companies.html"><i class="fa-solid fa-building" style="margin-right: 6px;"></i> Perusahaan Saya</a></li>
+				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-boxes-stacked" style="margin-right: 6px;"></i> Inventaris Barang</a></li>
+			</ul>
+
+			<div style="display: flex; gap: 5px; margin-bottom: 6px;">
+				<a class="btn btn-success btn-sm btn-block" href="/topup.html" style="padding: 4px 6px;"><i class="fa-solid fa-download"></i> Invest</a>
+				<a class="btn btn-danger btn-sm btn-block" href="/withdraw.html" style="padding: 4px 6px;"><i class="fa-solid fa-upload"></i> Withdraw</a>
+			</div>
+
+			<div id="auth-prompt-sidebar"></div>
+		</div>
+	</div>
+
+	
+
+	<!-- REFRESH NOTICE BAR -->
+	<div class="refresh-notice-bar">
+		<div>
+			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
+			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Data stabil &amp; tidak berkedip.</span>
+		</div>
+		<div>
+			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
+				<i class="fa-solid fa-arrows-rotate"></i> Refresh Halaman (F5)
+			</button>
+			<span id="firebase-connection-status" class="label label-light" style="margin-left: 6px; background: #e2e8f0; color: #475569;">
+				Menghubungkan ke Firebase...
+			</span>
+		</div>
+	</div>
+
+	<!-- BELOW HERO: BREADCRUMB, RECIPE & RESTAURANT PRODUCTION TABLE -->
+	<div class="work-below-sections">
+		<div class="main">
+			<nav class="gv-breadcrumb" aria-label="Breadcrumb">
+				<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<a href="/workplaces.html">Work</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<a href="/work-guest-service.html">Guest Service</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<span class="current">Restaurant</span>
+			</nav>
+
+			<div class="sub-header-bar">
+				<div class="sub-title-group">
+					<h2>
+						<i class="fa-solid fa-utensils" style="color: var(--accent);"></i>
+						Restaurant
+						<span class="resource-badge"><i class="fa-solid fa-repeat"></i> 5 Produk (Coffee, Breakfast, Snack, Lunch, Dinner)</span>
+					</h2>
+					<div class="small" style="color: #64748b;">
+						Stok 6 bahan (<b>Coffee Beans</b>, <b>Meat</b>, <b>Bread</b>, <b>Bacon</b>, <b>Vegetables</b>, <b>Cheese</b>), inventaris 5 produk, semua kuota licence, dan saldo company dibaca langsung dari <b>Supabase Postgres</b> (pola Pharmacy / <code>production_shift</code>). Login tetap Firebase Google Auth.
+					</div>
+				</div>
+				<div style="white-space: nowrap;">
+					<span id="jobs-count-badge" class="label label-info" style="font-size: 12px; padding: 5px 10px;">Memuat lowongan...</span>
+				</div>
+			</div>
+
+			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-27-supabase-25</div>
+			<div id="rs-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
+
+			<!-- Productivity & 5-Product Restaurant Panel -->
+			<div class="wc-calc-panel" id="rs-calc-panel">
+				<div class="wc-calc-card">
+					<h5>
+						<span><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Produktivitas Pemain &amp; Resep Restaurant</span>
+						<span class="label label-success" id="rs-calc-prod-badge" style="font-size: 11.5px;">PROD: -</span>
+					</h5>
+					<div class="wc-formula-box">
+						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (Skill &times; 0.25) + BonusNegara + BonusOrg<br>
+						<b>A. Coffee:</b> <span id="rs-formula-coffee">0.04 Coffee Beans &rarr; 1 Coffee</span><br>
+						<b>B. Breakfast:</b> <span id="rs-formula-breakfast">0.4 Bread + 0.2 Bacon &rarr; 1 Breakfast</span> (Vegetables 0.1 ref)<br>
+						<b>C. Snack:</b> <span id="rs-formula-snack">0.1 Bread + 0.1 Cheese &rarr; 1 Snack</span><br>
+						<b>D. Lunch:</b> <span id="rs-formula-lunch">0.2 Meat + 0.15 Vegetables &rarr; 1 Lunch</span><br>
+						<b>E. Dinner:</b> <span id="rs-formula-dinner">0.2 Meat + 0.15 Vegetables &rarr; 1 Dinner</span>
+					</div>
+					<div class="wc-calc-grid">
+						<div class="wc-metric-chip"><span>Energy</span><b id="rs-m-energy">...</b></div>
+						<div class="wc-metric-chip"><span>Economic</span><b id="rs-m-eco">...</b></div>
+						<div class="wc-metric-chip"><span>Skill</span><b id="rs-m-skill">...</b></div>
+						<div class="wc-metric-chip"><span>Bonus Negara</span><b id="rs-m-bcountry">0%</b></div>
+						<div class="wc-metric-chip"><span>Bonus Org</span><b id="rs-m-borg">0%</b></div>
+						<div class="wc-metric-chip is-base"><span>Upah</span><b>1.5 &times; 4j</b></div>
+					</div>
+					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; margin-top:8px; padding:6px 9px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; font-size:11px; color:#334155;">
+						<span>Beans: <b id="rs-inv-coffee_beans">-</b></span>
+						<span>Meat: <b id="rs-inv-meat">-</b></span>
+						<span>Bread: <b id="rs-inv-bread">-</b></span>
+						<span>Bacon: <b id="rs-inv-bacon">-</b></span>
+						<span>Veg: <b id="rs-inv-vegetables">-</b></span>
+						<span>Cheese: <b id="rs-inv-cheese">-</b></span>
+						<span>Saldo: <b id="rs-comp-bal">-</b> Gold</span>
+						<span>Shift UTC: <b id="rs-utc-shifts">-</b></span>
+					</div>
+					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; margin-top:6px; padding:6px 9px; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; font-size:11px; color:#334155;">
+						<span>Inv/Kuota Coffee: <b id="rs-comp-coffee">-</b> / <b id="rs-lic-coffee">-</b></span>
+						<span>Breakfast: <b id="rs-comp-breakfast">-</b> / <b id="rs-lic-breakfast">-</b></span>
+						<span>Snack: <b id="rs-comp-snack">-</b> / <b id="rs-lic-snack">-</b></span>
+						<span>Lunch: <b id="rs-comp-lunch">-</b> / <b id="rs-lic-lunch">-</b></span>
+						<span>Dinner: <b id="rs-comp-dinner">-</b> / <b id="rs-lic-dinner">-</b></span>
+					</div>
+					<div class="small" style="color: #64748b; margin-top: 7px; line-height: 1.48;">
+						<b>Referensi <code>documentation.html</code>:</b> Restaurant (Guest Servicing) &mdash; <i>Uses Coffee Beans (Storage 150), Meat (Storage 100), Bread (Storage 200), Bacon (Storage 200), Vegetables (Storage 200) and Cheese (Storage 200). Coffee (Storage 750) (Coffee Beans 0.04) (Electricity 0.07, Water 0.07) (0.5 work hours, license for 2500 uses). Breakfast (Storage 200) (Bread 0.4, Bacon 0.2, Vegetables 0.1) (Electricity 0.05, Water 0.05) (0.7 work hours, license for 1000 uses). Snack (Storage 200) (Bread 0.1, Cheese 0.1) (Electricity 0.05, Water 0.05) (0.2 work hours, license for 1000 uses). Lunch (Storage 200) (Meat 0.2, Vegetables 0.15) (Electricity 0.15, Water 0.15) (0.2 work hours, license for 1000 uses). Dinner (Storage 200) (Meat 0.2, Vegetables 0.15) (Electricity 0.15, Water 0.15) (0.2 work hours, license for 1000 uses).</i><br>
+						<span style="color:#92400e;">Maksimal 2 bahan dipotong RPC <code>production_shift</code> per produk: pada <b>Breakfast</b> yang dipotong adalah 2 bahan terbesar (<b>Bread 0.4</b> &amp; <b>Bacon 0.2</b>); Vegetables 0.1, Electricity &amp; Water hanya referensi. Semua rasio &le; 2 (tidak dikecilkan). Dengan stok awal 100 tiap bahan, kelima produk langsung bisa dijalankan.</span>
+					</div>
+				</div>
+
+				<div class="wc-calc-card">
+					<h5>
+						<span><i class="fa-solid fa-warehouse" style="color: #6d28d9; margin-right: 6px;"></i> Pratinjau Produksi Shift Ini</span>
+						<span class="small" style="color: #64748b; font-weight: 500;" id="rs-calc-mode-label">Lokasi: Jakarta (Capital)</span>
+					</h5>
+
+					<div class="ph-preview-grid">
+						<div class="wc-stock-box is-active" id="rs-card-coffee">
+							<div class="wc-stock-head"><b>A. Coffee</b><b id="rs-prev-coffee-yield">-</b></div>
+							<div class="wc-stock-line" id="rs-prev-coffee-in-row"><span>Beans</span><b id="rs-prev-coffee-in">-</b></div>
+							<div class="wc-stock-line"><span>Sisa kuota</span><b id="rs-prev-coffee-quota">-</b></div>
+							<div class="wc-stock-line"><span>Upah</span><b id="rs-prev-coffee-wage">-</b></div>
+						</div>
+
+						<div class="wc-stock-box" id="rs-card-breakfast">
+							<div class="wc-stock-head"><b>B. Breakfast</b><b id="rs-prev-breakfast-yield">-</b></div>
+							<div class="wc-stock-line" id="rs-prev-breakfast-in-row"><span>Bread / Bacon</span><b id="rs-prev-breakfast-in">-</b></div>
+							<div class="wc-stock-line"><span>Sisa kuota</span><b id="rs-prev-breakfast-quota">-</b></div>
+							<div class="wc-stock-line"><span>Upah</span><b id="rs-prev-breakfast-wage">-</b></div>
+						</div>
+
+						<div class="wc-stock-box" id="rs-card-snack">
+							<div class="wc-stock-head"><b>C. Snack</b><b id="rs-prev-snack-yield">-</b></div>
+							<div class="wc-stock-line" id="rs-prev-snack-in-row"><span>Bread / Cheese</span><b id="rs-prev-snack-in">-</b></div>
+							<div class="wc-stock-line"><span>Sisa kuota</span><b id="rs-prev-snack-quota">-</b></div>
+							<div class="wc-stock-line"><span>Upah</span><b id="rs-prev-snack-wage">-</b></div>
+						</div>
+
+						<div class="wc-stock-box" id="rs-card-lunch">
+							<div class="wc-stock-head"><b>D. Lunch</b><b id="rs-prev-lunch-yield">-</b></div>
+							<div class="wc-stock-line" id="rs-prev-lunch-in-row"><span>Meat / Veg</span><b id="rs-prev-lunch-in">-</b></div>
+							<div class="wc-stock-line"><span>Sisa kuota</span><b id="rs-prev-lunch-quota">-</b></div>
+							<div class="wc-stock-line"><span>Upah</span><b id="rs-prev-lunch-wage">-</b></div>
+						</div>
+
+						<div class="wc-stock-box ph-span-2" id="rs-card-dinner">
+							<div class="wc-stock-head"><b>E. Dinner</b><b id="rs-prev-dinner-yield">-</b></div>
+							<div class="wc-stock-line" id="rs-prev-dinner-in-row"><span>Meat / Veg</span><b id="rs-prev-dinner-in">-</b></div>
+							<div class="wc-stock-line"><span>Sisa kuota</span><b id="rs-prev-dinner-quota">-</b></div>
+							<div class="wc-stock-line"><span>Upah</span><b id="rs-prev-dinner-wage">-</b></div>
+						</div>
+					</div>
+
+					<div class="wc-stock-box" style="margin-top:8px;">
+						<div class="wc-stock-head">
+							<b>Ringkasan Akun &amp; Company</b>
+							<b id="rs-prev-energy-after">Energy sesudah: -</b>
+						</div>
+						<div class="wc-stock-line">
+							<span>Stok Bahan Aktif</span>
+							<b id="rs-prev-inputs">-</b>
+						</div>
+						<div class="wc-stock-line">
+							<span>Saldo Company</span>
+							<b id="rs-prev-bal">-</b>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="table-responsive">
+				<table class="table table-hover" style="background: #ffffff; border: 1px solid var(--border); border-radius: 6px; width: 100%; font-size: 12.5px;">
+					<thead>
+						<tr style="background: #fafbfc;">
+							<th>Perusahaan / Produk / Lokasi</th>
+							<th class="text-center" width="175">Stok Bahan</th>
+							<th class="text-center" width="120">Perkiraan Hasil</th>
+							<th class="text-center" width="96">Upah / Jam</th>
+							<th class="text-center" width="115">Perkiraan Upah</th>
+							<th class="text-center" width="76">Durasi</th>
+							<th class="text-center" width="160">Aksi Kerja</th>
+						</tr>
+					</thead>
+					<tbody id="subfield-jobs-body">
+						<tr>
+							<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
+								<i class="fa-solid fa-utensils" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
+								Memuat lowongan produksi <b>Restaurant</b> dari Supabase...
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="sub-actions-bar">
+				<a href="/work-guest-service.html" class="btn btn-default btn-sm">
+					<i class="fa-solid fa-arrow-left"></i> Kembali ke Guest Service
+				</a>
+				<a href="/workplaces.html" class="btn btn-warning-bvl btn-sm">
+					<i class="fa-solid fa-briefcase"></i> Lihat Semua Lowongan
+				</a>
+			</div>
+		</div>
+	</div>
+
+</div><!-- end .contents -->
+
+<!-- AD CONTAINER -->
+<div class="ad-wrap">
+	<script async="async" data-cfasync="false" src="https://bauval.org/21/155237578e6f84c2a6d93ea22b88ea6d"></script>
+	<div id="container-155237578e6f84c2a6d93ea22b88ea6d"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="copyright">
+					Copyright &copy; 2026 Glory Verse. Seluruh hak cipta dilindungi.<br>
+					<a href="/privacy_policy.html">Kebijakan Privasi</a> | <a href="/tos.html">Syarat &amp; Ketentuan</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+</div><!-- end .page -->
+</div><!-- end .viewport -->
+
+<script>
+var _lastMapEnvKey = "";
+function updateMapEnvironment(now) {
+	var tintEl = document.getElementById("dash-map-tint");
+	var fogEl = document.getElementById("dash-map-fog");
+	var particlesEl = document.getElementById("dash-map-particles");
+	var badgeText = document.getElementById("dash-weather-text");
+	var badgeIcon = document.getElementById("dash-weather-icon");
+	if (!tintEl || !badgeText || !badgeIcon) return;
+
+	var y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate(), h = now.getUTCHours();
+	var envKey = y + "-" + m + "-" + d + "-" + h;
+	if (envKey === _lastMapEnvKey) return;
+	_lastMapEnvKey = envKey;
+
+	var isNight = (h >= 19 || h < 5);
+	var isTwilight = (h >= 5 && h < 7) || (h >= 17 && h < 19);
+	if (isNight) tintEl.style.backgroundColor = "rgba(11, 25, 60, 0.44)";
+	else if (isTwilight) tintEl.style.backgroundColor = "rgba(234, 138, 60, 0.24)";
+	else tintEl.style.backgroundColor = "transparent";
+
+	var season = "autumn", seasonLabel = "Musim Gugur";
+	if (m === 11 || m === 0 || m === 1) { season = "winter"; seasonLabel = "Musim Dingin"; }
+	else if (m >= 2 && m <= 4) { season = "spring"; seasonLabel = "Musim Semi"; }
+	else if (m >= 5 && m <= 7) { season = "summer"; seasonLabel = "Musim Panas"; }
+
+	var seed = ((y * 10000 + (m + 1) * 100 + d) * 31 + h) >>> 0;
+	var roll = ((Math.imul(seed, 2654435761) >>> 0) % 100);
+	var weather = "cerah";
+	if (season === "winter") { if (roll < 35) weather = "salju ringan"; else if (roll < 55) weather = "kabut"; else if (roll < 70) weather = "hujan"; }
+	else if (season === "spring") { if (roll < 30) weather = "hujan"; else if (roll < 45) weather = "kabut"; }
+	else if (season === "summer") { if (roll < 15) weather = "hujan"; else if (roll < 25) weather = "kabut"; }
+	else { if (roll < 30) weather = "hujan"; else if (roll < 55) weather = "kabut"; }
+
+	var iconClass = isNight ? "fa-solid fa-moon" : "fa-solid fa-sun";
+	if (weather === "hujan") iconClass = "fa-solid fa-cloud-rain";
+	else if (weather === "salju ringan") iconClass = "fa-regular fa-snowflake";
+	else if (weather === "kabut") iconClass = "fa-solid fa-smog";
+
+	badgeIcon.className = iconClass;
+	badgeText.textContent = seasonLabel + " • " + weather;
+	if (fogEl) fogEl.classList.toggle("is-foggy", weather === "kabut");
+
+	if (particlesEl) {
+		particlesEl.innerHTML = "";
+		if (weather === "hujan" || weather === "salju ringan") {
+			var count = weather === "hujan" ? 28 : 22;
+			var frag = document.createDocumentFragment();
+			for (var i = 0; i < count; i++) {
+				var sp = document.createElement("span");
+				sp.className = weather === "hujan" ? "dash-rain-drop" : "dash-snow-flake";
+				var leftPct = ((i * 37 + (roll % 17)) % 100);
+				var dur = weather === "hujan" ? (0.65 + (i % 5) * 0.14) : (3.6 + (i % 6) * 0.7);
+				var delay = -((i * 0.27) % dur);
+				sp.style.left = leftPct + "%";
+				sp.style.animationDuration = dur.toFixed(2) + "s";
+				sp.style.animationDelay = delay.toFixed(2) + "s";
+				frag.appendChild(sp);
+			}
+			particlesEl.appendChild(frag);
+		}
+	}
+}
+
+function updateLondonClock() {
+	var now = new Date();
+	var clockEl = document.getElementById("server_time");
+	try {
+		var londonFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+		if (clockEl) clockEl.textContent = londonFormatter.format(now);
+	} catch (e) {
+		var pad = function(n) { return n < 10 ? "0" + n : n; };
+		if (clockEl) clockEl.textContent = pad(now.getUTCHours()) + ":" + pad(now.getUTCMinutes()) + ":" + pad(now.getUTCSeconds());
+	}
+	updateMapEnvironment(now);
+}
+setInterval(updateLondonClock, 1000);
+updateLondonClock();
+
+document.getElementById("btn-manual-refresh").addEventListener("click", function() { window.location.reload(); });
+
+(function setupTopnavTapToggle() {
+	var navItems = document.querySelectorAll(".foe-hud-top .topnav-nav > li");
+	for (var i = 0; i < navItems.length; i++) {
+		(function(li) {
+			var trigger = li.querySelector(":scope > a");
+			var menu = li.querySelector(":scope > .dropdown-menu");
+			if (!trigger || !menu) return;
+			trigger.addEventListener("click", function(e) {
+				if (!trigger.getAttribute("href")) {
+					e.preventDefault(); e.stopPropagation();
+					var wasOpen = li.classList.contains("is-open");
+					for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove("is-open");
+					if (!wasOpen) li.classList.add("is-open");
+				}
+			});
+		})(navItems[i]);
+	}
+	document.addEventListener("click", function() {
+		for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove("is-open");
+	});
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import {
+	PRODUCTION_CONSTANTS,
+	round2,
+	fmtId
+} from "/js/production-engine.js?v=2026-12-27-supabase-25";
+import {
+	syncSidebarPlayerState,
+	renderSidebarPlayerState,
+	renderSidebarGuestState,
+	clearCachedPlayerState,
+	stripFirestoreEconomyFields,
+	extractBootstrapInitial
+} from "/js/player-state.js?v=2026-12-27-supabase-25";
+import {
+	loadSupabasePublicRestaurantState,
+	executeSupabaseRestaurantProductionShift
+} from "/js/supabase-restaurant.js?v=2026-12-27-supabase-25";
+
+const firebaseConfig = {
+	projectId: "gen-lang-client-0514427323",
+	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
+	apiKey: "AIzaSyAt3OUy0y-K_oNC2KDtIBcXPSujqubxzIc",
+	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
+	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
+	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
+	messagingSenderId: "16121083015"
+};
+
+let db = null, auth = null, currentUser = null, currentUserProfile = null;
+let legacyBootstrapInitial = null;
+let prodSnapshot = null;
+let supabasePlayerEconomy = null;
+let supabaseEconLoadFailed = false;
+
+const RES_LABEL = {
+	coffee_beans: "Coffee Beans",
+	meat: "Meat",
+	bread: "Bread",
+	bacon: "Bacon",
+	vegetables: "Vegetables",
+	cheese: "Cheese"
+};
+const RES_SHORT = {
+	coffee_beans: "Beans",
+	meat: "Meat",
+	bread: "Bread",
+	bacon: "Bacon",
+	vegetables: "Veg",
+	cheese: "Cheese"
+};
+const INPUT_KEYS = ["coffee_beans", "meat", "bread", "bacon", "vegetables", "cheese"];
+
+const PRODUCT_META = {
+	coffee: {
+		label: "Coffee",
+		outputRes: "coffee",
+		badgeClass: "label-warning",
+		btnClass: "btn-warning-bvl",
+		color: "#b45309",
+		icon: "fa-mug-hot",
+		defaultInputs: [{ resource: "coffee_beans", ratio: 0.04 }]
+	},
+	breakfast: {
+		label: "Breakfast",
+		outputRes: "breakfast",
+		badgeClass: "label-success",
+		btnClass: "btn-success",
+		color: "#15803d",
+		icon: "fa-bacon",
+		defaultInputs: [{ resource: "bread", ratio: 0.4 }, { resource: "bacon", ratio: 0.2 }]
+	},
+	snack: {
+		label: "Snack",
+		outputRes: "snack",
+		badgeClass: "label-info",
+		btnClass: "btn-info",
+		color: "#0284c7",
+		icon: "fa-cheese",
+		defaultInputs: [{ resource: "bread", ratio: 0.1 }, { resource: "cheese", ratio: 0.1 }]
+	},
+	lunch: {
+		label: "Lunch",
+		outputRes: "lunch",
+		badgeClass: "label-primary",
+		btnClass: "btn-primary",
+		color: "#1d4ed8",
+		icon: "fa-utensils",
+		defaultInputs: [{ resource: "meat", ratio: 0.2 }, { resource: "vegetables", ratio: 0.15 }]
+	},
+	dinner: {
+		label: "Dinner",
+		outputRes: "dinner",
+		badgeClass: "label-danger",
+		btnClass: "btn-danger",
+		color: "#b91c1c",
+		icon: "fa-plate-wheat",
+		defaultInputs: [{ resource: "meat", ratio: 0.2 }, { resource: "vegetables", ratio: 0.15 }]
+	}
+};
+const PRODUCT_KEYS = ["coffee", "breakfast", "snack", "lunch", "dinner"];
+
+const rsState = {
+	mode: "capital",
+	selectedProduct: "coffee",
+	txInFlight: false,
+	stocks: { coffee_beans: null, meat: null, bread: null, bacon: null, vegetables: null, cheese: null },
+	inv: { coffee: null, breakfast: null, snack: null, lunch: null, dinner: null },
+	quota: { coffee: null, breakfast: null, snack: null, lunch: null, dinner: null },
+	quotaTotal: { coffee: 500, breakfast: 500, snack: 500, lunch: 500, dinner: 500 },
+	outputRatios: { coffee: 1, breakfast: 1, snack: 1, lunch: 1, dinner: 1 },
+	companyBalance: null,
+	shiftsTodayCount: null,
+	statsLoaded: false,
+	stats: { energy: 0, eco: 0, skill: 0, bonusCountry: 0, bonusOrg: 0 }
+};
+
+function escapeHtml(str) {
+	if (str === null || str === undefined) return "";
+	return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function showTxAlert(type, html) {
+	const el = document.getElementById("rs-tx-alert");
+	if (!el) return;
+	el.style.display = "block";
+	if (type === "success") {
+		el.style.background = "#f0fdf4";
+		el.style.borderColor = "#86efac";
+		el.style.color = "#14532d";
+	} else if (type === "error") {
+		el.style.background = "#fef2f2";
+		el.style.borderColor = "#fca5a5";
+		el.style.color = "#7f1d1d";
+	} else {
+		el.style.background = "#eff6ff";
+		el.style.borderColor = "#93c5fd";
+		el.style.color = "#1e3a8a";
+	}
+	el.innerHTML = html;
+}
+
+function getProductSlot(productKey, modeKey) {
+	return prodSnapshot?.products?.[productKey]?.regions?.[modeKey] || null;
+}
+
+function getProductInputs(productKey) {
+	const rec = prodSnapshot?.products?.[productKey]?.recipe;
+	if (rec && Array.isArray(rec.inputs) && rec.inputs.length > 0) return rec.inputs;
+	return PRODUCT_META[productKey].defaultInputs;
+}
+
+function renderPlayerProfile(p, user) {
+	const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+	setTxt("player-username", p.username || "Pemain");
+	const avatarEl = document.getElementById("player-avatar");
+	if (avatarEl && user && user.photoURL) avatarEl.src = user.photoURL;
+	setTxt("player-country", p.country_name || "Indonesia");
+	setTxt("player-region", p.region_name || "Jakarta");
+
+	const health = Number(p.health !== undefined ? p.health : 100);
+	const level = Number(p.level || 1);
+	const xp = Number(p.xp || 0);
+
+	if (supabasePlayerEconomy) {
+		renderSidebarPlayerState({
+			player: { energy: supabasePlayerEconomy.energy, gold: supabasePlayerEconomy.gold },
+			shiftsWorkedToday: supabasePlayerEconomy.shifts_worked_today
+		}, false);
+	} else {
+		renderSidebarPlayerState(null, supabaseEconLoadFailed);
+	}
+	setTxt("stat-health-val", health + "%");
+	const hb = document.getElementById("stat-health-bar"); if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
+	setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
+	const xb = document.getElementById("stat-xp-bar"); if (xb) xb.style.width = Math.min(100, (xp % 100)) + "%";
+	setTxt("stat-svct", Number(p.svct || 0).toFixed(3));
+	setTxt("stat-euro", Number(p.euro || 0).toFixed(2));
+	setTxt("stat-currency", Number(p.currency || 0).toFixed(2));
+	setTxt("player-income-badge", `Income (${p.income || 0})`);
+	setTxt("player-alerts-badge", `Alerts (${p.alerts || 0})`);
+	setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
+}
+
+function renderGuestState() {
+	const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+	setTxt("player-username", "Tamu (Belum Login)");
+	setTxt("player-country", "Indonesia");
+	setTxt("player-region", "Jakarta");
+	setTxt("stat-svct", "0.00");
+	setTxt("stat-euro", "0.00");
+	setTxt("stat-currency", "0.00");
+	supabasePlayerEconomy = null;
+	supabaseEconLoadFailed = false;
+	rsState.statsLoaded = false;
+	rsState.shiftsTodayCount = null;
+	rsState.stats = { energy: 0, eco: 0, skill: 0, bonusCountry: 0, bonusOrg: 0 };
+	renderSidebarGuestState();
+}
+
+function rsCalcMetrics(productKey, modeKey) {
+	const wp = getProductSlot(productKey, modeKey)?.workplace || null;
+	const wagePerHour = Number(wp?.hourlyWageGold ?? 1.5);
+	const shiftHours = Number(wp?.shiftHours ?? 4);
+	const quota = rsState.quota[productKey] !== null ? rsState.quota[productKey] : 500;
+	const outRatio = rsState.outputRatios[productKey] || 1;
+	const inputsDef = getProductInputs(productKey);
+
+	const prodRaw = (rsState.stats.energy * 0.45)
+		+ (rsState.stats.eco * 0.30)
+		+ (rsState.stats.skill * 0.25)
+		+ rsState.stats.bonusCountry
+		+ rsState.stats.bonusOrg;
+	const prodPct = round2(Math.max(0, prodRaw));
+	const formulaOutput = round2(Math.max(0, prodPct * outRatio));
+	const actualOutput = round2(Math.max(0, Math.min(formulaOutput, quota)));
+	const quotaAfter = round2(Math.max(0, quota - actualOutput));
+	const energyAfter = round2(Math.max(0, rsState.stats.energy - PRODUCTION_CONSTANTS.ENERGY_COST_PER_SHIFT));
+
+	const inputs = inputsDef.map((it) => {
+		const stock = rsState.stocks[it.resource] !== null ? rsState.stocks[it.resource] : 0;
+		const used = round2(Math.max(0, actualOutput * (Number(it.ratio) / outRatio)));
+		const after = round2(stock - used);
+		return {
+			resource: it.resource,
+			label: RES_LABEL[it.resource] || it.resource,
+			shortLabel: RES_SHORT[it.resource] || it.resource,
+			ratio: Number(it.ratio),
+			stock,
+			used,
+			after,
+			enough: stock >= used
+		};
+	});
+	const allEnough = inputs.every((i) => i.enough);
+
+	let wage = round2(Math.max(0, wagePerHour * shiftHours * (prodPct / 100)));
+	if (formulaOutput > 0 && actualOutput < formulaOutput) {
+		wage = round2(Math.max(0, wage * (actualOutput / formulaOutput)));
+	}
+
+	return {
+		prodPct, formulaOutput, actualOutput,
+		inputs, allEnough,
+		quota, quotaAfter, wage, wagePerHour, shiftHours, energyAfter
+	};
+}
+
+function rsUpdateUI() {
+	const metrics = {};
+	PRODUCT_KEYS.forEach((k) => { metrics[k] = rsCalcMetrics(k, rsState.mode); });
+	const activeKey = rsState.selectedProduct;
+	const activeM = metrics[activeKey] || metrics.coffee;
+	const activeMeta = PRODUCT_META[activeKey] || PRODUCT_META.coffee;
+	const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+	PRODUCT_KEYS.forEach((k) => {
+		const ins = getProductInputs(k).map((i) => `${i.ratio} ${RES_LABEL[i.resource] || i.resource}`).join(" + ");
+		setTxt(`rs-formula-${k}`, `${ins} → ${rsState.outputRatios[k]} ${PRODUCT_META[k].label}`);
+		const card = document.getElementById(`rs-card-${k}`);
+		if (card) card.classList.toggle("is-active", k === activeKey);
+	});
+
+	setTxt("rs-calc-prod-badge", rsState.statsLoaded ? `PROD: ${fmtId(activeM.prodPct)}%` : "PROD: -");
+	setTxt("rs-m-energy", rsState.statsLoaded ? `${fmtId(rsState.stats.energy)}%` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
+	setTxt("rs-m-eco", rsState.statsLoaded ? `${rsState.stats.eco}` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
+	setTxt("rs-m-skill", rsState.statsLoaded ? `${rsState.stats.skill}` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
+	setTxt("rs-m-bcountry", `${rsState.stats.bonusCountry}%`);
+	setTxt("rs-m-borg", `${rsState.stats.bonusOrg}%`);
+
+	INPUT_KEYS.forEach((res) => {
+		setTxt(`rs-inv-${res}`, rsState.stocks[res] !== null ? fmtId(rsState.stocks[res]) : "-");
+	});
+	PRODUCT_KEYS.forEach((k) => {
+		setTxt(`rs-comp-${k}`, rsState.inv[k] !== null ? fmtId(rsState.inv[k]) : "-");
+		setTxt(`rs-lic-${k}`, rsState.quota[k] !== null ? fmtId(rsState.quota[k]) : "-");
+	});
+	setTxt("rs-comp-bal", rsState.companyBalance !== null ? fmtId(rsState.companyBalance) : "-");
+	setTxt("rs-utc-shifts", rsState.shiftsTodayCount !== null ? `${rsState.shiftsTodayCount}/${PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY}` : "-");
+
+	setTxt("rs-calc-mode-label", rsState.mode === "capital" ? "Lokasi: Jakarta (Capital)" : "Lokasi: Bandung");
+	const activeStockText = activeM.inputs.map((i) => `${RES_SHORT[i.resource] || i.resource} ${rsState.stocks[i.resource] !== null ? fmtId(rsState.stocks[i.resource]) : "-"}`).join(" / ");
+	setTxt("rs-prev-inputs", activeStockText);
+	setTxt("rs-prev-bal", rsState.companyBalance !== null ? `${fmtId(rsState.companyBalance)} Gold` : "-");
+	setTxt("rs-prev-energy-after", rsState.statsLoaded ? `Energy sesudah: ${fmtId(activeM.energyAfter)}%` : "Energy sesudah: -");
+
+	PRODUCT_KEYS.forEach((k) => {
+		const m = metrics[k];
+		setTxt(`rs-prev-${k}-yield`, rsState.statsLoaded ? `+${fmtId(m.actualOutput)}` : "-");
+		const inText = rsState.statsLoaded
+			? m.inputs.map((i) => `-${fmtId(i.used)}`).join(" / ")
+			: "-";
+		setTxt(`rs-prev-${k}-in`, inText);
+		const row = document.getElementById(`rs-prev-${k}-in-row`);
+		if (row) row.classList.toggle("is-empty", rsState.statsLoaded && !m.allEnough);
+		setTxt(`rs-prev-${k}-quota`, rsState.statsLoaded && rsState.quota[k] !== null ? fmtId(m.quotaAfter) : "-");
+		setTxt(`rs-prev-${k}-wage`, rsState.statsLoaded ? `+${fmtId(m.wage)} Gold` : "-");
+	});
+
+	const btnCap = document.getElementById("rs-mode-capital");
+	const btnReg = document.getElementById("rs-mode-region");
+	if (btnCap) btnCap.classList.toggle("is-active", rsState.mode === "capital");
+	if (btnReg) btnReg.classList.toggle("is-active", rsState.mode === "region");
+
+	const sel = document.getElementById("rs-product-select");
+	if (sel && sel.value !== activeKey) sel.value = activeKey;
+
+	setTxt("rs-hud-prod", rsState.statsLoaded ? `PROD ${fmtId(activeM.prodPct)}%` : "-");
+	setTxt("rs-hud-stock", activeM.inputs.map((i) => rsState.stocks[i.resource] !== null ? fmtId(rsState.stocks[i.resource]) : "-").join(" / "));
+	const minStock = Math.min(...activeM.inputs.map((i) => rsState.stocks[i.resource] !== null ? rsState.stocks[i.resource] : 0));
+	const pct = rsState.stocks.coffee_beans !== null ? Math.min(100, Math.max(0, (minStock / 100) * 100)) : 0;
+	const bar = document.getElementById("rs-hud-progress");
+	if (bar) {
+		bar.style.width = pct.toFixed(1) + "%";
+		bar.classList.toggle("is-mid", pct > 15 && pct <= 45);
+		bar.classList.toggle("is-low", pct <= 15);
+	}
+
+	const isSeeded = !!(prodSnapshot && prodSnapshot.seeded);
+	const lowEnergy = rsState.statsLoaded && rsState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
+	const maxShiftReached = rsState.shiftsTodayCount !== null && rsState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
+
+	const statusEl = document.getElementById("rs-hud-status");
+	if (statusEl) {
+		if (rsState.txInFlight) statusEl.textContent = "Memproses produksi...";
+		else if (!isSeeded) statusEl.textContent = "Belum ada data di Supabase";
+		else if (rsState.statsLoaded) statusEl.textContent = `+${fmtId(activeM.actualOutput)} unit`;
+		else statusEl.textContent = "Siap produksi";
+	}
+
+	const btnWork = document.getElementById("rs-btn-work");
+	if (btnWork) {
+		const quotaEmpty = rsState.quota[activeKey] !== null && rsState.quota[activeKey] <= 0;
+		const hasWp = !!getProductSlot(activeKey, rsState.mode)?.workplace?.id;
+		btnWork.disabled = rsState.txInFlight || !isSeeded || !hasWp || quotaEmpty || lowEnergy || maxShiftReached;
+		btnWork.innerHTML = rsState.txInFlight
+			? `<i class="fa-solid fa-spinner fa-spin"></i> Proses...`
+			: `<i class="fa-solid ${activeMeta.icon}"></i> Kerja`;
+	}
+
+	const hint = document.getElementById("rs-energy-hint");
+	if (hint) {
+		if (!isSeeded) { hint.textContent = "Jalankan supabase/restaurant.sql dulu"; hint.classList.add("is-low"); }
+		else if (maxShiftReached) { hint.textContent = "Batas 2 shift/hari UTC"; hint.classList.add("is-low"); }
+		else if (lowEnergy) { hint.textContent = "Energy di bawah 40% (nonaktif)"; hint.classList.add("is-low"); }
+		else {
+			const q = rsState.quota[activeKey] !== null ? fmtId(rsState.quota[activeKey]) : "-";
+			hint.textContent = `Min. Energy 40% • Kuota ${activeMeta.label}: ${q}`;
+			hint.classList.remove("is-low");
+		}
+	}
+
+	renderRestaurantWorkplacesTable();
+}
+
+function renderRestaurantWorkplacesTable() {
+	const tbody = document.getElementById("subfield-jobs-body");
+	const countBadge = document.getElementById("jobs-count-badge");
+	if (!tbody) return;
+
+	const rows = [];
+	const comp = prodSnapshot?.company || null;
+	if (prodSnapshot && prodSnapshot.seeded && prodSnapshot.products) {
+		PRODUCT_KEYS.forEach((productKey) => {
+			const meta = PRODUCT_META[productKey];
+			const prodObj = prodSnapshot.products[productKey];
+			const quotaVal = rsState.quota[productKey] ?? 0;
+			const quotaTotal = rsState.quotaTotal[productKey];
+
+			["capital", "region"].forEach((modeKey) => {
+				const slot = prodObj?.regions?.[modeKey];
+				const wp = slot?.workplace;
+				const reg = slot?.region;
+				if (!wp) return;
+
+				const m = rsCalcMetrics(productKey, modeKey);
+				const compName = comp?.name || "Nusantara Restaurant Co.";
+				const regionLabel = reg?.name || (modeKey === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
+				const isOutOfQuota = quotaVal <= 0;
+				const isWpOff = wp.active !== true || (comp && comp.active !== true);
+				const lowEnergy = rsState.statsLoaded && rsState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
+				const maxReached = rsState.shiftsTodayCount !== null && rsState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
+
+				let btnHtml = `<button class="btn ${meta.btnClass} btn-sm btn-work-rs" data-product="${productKey}" data-workplace-id="${escapeHtml(wp.id)}" data-workplace-type="${escapeHtml(prodObj.workplaceType)}" data-mode="${modeKey}" ${(rsState.txInFlight || isOutOfQuota || isWpOff || lowEnergy || maxReached) ? "disabled" : ""}>Kerja ${escapeHtml(meta.label)}</button>`;
+				if (isOutOfQuota) btnHtml = `<button class="btn btn-default btn-sm" disabled>Kuota Habis</button>`;
+				else if (isWpOff) btnHtml = `<button class="btn btn-default btn-sm" disabled>Nonaktif</button>`;
+
+				const stockHtml = m.inputs.map((i) => {
+					const bad = (rsState.statsLoaded && !i.enough) || i.stock <= 0;
+					return `<div style="line-height:1.35;"><b style="color:${bad ? "#b91c1c" : "#0f172a"};">${fmtId(i.stock)}</b> <span class="small" style="color:var(--muted);">${escapeHtml(i.shortLabel)}${rsState.statsLoaded ? ` (-${fmtId(i.used)})` : ""}</span></div>`;
+				}).join("");
+
+				rows.push(`
+					<tr>
+						<td>
+							<div class="job-employer-cell">
+								<img src="/img/logo-site.png" class="job-employer-avatar" onerror="this.src=/img/logo-site.png">
+								<div>
+									<b>${escapeHtml(compName)}</b>
+									<span class="label ${meta.badgeClass}" style="padding:1px 5px; font-size:9.5px; margin-left:4px;">${meta.label.toUpperCase()}</span>
+									<span class="label ${modeKey === "capital" ? "label-default" : "label-primary"}" style="padding:1px 5px; font-size:9.5px; margin-left:3px;">${modeKey === "capital" ? "CAPITAL" : "REGION"}</span><br>
+									<span class="small" style="color: var(--muted);">
+										${escapeHtml(regionLabel)} &bull; Kuota: <b>${fmtId(quotaVal)}</b>/${quotaTotal}
+									</span>
+								</div>
+							</div>
+						</td>
+						<td class="text-center" style="vertical-align: middle;">${stockHtml}</td>
+						<td class="text-center" style="vertical-align: middle;">
+							${rsState.statsLoaded ? `<b style="color:${meta.color};">${fmtId(m.actualOutput)}</b><br><span class="small" style="color:var(--muted);">${escapeHtml(meta.label)}</span>` : "-"}
+						</td>
+						<td class="text-center" style="vertical-align: middle;">
+							<b style="font-size:13px; color:var(--gold-dark);">${fmtId(m.wagePerHour)}</b><br>
+							<span class="small" style="color:var(--muted);">Gold / Jam</span>
+						</td>
+						<td class="text-center" style="vertical-align: middle;">
+							${rsState.statsLoaded ? `<b style="font-size:13px; color:#0f766e;">${fmtId(m.wage)}</b><br><span class="small" style="color:var(--muted);">Gold (${m.shiftHours}j)</span>` : "-"}
+						</td>
+						<td class="text-center" style="vertical-align: middle;">${m.shiftHours} jam</td>
+						<td class="text-center" style="vertical-align: middle;">${btnHtml}</td>
+					</tr>
+				`);
+			});
+		});
+	}
+
+	if (countBadge) countBadge.textContent = `${rows.length} Lowongan Aktif`;
+	if (rows.length === 0) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
+					<i class="fa-solid fa-utensils" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
+					Belum ada workplace aktif untuk <b>Restaurant</b> di Supabase.<br>
+					<small style="color: var(--accent);">Jalankan file <code>supabase/restaurant.sql</code> di SQL Editor Supabase.</small>
+				</td>
+			</tr>
+		`;
+		return;
+	}
+
+	tbody.innerHTML = rows.join("");
+	document.querySelectorAll(".btn-work-rs").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const productKey = btn.getAttribute("data-product");
+			const wpId = btn.getAttribute("data-workplace-id");
+			const wpType = btn.getAttribute("data-workplace-type");
+			const mode = btn.getAttribute("data-mode");
+			if (productKey) rsState.selectedProduct = productKey;
+			if (mode && mode !== rsState.mode) rsState.mode = mode;
+			rsExecuteProduction(productKey, wpId, wpType);
+		});
+	});
+}
+
+function applyPublicSnapshot(state) {
+	prodSnapshot = state;
+	if (!state || !state.seeded) return;
+	INPUT_KEYS.forEach((res) => {
+		rsState.stocks[res] = state.inventories?.[res] ? Number(state.inventories[res].quantity ?? 0) : 0;
+	});
+	PRODUCT_KEYS.forEach((k) => {
+		const meta = PRODUCT_META[k];
+		const prodObj = state.products?.[k];
+		rsState.inv[k] = state.inventories?.[meta.outputRes] ? Number(state.inventories[meta.outputRes].quantity ?? 0) : 0;
+		rsState.quota[k] = prodObj?.license ? Number(prodObj.license.quotaRemaining ?? 0) : 0;
+		rsState.quotaTotal[k] = prodObj?.license ? Number(prodObj.license.quotaTotal ?? 500) : 500;
+		rsState.outputRatios[k] = Number(prodObj?.recipe?.outputRatio ?? 1);
+	});
+	rsState.companyBalance = state.company ? Number(state.company.balanceGold ?? 0) : null;
+}
+
+async function refreshRestaurantState() {
+	const state = await loadSupabasePublicRestaurantState();
+	applyPublicSnapshot(state);
+
+	const errorLines = [];
+	if (Array.isArray(state.readErrors) && state.readErrors.length > 0) {
+		state.readErrors.forEach((e) => {
+			errorLines.push(`Gagal membaca <code>${escapeHtml(e.path)}</code>: <b>${escapeHtml(e.message)}</b>`);
+		});
+	}
+	if (!state.seeded && errorLines.length === 0) {
+		errorLines.push(`Data Restaurant belum ada di Supabase. Jalankan file <code>supabase/restaurant.sql</code> di SQL Editor Supabase (Edge Function <code>smooth-service</code> tidak perlu di-deploy ulang).`);
+	}
+
+	if (currentUser) {
+		try {
+			const econ = await syncSidebarPlayerState(currentUser, { initial: legacyBootstrapInitial, swallowError: false });
+			supabaseEconLoadFailed = false;
+			const hwSkill = Number(econ.player.hand_working_skill ?? currentUserProfile?.hand_working_skill ?? 0);
+			supabasePlayerEconomy = {
+				energy: econ.player.energy,
+				gold: econ.player.gold,
+				economic_score: econ.player.economic_score,
+				hand_working_skill: hwSkill,
+				country_bonus: econ.player.country_bonus,
+				org_bonus: econ.player.org_bonus,
+				shifts_worked_today: econ.shiftsToday.length
+			};
+			rsState.statsLoaded = true;
+			rsState.stats.energy = econ.player.energy;
+			rsState.stats.eco = econ.player.economic_score;
+			rsState.stats.skill = hwSkill;
+			rsState.stats.bonusCountry = econ.player.country_bonus;
+			rsState.stats.bonusOrg = econ.player.org_bonus;
+			rsState.shiftsTodayCount = econ.shiftsToday.length;
+			renderPlayerProfile(currentUserProfile || {}, currentUser);
+		} catch (err) {
+			supabasePlayerEconomy = null;
+			supabaseEconLoadFailed = true;
+			rsState.statsLoaded = false;
+			rsState.shiftsTodayCount = null;
+			renderPlayerProfile(currentUserProfile || {}, currentUser);
+			const msg = err instanceof Error ? err.message : String(err);
+			errorLines.push(`Supabase <code>smooth-service</code> (state): <b>${escapeHtml(msg)}</b>`);
+		}
+	}
+
+	if (errorLines.length > 0) {
+		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> ${errorLines.join("<br>")}`);
+	}
+	rsUpdateUI();
+}
+
+async function rsExecuteProduction(productKey, explicitWorkplaceId, explicitWorkplaceType) {
+	if (rsState.txInFlight) return;
+	if (!currentUser) {
+		showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan <b>Login</b> Google terlebih dahulu sebelum bekerja.`);
+		return;
+	}
+	if (!prodSnapshot || !prodSnapshot.seeded) {
+		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data Restaurant belum siap di Supabase. Jalankan <code>supabase/restaurant.sql</code> dulu.`);
+		return;
+	}
+
+	const key = productKey || rsState.selectedProduct;
+	const meta = PRODUCT_META[key];
+	const prodObj = prodSnapshot.products?.[key];
+	const slotData = getProductSlot(key, rsState.mode);
+	const workplaceId = explicitWorkplaceId || slotData?.workplace?.id;
+	const workplaceType = explicitWorkplaceType || prodObj?.workplaceType;
+	if (!meta || !workplaceId || !workplaceType) {
+		showTxAlert("error", `<i class="fa-solid fa-circle-xmark"></i> Workplace Restaurant tidak ditemukan.`);
+		return;
+	}
+
+	rsState.txInFlight = true;
+	rsUpdateUI();
+
+	try {
+		const res = await executeSupabaseRestaurantProductionShift(
+			currentUser,
+			workplaceId,
+			workplaceType,
+			legacyBootstrapInitial
+		);
+
+		supabaseEconLoadFailed = false;
+		supabasePlayerEconomy = {
+			...(supabasePlayerEconomy || {}),
+			energy: res.userAfter.energy,
+			gold: res.userAfter.gold,
+			economic_score: res.userAfter.economic_score,
+			hand_working_skill: res.userAfter.hand_working_skill ?? rsState.stats.skill,
+			shifts_worked_today: res.shiftSlot
+		};
+		renderPlayerProfile(currentUserProfile || {}, currentUser);
+
+		rsState.statsLoaded = true;
+		rsState.stats.energy = res.userAfter.energy;
+		rsState.stats.eco = res.userAfter.economic_score;
+		rsState.stats.skill = res.userAfter.hand_working_skill ?? rsState.stats.skill;
+		(res.inputsSummary || []).forEach((it) => {
+			if (it.resource in rsState.stocks) rsState.stocks[it.resource] = it.remaining;
+		});
+		rsState.inv[key] = res.outputInventoryAfter;
+		rsState.quota[key] = res.quotaAfter;
+		rsState.companyBalance = res.companyBalanceAfter;
+		rsState.shiftsTodayCount = res.shiftSlot;
+
+		const inputHtml = (res.inputsSummary || []).map((it) =>
+			`${escapeHtml(RES_LABEL[it.resource] || it.resource)}: <b>-${fmtId(it.used)}</b> (sisa <b>${fmtId(it.remaining)}</b>)`
+		).join(" &bull; ");
+		const shiftShort = res.shiftId ? res.shiftId.replace(/shift_[^_]+/, "shift_***") : "-";
+		showTxAlert(
+			"success",
+			`<i class="fa-solid fa-circle-check"></i> <b>Produksi ${meta.label} Shift ${res.shiftSlot} berhasil!</b> (<code>${escapeHtml(shiftShort)}</code>)<br>` +
+			`Hasil: <b>${fmtId(res.actualOutput)} ${meta.label}</b> &bull; ${inputHtml}<br>` +
+			`Sisa kuota ${meta.label}: <b>${fmtId(res.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(res.companyBalanceAfter)} Gold</b> &bull; ` +
+			`Inventaris ${meta.label}: <b>${fmtId(res.outputInventoryAfter)}</b> &bull; Energy sesudah: <b>${fmtId(res.userAfter.energy)}%</b> &bull; ` +
+			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b>.`
+		);
+
+		loadSupabasePublicRestaurantState().then((fresh) => {
+			if (fresh && fresh.seeded) { applyPublicSnapshot(fresh); rsUpdateUI(); }
+		}).catch(() => {});
+	} catch (err) {
+		console.warn("Supabase Restaurant production rejected:", err);
+		const msg = err instanceof Error ? err.message : String(err);
+		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Produksi Restaurant ditolak: <b>${escapeHtml(msg)}</b>`);
+	} finally {
+		rsState.txInFlight = false;
+		rsUpdateUI();
+	}
+}
+
+function rsSwitchMode(nextMode) {
+	if (nextMode !== "capital" && nextMode !== "region") return;
+	rsState.mode = nextMode;
+	rsUpdateUI();
+}
+
+function rsSetupController() {
+	const btnCap = document.getElementById("rs-mode-capital");
+	const btnReg = document.getElementById("rs-mode-region");
+	if (btnCap) btnCap.addEventListener("click", () => rsSwitchMode("capital"));
+	if (btnReg) btnReg.addEventListener("click", () => rsSwitchMode("region"));
+	const sel = document.getElementById("rs-product-select");
+	if (sel) {
+		sel.addEventListener("change", () => {
+			if (PRODUCT_META[sel.value]) {
+				rsState.selectedProduct = sel.value;
+				rsUpdateUI();
+			}
+		});
+	}
+	const btnWork = document.getElementById("rs-btn-work");
+	if (btnWork) btnWork.addEventListener("click", () => rsExecuteProduction(rsState.selectedProduct));
+}
+
+async function initAuthAndData() {
+	const statusEl = document.getElementById("firebase-connection-status");
+	const app = initializeApp(firebaseConfig);
+	db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+	auth = getAuth(app);
+	if (statusEl) { statusEl.className = "label label-success"; statusEl.textContent = "Firebase Terhubung"; }
+
+	const headerAuthContainer = document.getElementById("header-auth-container");
+	const authPromptSidebar = document.getElementById("auth-prompt-sidebar");
+
+	rsSetupController();
+
+	onAuthStateChanged(auth, async (user) => {
+		currentUser = user;
+		if (user) {
+			try {
+				const snap = await getDoc(doc(db, "users", user.uid));
+				const raw = snap.exists() ? snap.data() : { username: user.displayName || "Pemain" };
+				legacyBootstrapInitial = extractBootstrapInitial(raw);
+				currentUserProfile = stripFirestoreEconomyFields(raw);
+			} catch (err) {
+				console.warn("Gagal memuat profil Firestore:", err);
+				legacyBootstrapInitial = null;
+				currentUserProfile = { username: user.displayName || "Pemain" };
+			}
+			renderPlayerProfile(currentUserProfile, user);
+			if (headerAuthContainer) {
+				headerAuthContainer.innerHTML = `
+					<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUserProfile.username || "Pemain")}</a>
+					<button id="btn-logout" class="btn btn-default btn-sm" style="padding:2px 8px; margin-left:4px;"><i class="fa-solid fa-right-from-bracket"></i></button>
+				`;
+				document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+			}
+			if (authPromptSidebar) {
+				authPromptSidebar.innerHTML = `<div class="alert alert-success alert-sm" style="text-align:center; margin:0;"><i class="fa-solid fa-circle-check"></i> Masuk: <b>${escapeHtml(currentUserProfile.username || "Pemain")}</b></div>`;
+			}
+		} else {
+			currentUserProfile = null;
+			legacyBootstrapInitial = null;
+			renderGuestState();
+			if (headerAuthContainer) {
+				headerAuthContainer.innerHTML = `<a href="/authys.html" class="btn btn-warning-bvl btn-sm" style="font-size:11px; padding:4px 10px;"><i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar</a>`;
+			}
+			if (authPromptSidebar) {
+				authPromptSidebar.innerHTML = `
+					<div class="well well-sm text-center" style="margin:0; background:#fdf5df; border-color:#f0ad4e;">
+						<small style="color:#875508; display:block; margin-bottom:6px;">Masuk untuk mulai bekerja:</small>
+						<a href="/authys.html" class="btn btn-warning-bvl btn-sm btn-block"><i class="fa-solid fa-right-to-bracket"></i> Masuk Akun</a>
+					</div>
+				`;
+			}
+		}
+		try {
+			await refreshRestaurantState();
+		} catch (err) {
+			console.error("Gagal memuat Restaurant:", err);
+			showTxAlert("error", `Gagal memuat data Restaurant: <b>${escapeHtml(err?.message || err)}</b>`);
+		}
+	});
+}
+
+initAuthAndData();
+</script>
+</body>
+</html>
