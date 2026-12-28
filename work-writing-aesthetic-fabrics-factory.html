@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=1280">
+	<title>Glory Verse - Fabrics Factory (Writing and Aesthetic)</title>
+	<meta name="description" content="Glory Verse - Sub-bidang Fabrics Factory (Writing and Aesthetic): produksi Fabrics berbahan Cotton sesuai documentation.html.">
+	<meta name="copyright" content="Glory Verse">
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
+	<link rel="apple-touch-icon" href="/img/favicon.png">
+	<meta name="theme-color" content="#0b1e3a">
+
+	<!-- Google Fonts: Roboto Slab & Roboto -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
+
+	<!-- Core Stylesheets -->
+	<link rel="stylesheet" href="/dashboard.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+	<!-- jQuery & Base Bootstrap helpers -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="/js/base.js"></script>
+
+	<style>
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
+		}
+
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
+		}
+
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+		}
+
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .row {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			margin: 0 -8px;
+		}
+		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
+		body.foe-desktop .col-sm-4 { flex: 0 0 33.333% !important; max-width: 33.333% !important; }
+		body.foe-desktop .col-sm-8 { flex: 0 0 66.666% !important; max-width: 66.666% !important; }
+		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
+
+		/* HERO IMAGE STAGE (FULL 1280px, UNCOVERED, NO OVERLAY) */
+		.foe-hero {
+			position: relative;
+			width: 1280px;
+			min-width: 1280px;
+			margin: 0;
+			padding: 0;
+			background: #0d1917;
+			overflow: visible;
+		}
+		.work-map-card {
+			position: relative;
+			width: 1280px;
+			margin: 0;
+			border: 0;
+			overflow: hidden;
+			background: #10211d;
+		}
+		.work-map-stage {
+			position: relative;
+			width: 1280px;
+			line-height: 0;
+		}
+		.work-map-img {
+			display: block;
+			width: 1280px;
+			height: auto;
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+
+		/* FLOATING HUD TOPBAR & MENU (identical to work-writing-aesthetic.html) */
+		.foe-hud-top {
+			position: absolute;
+			top: 10px;
+			left: 12px;
+			right: 12px;
+			z-index: 25;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			pointer-events: none;
+		}
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			display: flex !important;
+			flex-direction: row !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			flex-wrap: nowrap !important;
+			gap: 12px;
+			padding: 0 !important;
+		}
+		body.foe-desktop .foe-hud-top .brand img {
+			max-height: 36px;
+			width: auto;
+			filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+		}
+		body.foe-desktop .foe-hud-top .game-head .pull-right {
+			float: none !important;
+			flex-wrap: nowrap !important;
+			gap: 10px !important;
+		}
+		body.foe-desktop .foe-hud-top .game-head .label-light {
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			color: #fff6d9;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control {
+			background: rgba(7, 18, 15, 0.65);
+			border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec;
+			padding: 5px 10px;
+			font-size: 12px;
+			height: 30px;
+			border-radius: 6px;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder { color: rgba(235, 226, 200, 0.72); }
+		body.foe-desktop .foe-hud-top .game-head .form-control:focus {
+			border-color: var(--foe-gold);
+			box-shadow: 0 0 0 2px rgba(228, 190, 91, 0.25);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto;
+			position: static !important;
+			background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 9px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+		}
+		body.foe-desktop .foe-hud-top .topnav .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			padding: 0 8px !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			align-items: center;
+			gap: 2px;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important;
+			padding: 8px 13px !important;
+			font-size: 11.5px !important;
+			font-weight: 700;
+			letter-spacing: 0.45px;
+			border-bottom: 2px solid transparent;
+			border-radius: 6px;
+			white-space: nowrap;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
+			color: var(--foe-gold) !important;
+			background: rgba(228, 190, 91, 0.14) !important;
+			border-bottom-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
+			background: rgba(10, 22, 19, 0.92);
+			border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover {
+			background: rgba(228, 190, 91, 0.18);
+			color: var(--foe-gold);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
+
+		/* FLOATING LEFT SIDEBAR (identical to work-writing-aesthetic.html) */
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute;
+			top: 108px;
+			left: 12px;
+			width: 222px !important;
+			z-index: 20;
+			float: none !important;
+			margin: 0 !important;
+			padding: 10px 10px !important;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
+			color: var(--foe-text) !important;
+			font-size: 11px;
+			line-height: 1.35;
+		}
+		body.foe-desktop .foe-hero .leftbar #player-username {
+			color: var(--foe-gold) !important;
+			font-size: 12.5px;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+		}
+		body.foe-desktop .foe-hero .leftbar #player-avatar {
+			border-color: var(--foe-gold-border) !important;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+		}
+		body.foe-desktop .foe-hero .leftbar .small,
+		body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
+		body.foe-desktop .foe-hero .leftbar .progress {
+			background: rgba(255, 255, 255, 0.16);
+			border-color: rgba(228, 190, 91, 0.35);
+			margin-bottom: 6px;
+			height: 5px;
+		}
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 7px 0 !important;
+			padding: 6px 8px !important;
+			background: rgba(6, 15, 13, 0.52) !important;
+			border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px;
+			color: #f8f5ec;
+		}
+		body.foe-desktop .foe-hero .leftbar .well > div {
+			border-bottom-color: rgba(228, 190, 91, 0.22) !important;
+			padding: 2px 0 !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .well b { color: var(--foe-gold); }
+		body.foe-desktop .foe-hero .leftbar .list-group { margin: 7px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item {
+			background: rgba(6, 15, 13, 0.48) !important;
+			border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px;
+			padding: 5px 8px !important;
+			margin-bottom: 3px;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f8f5ec !important; font-size: 11px; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active {
+			background: rgba(228, 190, 91, 0.22) !important;
+			border-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active a { color: var(--foe-gold) !important; font-weight: 700; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover {
+			background: rgba(228, 190, 91, 0.18) !important;
+			border-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a { color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar { margin-top: 7px !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well {
+			background: rgba(253, 245, 223, 0.94) !important;
+			color: #5c3a06 !important;
+			padding: 6px 8px !important;
+		}
+
+		/* BELOW-IMAGE LIGHT CONTENT PANEL (matching Writing & Aesthetic / Wood Cutter) */
+		.work-below-sections {
+			width: 1280px;
+			padding: 18px 18px 20px;
+			background: #f4f5f8;
+		}
+		body.foe-desktop .work-below-sections .main {
+			float: none !important;
+			width: 100% !important;
+			margin: 0 !important;
+			padding: 18px !important;
+			background: #ffffff;
+			border: 1px solid #dddedf;
+			border-radius: 8px;
+		}
+		.bank-stage-content {
+			position: relative;
+			padding: 0;
+		}
+		.bank-glass-panel {
+			background: transparent;
+			border: none;
+			border-radius: 0;
+			padding: 0;
+			color: #0f172a;
+			box-shadow: none;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		/* Shared crisp light card style matching parent page */
+		.bank-breadcrumb,
+		.bank-header-row,
+		.bank-subcard,
+		.bank-section-head,
+		.bank-company-card,
+		.bank-empty-card,
+		.bank-footnote-bar {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			box-shadow: none;
+		}
+
+		/* Breadcrumb bar */
+		.bank-breadcrumb {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+			color: #334155;
+			padding: 9px 14px;
+			margin: 0;
+		}
+		.bank-breadcrumb a {
+			color: #1d4ed8;
+			text-decoration: none;
+			font-weight: 700;
+		}
+		.bank-breadcrumb a:hover { text-decoration: underline; }
+		.bank-breadcrumb .sep { color: #94a3b8; font-size: 10px; }
+		.bank-breadcrumb .current { color: #0f172a; font-weight: 700; }
+
+		.bank-header-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			padding: 14px 16px;
+			margin: 0;
+		}
+		.bank-title-block h1 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 22px;
+			font-weight: 700;
+			color: #0f172a;
+			text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.bank-ruling-line {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12.5px;
+			color: #1e293b;
+			margin-bottom: 10px;
+		}
+		.flag-img {
+			width: 24px;
+			height: 16px;
+			object-fit: cover;
+			border-radius: 3px;
+			border: 1px solid rgba(15, 23, 42, 0.25);
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+			vertical-align: middle;
+			flex-shrink: 0;
+		}
+		.bank-rule-badges {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			flex-wrap: wrap;
+		}
+		.bank-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 4px 9px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid rgba(203, 213, 225, 0.95);
+			color: #0f172a;
+		}
+		.bank-pill i { color: #b45309; }
+		.bank-pill.is-energy { background: rgba(240, 253, 244, 0.9); border-color: #86efac; color: #166534; }
+		.bank-pill.is-energy i { color: #16a34a; }
+		.bank-pill.is-shift { background: rgba(224, 242, 254, 0.92); border-color: #7dd3fc; color: #075985; }
+		.bank-pill.is-shift i { color: #0284c7; }
+
+		/* Skill + Productivity mini card */
+		.bank-skill-card {
+			width: 295px;
+			flex-shrink: 0;
+			background: rgba(255, 255, 255, 0.82);
+			border: 1px solid rgba(212, 168, 56, 0.55);
+			border-radius: 9px;
+			padding: 11px 13px;
+		}
+		.bank-skill-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			font-weight: 700;
+			color: #92400e;
+			margin-bottom: 6px;
+		}
+		.bank-skill-bar-track {
+			height: 7px;
+			background: #e2e8f0;
+			border-radius: 4px;
+			overflow: hidden;
+			margin-bottom: 8px;
+			border: 1px solid #cbd5e1;
+		}
+		.bank-skill-bar-fill {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, #16a34a, #d97706);
+			transition: width 0.3s ease;
+		}
+		.bank-prod-line {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			color: #334155;
+			padding-top: 6px;
+			border-top: 1px dashed #cbd5e1;
+		}
+		.bank-prod-score {
+			font-size: 15px;
+			font-weight: 700;
+			color: #15803d;
+		}
+
+		/* Output & Recipe Showcase (2 floating cards with visible bg gap) */
+		.bank-output-grid {
+			display: grid;
+			grid-template-columns: 1.25fr 1fr;
+			gap: 14px;
+			margin: 0;
+		}
+		.bank-subcard {
+			padding: 13px 15px;
+		}
+		.bank-output-hero {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		.bank-receipt-img {
+			width: 76px;
+			height: 76px;
+			border-radius: 10px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+			flex-shrink: 0;
+		}
+		.bank-output-meta h2 {
+			margin: 0 0 3px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 15.5px;
+			color: #0f172a;
+		}
+		.bank-output-meta p {
+			margin: 0 0 6px;
+			font-size: 11.5px;
+			color: #334155;
+			line-height: 1.45;
+		}
+		.bank-output-meta code {
+			background: rgba(241, 245, 249, 0.92);
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
+		}
+		.bank-mat-row {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 7px;
+			margin-top: 9px;
+		}
+		.bank-mat-chip {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			padding: 6px 7px;
+			border-radius: 7px;
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid #cbd5e1;
+		}
+		.bank-mat-chip.is-ref {
+			opacity: 0.88;
+			border-style: dashed;
+			background: rgba(241, 245, 249, 0.78);
+		}
+		.bank-mat-chip img {
+			width: 28px;
+			height: 28px;
+			border-radius: 5px;
+			object-fit: cover;
+			flex-shrink: 0;
+			border: 1px solid rgba(15, 23, 42, 0.15);
+		}
+		.bank-mat-icon-pair {
+			display: flex;
+			align-items: center;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.bank-mat-icon-pair img {
+			width: 22px;
+			height: 22px;
+			object-fit: contain;
+		}
+		.bank-mat-chip b {
+			display: block;
+			font-size: 11px;
+			color: #0f172a;
+			line-height: 1.2;
+		}
+		.bank-mat-chip small {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+			line-height: 1.2;
+		}
+
+		/* Stats Bar for Supabase bank stock/license/balance */
+		.bank-kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 9px;
+			height: 100%;
+		}
+		.bank-kpi-box {
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid rgba(212, 168, 56, 0.45);
+			border-radius: 8px;
+			padding: 8px 10px;
+			display: flex;
+			align-items: center;
+			gap: 9px;
+		}
+		.bank-kpi-box img {
+			width: 32px;
+			height: 32px;
+			border-radius: 6px;
+			object-fit: cover;
+			border: 1px solid rgba(212, 168, 56, 0.65);
+			flex-shrink: 0;
+		}
+		.bank-kpi-box span {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+			text-transform: uppercase;
+			letter-spacing: 0.3px;
+		}
+		.bank-kpi-box b {
+			display: block;
+			font-size: 13.5px;
+			color: #0f172a;
+		}
+
+		/* Alert Box */
+		.bank-alert {
+			display: none;
+			margin: 0;
+			padding: 10px 14px;
+			border-radius: 9px;
+			font-size: 12.5px;
+			line-height: 1.45;
+			backdrop-filter: blur(5px);
+			-webkit-backdrop-filter: blur(5px);
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+		}
+		.bank-alert.is-visible { display: flex; align-items: center; gap: 10px; }
+		.bank-alert.is-info { background: rgba(224, 242, 254, 0.92); border: 1px solid #38bdf8; color: #0c4a6e; }
+		.bank-alert.is-success { background: rgba(220, 252, 231, 0.94); border: 1px solid #4ade80; color: #14532d; }
+		.bank-alert.is-warning { background: rgba(254, 243, 199, 0.94); border: 1px solid #f59e0b; color: #78350f; }
+		.bank-alert.is-error { background: rgba(254, 226, 226, 0.94); border: 1px solid #f87171; color: #7f1d1d; }
+
+		/* Companies Header & Filter Tabs */
+		.bank-section-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin: 0;
+			padding: 10px 15px;
+		}
+		.bank-section-head h3 {
+			margin: 0;
+			font-family: 'Roboto Slab', serif;
+			font-size: 15px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.bank-filter-group {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.bank-filter-btn {
+			padding: 5px 11px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid #cbd5e1;
+			color: #334155;
+			cursor: pointer;
+		}
+		.bank-filter-btn.is-active,
+		.bank-filter-btn:hover {
+			background: #fef3c7;
+			border-color: #d97706;
+			color: #78350f;
+		}
+
+		/* Company Branch Cards */
+		.bank-company-list {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+		.bank-company-card {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			padding: 13px 15px;
+			background: rgba(255, 255, 255, 0.82);
+		}
+		.bank-company-card.is-frozen {
+			background: rgba(235, 244, 252, 0.78);
+			border-color: rgba(100, 116, 139, 0.55);
+		}
+		.bank-comp-left {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			min-width: 0;
+			flex: 1;
+		}
+		.bank-comp-thumb {
+			width: 58px;
+			height: 58px;
+			border-radius: 9px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			flex-shrink: 0;
+		}
+		.bank-company-card.is-frozen .bank-comp-thumb {
+			filter: grayscale(0.55) brightness(0.95);
+			border-color: #94a3b8;
+		}
+		.bank-comp-info { min-width: 0; flex: 1; }
+		.bank-comp-title-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 4px;
+		}
+		.bank-comp-title-row b {
+			font-family: 'Roboto Slab', serif;
+			font-size: 14.5px;
+			color: #0f172a;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.bank-status-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 2px 8px;
+			border-radius: 5px;
+			font-size: 10px;
+			font-weight: 800;
+			letter-spacing: 0.4px;
+			text-transform: uppercase;
+		}
+		.bank-status-badge.is-active {
+			background: #dcfce7;
+			border: 1px solid #22c55e;
+			color: #166534;
+		}
+		.bank-status-badge.is-frozen {
+			background: #e0f2fe;
+			border: 1px solid #38bdf8;
+			color: #075985;
+		}
+		.bank-comp-owner {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 11.5px;
+			color: #334155;
+			margin-bottom: 5px;
+		}
+		.bank-comp-metrics {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex-wrap: wrap;
+			font-size: 11px;
+			color: #334155;
+		}
+		.bank-comp-metrics b { color: #0f172a; }
+		.bank-frozen-reason {
+			margin-top: 4px;
+			font-size: 10.5px;
+			color: #0369a1;
+			font-weight: 600;
+		}
+
+		.bank-comp-actions {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 6px;
+			flex-shrink: 0;
+			min-width: 190px;
+		}
+		.bank-wage-box {
+			text-align: right;
+		}
+		.bank-wage-box span {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+		}
+		.bank-wage-box b {
+			font-size: 14px;
+			color: #15803d;
+		}
+		.bank-btn-apply,
+		.bank-btn-work {
+			width: 100%;
+			padding: 7px 14px;
+			border-radius: 7px;
+			font-size: 12px;
+			font-weight: 700;
+			border: 1px solid transparent;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			transition: transform 0.14s ease, filter 0.14s ease;
+		}
+		.bank-btn-apply {
+			background: linear-gradient(180deg, #f5d36d, #c99722);
+			border-color: #b45309;
+			color: #1f1402;
+		}
+		.bank-btn-work {
+			background: linear-gradient(180deg, #22c55e, #15803d);
+			border-color: #166534;
+			color: #ffffff;
+		}
+		.bank-btn-apply:hover:not(:disabled),
+		.bank-btn-work:hover:not(:disabled) {
+			transform: translateY(-1px);
+			filter: brightness(1.06);
+		}
+		.bank-btn-frozen,
+		.bank-btn-apply:disabled,
+		.bank-btn-work:disabled {
+			width: 100%;
+			padding: 7px 14px;
+			border-radius: 7px;
+			font-size: 11.5px;
+			font-weight: 700;
+			background: #e2e8f0;
+			border: 1px solid #94a3b8;
+			color: #475569;
+			cursor: not-allowed;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+		}
+		.bank-resign-link {
+			background: transparent;
+			border: none;
+			color: #b91c1c;
+			font-size: 10.5px;
+			cursor: pointer;
+			padding: 0;
+			text-decoration: underline;
+		}
+
+		/* Empty State with Generated Illustration */
+		.bank-empty-card {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+			padding: 16px 18px;
+			background: rgba(255, 255, 255, 0.80);
+			border-style: dashed;
+		}
+		.bank-empty-img {
+			width: 280px;
+			height: 160px;
+			border-radius: 9px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+			flex-shrink: 0;
+		}
+		.bank-empty-body h4 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 16px;
+			color: #92400e;
+		}
+		.bank-empty-body p {
+			margin: 0 0 12px;
+			font-size: 12.5px;
+			color: #334155;
+			line-height: 1.5;
+		}
+		.bank-empty-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.bank-footnote-bar {
+			padding: 8px 13px;
+			font-size: 11px;
+			color: #334155;
+			margin: 0;
+			line-height: 1.5;
+		}
+		.bank-footnote-bar code {
+			background: #f1f5f9;
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
+		}
+
+		/* Refresh Notice Bar (slim dark strip matching hub) */
+		body.foe-desktop .refresh-notice-bar {
+			width: 1280px;
+			background: #0f1f1c;
+			border-top: 2px solid var(--foe-gold-border);
+			border-bottom: 1px solid #1f3330;
+			padding: 7px 18px;
+			color: #e9e4d3;
+			font-size: 12px;
+			flex-wrap: nowrap;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		body.foe-desktop .refresh-notice-bar b { color: var(--foe-gold); }
+		body.foe-desktop .refresh-notice-bar .btn-default {
+			background: rgba(255, 255, 255, 0.12);
+			color: #f8f5ec;
+			border-color: rgba(228, 190, 91, 0.45);
+		}
+		body.foe-desktop .refresh-notice-bar .btn-default:hover {
+			background: rgba(228, 190, 91, 0.22);
+			border-color: var(--foe-gold);
+		}
+
+		/* Modal styling matching hub */
+		.modal {
+			display: none;
+			position: fixed;
+			top: 0; right: 0; bottom: 0; left: 0;
+			z-index: 1050;
+			overflow-x: hidden;
+			overflow-y: auto;
+			outline: 0;
+		}
+		.modal.fade { opacity: 0; transition: opacity 0.15s linear; }
+		.modal.in { opacity: 1; }
+		.modal-dialog { position: relative; width: 560px; max-width: calc(100% - 32px); margin: 60px auto; }
+		.modal-content {
+			position: relative;
+			background-color: #ffffff;
+			border: 1px solid rgba(15, 23, 42, 0.18);
+			border-radius: 8px;
+			box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+			overflow: hidden;
+		}
+		.modal-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+		.modal-header .close { order: 2; background: transparent; border: none; font-size: 22px; line-height: 1; color: #64748b; cursor: pointer; }
+		.modal-header .modal-title { margin: 0; font-size: 16px; }
+		.modal-body { padding: 16px 18px; }
+		.modal-footer { padding: 12px 18px; text-align: right; }
+		.modal-backdrop {
+			position: fixed;
+			top: 0; right: 0; bottom: 0; left: 0;
+			z-index: 1040;
+			background-color: #000;
+			opacity: 0;
+			transition: opacity 0.15s linear;
+		}
+		.modal-backdrop.in { opacity: 0.5; }
+		.modal-open { overflow: hidden; }
+
+		.ad-wrap {
+			width: 1280px;
+			padding: 0 18px;
+			background: #f4f5f8;
+			text-align: center;
+		}
+
+		body.foe-desktop .footer {
+			width: 1280px;
+			min-width: 1280px;
+			margin-top: 0 !important;
+			padding: 20px 18px;
+		}
+
+		/* Fabrics Factory documentation recipe reference */
+		.cf-recipe-card {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 12px 14px;
+		}
+		.cf-recipe-card h4 {
+			margin: 0 0 8px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 13.5px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 7px;
+		}
+		.cf-recipe-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 11.5px;
+		}
+		.cf-recipe-table th,
+		.cf-recipe-table td {
+			padding: 6px 8px;
+			border-bottom: 1px solid #e2e8f0;
+			text-align: left;
+			vertical-align: top;
+			color: #334155;
+		}
+		.cf-recipe-table th {
+			background: #f1f5f9;
+			color: #0f172a;
+			font-weight: 700;
+			font-size: 10.5px;
+			text-transform: uppercase;
+			letter-spacing: 0.25px;
+		}
+		.cf-recipe-table tr.is-primary td {
+			background: #fefce8;
+			color: #0f172a;
+		}
+		.cf-recipe-table tr:last-child td { border-bottom: none; }
+		.cf-primary-tag {
+			display: inline-block;
+			margin-left: 5px;
+			padding: 1px 6px;
+			font-size: 9.5px;
+			font-weight: 700;
+			border-radius: 4px;
+			background: #dcfce7;
+			border: 1px solid #86efac;
+			color: #166534;
+		}
+	</style>
+</head>
+
+<body class="foe-desktop">
+<div class="viewport">
+<div class="page">
+<div class="contents">
+
+	<!-- FULL 1280px FABRICS FACTORY HERO IMAGE (UNCOVERED, NO CONTENT PANEL ON TOP) -->
+	<div class="foe-hero">
+		<div class="work-map-card">
+			<div class="work-map-stage">
+				<img class="work-map-img" src="/assets/fabrics-factory.webp" alt="Kawasan Fabrics Factory Glory Verse">
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU -->
+		<div class="foe-hud-top">
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<div style="text-align: right;">
+							<span class="label label-light" title="Waktu Resmi Server (London / GMT)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+
+						<div style="min-width: 200px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
+							</form>
+						</div>
+
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+							<li class="active"><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+								</ul>
+							</li>
+							<li><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+								</ul>
+							</li>
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<!-- FLOATING LEFT SIDEBAR -->
+		<div class="leftbar">
+			<div style="position: relative; padding-left: 56px; min-height: 48px; margin-bottom: 8px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="46" height="46" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 12.5px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Energy:</b></span>
+				<span id="stat-energy-val" style="font-weight: 700;">...</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Health:</b></span>
+				<span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>XP Level:</b></span>
+				<span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
+
+			<div class="text-center" style="margin: 6px 0;">
+				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
+			</div>
+
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
+					<b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span>
+					<b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
+					<b><span id="stat-gold">...</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span>
+					<b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Dashboard</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
+				<li class="list-group-item"><a href="/work-gathering.html"><i class="fa-solid fa-wheat-awn" style="margin-right: 6px;"></i> Gathering</a></li>
+				<li class="list-group-item"><a href="/work-hand-working.html"><i class="fa-solid fa-hands" style="margin-right: 6px;"></i> Hand Working</a></li>
+				<li class="list-group-item"><a href="/work-extraction.html"><i class="fa-solid fa-gem" style="margin-right: 6px;"></i> Extraction</a></li>
+				<li class="list-group-item"><a href="/work-guest-service.html"><i class="fa-solid fa-bell-concierge" style="margin-right: 6px;"></i> Guest Service</a></li>
+				<li class="list-group-item"><a href="/work-engineering.html"><i class="fa-solid fa-gears" style="margin-right: 6px;"></i> Engineering</a></li>
+				<li class="list-group-item active"><a href="/work-writing-aesthetic.html"><i class="fa-solid fa-feather-pointed" style="margin-right: 6px;"></i> Writing &amp; Aesthetic</a></li>
+				<li class="list-group-item"><a href="/my_companies.html"><i class="fa-solid fa-building" style="margin-right: 6px;"></i> Perusahaan Saya</a></li>
+				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-boxes-stacked" style="margin-right: 6px;"></i> Inventaris Barang</a></li>
+			</ul>
+
+			<div style="display: flex; gap: 5px; margin-bottom: 6px;">
+				<a class="btn btn-success btn-sm btn-block" href="/topup.html" style="padding: 4px 6px;"><i class="fa-solid fa-download"></i> Invest</a>
+				<a class="btn btn-danger btn-sm btn-block" href="/withdraw.html" style="padding: 4px 6px;"><i class="fa-solid fa-upload"></i> Withdraw</a>
+			</div>
+
+			<div id="auth-prompt-sidebar"></div>
+		</div>
+	</div>
+
+	<!-- REFRESH NOTICE BAR -->
+	<div class="refresh-notice-bar">
+		<div>
+			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
+			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Fabrics Factory lewat <code>js/supabase-fabrics-factory.js</code>.</span>
+		</div>
+		<div>
+			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
+				<i class="fa-solid fa-arrows-rotate"></i> Refresh Halaman (F5)
+			</button>
+			<span id="firebase-connection-status" class="label label-light" style="margin-left: 6px; background: #e2e8f0; color: #475569;">
+				Menghubungkan ke Firebase...
+			</span>
+		</div>
+	</div>
+
+	<!-- BELOW IMAGE: ALL BANK CONTENT ON STANDARD LIGHT PANEL -->
+	<div class="work-below-sections">
+		<div class="main">
+			<div class="bank-stage-content">
+				<div class="bank-glass-panel">
+
+				<!-- Breadcrumb -->
+				<nav class="bank-breadcrumb" aria-label="Breadcrumb">
+					<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<a href="/workplaces.html">Work</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<a href="/work-writing-aesthetic.html">Writing and Aesthetic</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<span class="current">Fabrics Factory</span>
+					<span style="margin-left:auto; font-size:10px; color:#64748b;">build 2026-12-28-supabase-40</span>
+				</nav>
+
+				<!-- Title, Region Ruling Country & Skill Card -->
+				<div class="bank-header-row">
+					<div class="bank-title-block">
+						<h1>
+							<i class="fa-solid fa-scissors" style="color: #1d4ed8;"></i>
+							<span id="bank-page-title">Fabrics Factory - Jakarta</span>
+						</h1>
+						<div class="bank-ruling-line">
+							<img id="bank-ruling-flag" class="flag-img" src="" alt="Bendera negara penguasa">
+							<span>Negara penguasa region: <b id="bank-ruling-country" style="color:#92400e;">Indonesia</b></span>
+							<span style="color:#94a3b8;">&bull;</span>
+							<span>Kewarganegaraan Anda: <img id="bank-player-flag" class="flag-img" src="" alt="Bendera kewarganegaraan" style="width:18px; height:12px;"> <b id="bank-player-citizenship">Indonesia</b></span>
+						</div>
+						<div class="bank-rule-badges">
+							<span class="bank-pill"><i class="fa-regular fa-clock"></i> Durasi Shift: 4 Jam</span>
+							<span class="bank-pill"><i class="fa-solid fa-repeat"></i> Maks. 2x / Hari UTC</span>
+							<span class="bank-pill is-energy"><i class="fa-solid fa-bolt"></i> Energi: -20% / Shift (Min. 40%)</span>
+							<span class="bank-pill is-shift" id="bank-shift-badge"><i class="fa-solid fa-user-clock"></i> Shift Hari Ini: Login</span>
+						</div>
+					</div>
+
+					<div class="bank-skill-card">
+						<div class="bank-skill-top">
+							<span><i class="fa-solid fa-feather-pointed"></i> Skill Writing &amp; Aesthetic</span>
+							<a href="#modal_productivity" data-toggle="modal" style="color:#1d4ed8; font-size:11px; text-decoration:none;"><i class="fa-solid fa-circle-question"></i> Rumus</a>
+						</div>
+						<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; color:#334155;">
+							<span>Kemajuan Keahlian</span>
+							<b id="skill-val-writing" style="color:#0f172a;">0 / 100</b>
+						</div>
+						<div class="bank-skill-bar-track">
+							<div id="skill-bar-writing" class="bank-skill-bar-fill"></div>
+						</div>
+						<div class="bank-prod-line">
+							<span>Perkiraan Produktivitas</span>
+							<span id="user-calculated-prod" class="bank-prod-score">-</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Alert Banner -->
+				<div id="bank-alert-box" class="bank-alert" role="status"></div>
+
+				<!-- Output Showcase (Fabrics + Cotton + KPIs) -->
+				<div class="bank-output-grid">
+					<div class="bank-subcard">
+						<div class="bank-output-hero">
+							<img id="ff-output-fabrics-img" class="bank-receipt-img" src="" alt="Ikon Output Fabrics">
+							<div class="bank-output-meta">
+								<h2>Output Utama: Fabrics (Storage 50)</h2>
+								<p>Kain tenun berkualitas yang digunakan oleh <b>Clothes Factory</b> dan <b>Vehicles Factory</b>. Sesuai <code>documentation.html</code>, resep aktif utama memotong <b>Cotton 0.3 / unit</b> (Storage 50 dari <i>Cotton Plantation</i>, 1,0 jam kerja, lisensi docs 180 uses, pool server 500).</p>
+								<div style="display:flex; gap:6px; flex-wrap:wrap; font-size:10.5px;">
+									<span class="bank-pill" style="padding:2px 7px;"><i class="fa-solid fa-check-circle" style="color:#16a34a;"></i> Potong RPC: Cotton 0.3</span>
+									<span class="bank-pill" style="padding:2px 7px;"><i class="fa-solid fa-book"></i> Referensi: Listrik 0.6 &amp; Air 0.6</span>
+								</div>
+							</div>
+						</div>
+
+						<div class="bank-mat-row">
+							<div class="bank-mat-chip">
+								<img id="icon-mat-cotton" src="" alt="Cotton">
+								<div><b>Cotton</b><small id="ratio-cotton">0.3 / unit</small></div>
+							</div>
+							<div class="bank-mat-chip is-ref">
+								<span class="bank-mat-icon-pair">
+									<img id="icon-mat-elec" src="" alt="Electricity">
+									<img id="icon-mat-water" src="" alt="Water">
+								</span>
+								<div><b>Listrik &amp; Air</b><small>0.6 / 0.6 (ref)</small></div>
+							</div>
+							<div class="bank-mat-chip is-ref">
+								<img id="icon-mat-clothes" src="" alt="Clothes Factory">
+								<div><b>Clothes Factory</b><small>konsumen utama</small></div>
+							</div>
+							<div class="bank-mat-chip is-ref">
+								<img id="icon-mat-vehicles" src="" alt="Vehicles Factory">
+								<div><b>Vehicles Factory</b><small>konsumen</small></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="bank-subcard">
+						<div class="bank-kpi-grid">
+							<div class="bank-kpi-box">
+								<img id="kpi-icon-cotton" src="" alt="Stok Cotton">
+								<div><span>Stok Cotton</span><b id="bank-inv-paper">-</b></div>
+							</div>
+							<div class="bank-kpi-box">
+								<img id="kpi-icon-cotton-need" src="" alt="Kebutuhan Cotton">
+								<div><span>Kebutuhan / Unit</span><b id="ff-cotton-need">0,30 Cotton</b></div>
+							</div>
+							<div class="bank-kpi-box">
+								<img id="kpi-icon-fabrics" src="" alt="Inventaris Fabrics">
+								<div><span>Inventaris Fabrics</span><b id="bank-inv-receipts">-</b></div>
+							</div>
+							<div class="bank-kpi-box">
+								<img id="kpi-icon-license" src="" alt="Kuota Lisensi">
+								<div><span>Kuota Lisensi</span><b id="bank-lic-quota">-</b></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Recipe reference from documentation.html -->
+				<div class="cf-recipe-card">
+					<h4><i class="fa-solid fa-scissors" style="color:#1d4ed8;"></i> Resep Produksi Fabrics Factory (<code>documentation.html</code>)</h4>
+					<table class="cf-recipe-table">
+						<thead>
+							<tr>
+								<th>Produk Output</th>
+								<th>Bahan Utama</th>
+								<th>Energi &amp; Air (Ref)</th>
+								<th>Jam Kerja / Lisensi</th>
+								<th>Digunakan Oleh</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr class="is-primary">
+								<td><b>Fabrics</b> (Storage 50)<span class="cf-primary-tag">Aktif RPC</span></td>
+								<td><b>Cotton 0.3</b> (Storage 50, dari <i>Cotton Plantation</i>)</td>
+								<td>Electricity 0.6, Water 0.6</td>
+								<td>1.0 jam / 180 uses (pool server 500)</td>
+								<td>Clothes Factory, Vehicles Factory</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Fabrics Factory Companies / Branches in Current Region -->
+				<div class="bank-section-head">
+					<h3>
+						<i class="fa-solid fa-industry" style="color:#b45309;"></i>
+						Daftar Perusahaan Fabrics Factory di <span id="bank-region-heading">Jakarta</span>
+						<span id="bank-branch-count" class="bank-pill" style="font-size:10.5px; padding:2px 8px;">0 Cabang</span>
+					</h3>
+					<div class="bank-filter-group">
+						<button type="button" class="bank-filter-btn is-active" data-filter="all">Semua</button>
+						<button type="button" class="bank-filter-btn" data-filter="active">Aktif</button>
+						<button type="button" class="bank-filter-btn" data-filter="frozen">Beku</button>
+						<a href="/work-writing-aesthetic.html" class="bank-filter-btn" style="text-decoration:none;"><i class="fa-solid fa-arrow-left"></i> Peta</a>
+					</div>
+				</div>
+
+				<div id="bank-company-list" class="bank-company-list">
+					<div class="bank-subcard" style="text-align:center; padding:20px; color:#334155;">
+						<i class="fa-solid fa-spinner fa-spin" style="color:#b45309; margin-right:6px;"></i>
+						Memuat cabang Fabrics Factory di wilayah ini...
+					</div>
+				</div>
+
+				<div id="bank-empty-state" class="bank-empty-card" style="display:none;">
+					<img id="ff-empty-img" class="bank-empty-img" src="" alt="Belum ada Fabrics Factory aktif di wilayah ini">
+					<div class="bank-empty-body">
+						<h4 id="bank-empty-title">Belum Ada Fabrics Factory Aktif di Wilayah Ini</h4>
+						<p id="bank-empty-desc">
+							Saat ini belum ada perusahaan <b>Fabrics Factory</b> dengan cabang aktif (pemilik berkewarganegaraan sama dengan negara penguasa region) di wilayah Anda.
+							Cabang milik warga negara asing tetap ditampilkan dengan status <b>BEKU</b> dan tidak dapat dilamar.
+						</p>
+						<div class="bank-empty-actions">
+							<a href="/my_companies.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-plus"></i> Dirikan / Kelola Fabrics Factory</a>
+							<a href="/dashboard.html" class="btn btn-default btn-sm"><i class="fa-solid fa-compass"></i> Pindah Region</a>
+						</div>
+					</div>
+				</div>
+
+				<p class="bank-footnote-bar">
+					<i class="fa-solid fa-shield-halved" style="color:#b45309; margin-right:4px;"></i>
+					Aturan cabang: cabang Fabrics Factory hanya berstatus <b>AKTIF</b> bila kewarganegaraan pemilik sama dengan negara penguasa region.
+					Shift menggunakan Edge Function <code>smooth-service</code> &amp; RPC <code>production_shift</code> existing tanpa modifikasi.
+				</p>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div><!-- end .contents -->
+
+<!-- MODAL: Productivity Formula & Fabrics Factory Rules -->
+<div id="modal_productivity" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header" style="background: #fafbfc; border-bottom: 1px solid #e2e8f0;">
+				<button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+				<h4 class="modal-title" style="font-weight: 700; color: var(--text-dark);">
+					<i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Aturan Kerja &amp; Produktivitas Fabrics Factory
+				</h4>
+			</div>
+			<div class="modal-body" style="font-size: 13px; line-height: 1.6; color: var(--text);">
+				<p>Rumus produktivitas sesuai <code>documentation.html</code>:</p>
+				<div class="well well-sm" style="background: #f8fafc; border-color: #cbd5e1; font-family: monospace; font-size: 12px; color: #0f172a;">
+					PROD = (Energy &times; 0.45) + (Economic Score &times; 0.30) + (Skill &times; 0.25) + Bonus Negara + Bonus Org
+				</div>
+				<ul style="padding-left:18px; margin-bottom:10px;">
+					<li><b>Durasi Shift:</b> 4 jam, maksimal <b>2 shift per hari UTC</b>.</li>
+					<li><b>Energi:</b> minimal 40% untuk mulai kerja. RPC <code>production_shift</code> memotong <b>20 poin</b> energi per shift (catatan: <code>documentation.html</code> lama menyebut 25).</li>
+					<li><b>Upah per Shift:</b> <code>Upah/Jam &times; 4 &times; (PROD &divide; 100)</code>.</li>
+					<li><b>Output Fabrics:</b> Memotong <b>Cotton 0.3</b> (Storage 50, dari <i>Cotton Plantation</i>) &rarr; 1 Fabrics (Storage 50). Referensi docs: Electricity 0.6, Water 0.6, 1.0 jam kerja, lisensi docs 180 uses.</li>
+					<li><b>Aturan Cabang BEKU:</b> Branch Fabrics Factory hanya AKTIF jika kewarganegaraan pemilik company sama dengan negara penguasa region.</li>
+				</ul>
+			</div>
+			<div class="modal-footer" style="background: #fafbfc; border-top: 1px solid #e2e8f0;">
+				<button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Tutup</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- AD CONTAINER -->
+<div class="ad-wrap">
+	<script async="async" data-cfasync="false" src="https://bauval.org/21/155237578e6f84c2a6d93ea22b88ea6d"></script>
+	<div id="container-155237578e6f84c2a6d93ea22b88ea6d"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="copyright">
+					Copyright &copy; 2026 Glory Verse. Seluruh hak cipta dilindungi.<br>
+					<a href="/privacy_policy.html">Kebijakan Privasi</a> | <a href="/tos.html">Syarat &amp; Ketentuan</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+</div><!-- end .page -->
+</div><!-- end .viewport -->
+
+<script>
+function updateLondonClock() {
+	var now = new Date();
+	var clockEl = document.getElementById('server_time');
+	try {
+		var londonFormatter = new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Europe/London',
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit',
+			hour12: false
+		});
+		if (clockEl) clockEl.textContent = londonFormatter.format(now);
+	} catch (e) {
+		var pad = function(n) { return n < 10 ? '0' + n : n; };
+		if (clockEl) clockEl.textContent = pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds());
+	}
+}
+setInterval(updateLondonClock, 1000);
+updateLondonClock();
+
+document.getElementById('btn-manual-refresh').addEventListener('click', function() {
+	window.location.reload();
+});
+
+// Tap/click toggle for floating topnav dropdowns (closed by default)
+(function setupTopnavTapToggle() {
+	var navItems = document.querySelectorAll('.foe-hud-top .topnav-nav > li');
+	for (var i = 0; i < navItems.length; i++) {
+		(function(li) {
+			var trigger = li.querySelector(':scope > a');
+			var menu = li.querySelector(':scope > .dropdown-menu');
+			if (!trigger || !menu) return;
+			trigger.addEventListener('click', function(e) {
+				if (!trigger.getAttribute('href')) {
+					e.preventDefault();
+					e.stopPropagation();
+					var wasOpen = li.classList.contains('is-open');
+					for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove('is-open');
+					if (!wasOpen) li.classList.add('is-open');
+				}
+			});
+		})(navItems[i]);
+	}
+	document.addEventListener('click', function() {
+		for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove('is-open');
+	});
+})();
+</script>
+
+<!-- FIREBASE AUTH + SUPABASE FABRICS FACTORY ENGINE -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js';
+import { getFirestore, doc, getDoc, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js';
+import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js';
+import {
+	syncSidebarPlayerState,
+	renderSidebarPlayerState,
+	renderSidebarGuestState,
+	stripFirestoreEconomyFields,
+	extractBootstrapInitial
+} from '/js/player-state.js?v=2026-12-28-supabase-39';
+import {
+	FF_SUPABASE_IDS,
+	resolveFabricsRegionId,
+	loadFabricsSupabaseData,
+	executeFabricsWorkShift
+} from '/js/supabase-fabrics-factory.js?v=2026-12-28-supabase-40';
+
+const firebaseConfig = {
+	projectId: "gen-lang-client-0514427323",
+	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
+	apiKey: "AIzaSyAt3OUy0y-K_oNC2KDtIBcXPSujqubxzIc",
+	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
+	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
+	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
+	messagingSenderId: "16121083015",
+	measurementId: "",
+	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
+};
+
+// Crisp local SVG icons & flags so EVERY visual element always renders as an <img>
+function svgDataUri(svg) {
+	return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+const MAT_ICONS = {
+	fabrics: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#eef2ff"/><rect x="12" y="18" width="40" height="28" rx="6" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/><ellipse cx="14" cy="32" rx="5" ry="14" fill="#c7d2fe" stroke="#312e81" stroke-width="2"/><ellipse cx="14" cy="32" rx="2" ry="5" fill="#4338ca"/><path d="M24 22v20M34 22v20M44 22v20" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="3 3"/></svg>`),
+	cotton: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#f0fdf4"/><path d="M32 54V36" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/><path d="M22 44c4-6 8-6 10-2M42 44c-4-6-8-6-10-2" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="28" r="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="40" cy="28" r="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="32" cy="19" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="32" cy="30" r="9" fill="#f8fafc"/></svg>`),
+	clothes: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#fff1f2"/><path d="M22 14l10 5 10-5 10 8-6 10-6-4v24H24V28l-6 4-6-10z" fill="#e11d48" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 14c1.5 4 10.5 4 12 0" fill="none" stroke="#881337" stroke-width="2.5"/></svg>`),
+	vehicles: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#f1f5f9"/><path d="M12 36l6-14h28l6 14v10H12z" fill="#334155" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/><rect x="20" y="25" width="24" height="9" rx="2" fill="#bae6fd" stroke="#0f172a" stroke-width="1.8"/><circle cx="20" cy="46" r="6" fill="#0f172a"/><circle cx="20" cy="46" r="2.5" fill="#e2e8f0"/><circle cx="44" cy="46" r="6" fill="#0f172a"/><circle cx="44" cy="46" r="2.5" fill="#e2e8f0"/></svg>`),
+	elec: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#fefce8"/><path d="M36 8L14 36h16l-4 20 24-28H34z" fill="#eab308" stroke="#854d0e" stroke-width="2" stroke-linejoin="round"/></svg>`),
+	water: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#f0f9ff"/><path d="M32 10C32 10 14 30 14 42a18 18 0 0 0 36 0C50 30 32 10 32 10z" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/></svg>`),
+	license: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#fef9c3"/><rect x="14" y="10" width="36" height="44" rx="4" fill="#fffbeb" stroke="#ca8a04" stroke-width="2.5"/><path d="M21 20h22M21 27h22M21 34h12" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="43" r="7" fill="#eab308" stroke="#713f12" stroke-width="2"/></svg>`),
+	emptyMill: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#f0fdf4"/></linearGradient></defs><rect width="560" height="320" fill="url(#bg)"/><rect y="236" width="560" height="84" fill="#d6c09a"/><rect x="0" y="232" width="560" height="6" fill="#78350f" opacity="0.45"/><rect x="70" y="54" width="110" height="135" rx="55" fill="#bae6fd" stroke="#2563eb" stroke-width="7"/><path d="M125 54v135M70 122h110" stroke="#2563eb" stroke-width="4"/><rect x="240" y="108" width="245" height="128" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="5"/><line x1="275" y1="126" x2="275" y2="218" stroke="#6366f1" stroke-width="5" opacity="0.45"/><line x1="305" y1="126" x2="305" y2="218" stroke="#ec4899" stroke-width="5" opacity="0.4"/><line x1="335" y1="126" x2="335" y2="218" stroke="#14b8a6" stroke-width="5" opacity="0.4"/><line x1="365" y1="126" x2="365" y2="218" stroke="#f59e0b" stroke-width="5" opacity="0.4"/><line x1="395" y1="126" x2="395" y2="218" stroke="#3b82f6" stroke-width="5" opacity="0.4"/><line x1="425" y1="126" x2="425" y2="218" stroke="#ef4444" stroke-width="5" opacity="0.4"/><line x1="455" y1="126" x2="455" y2="218" stroke="#8b5cf6" stroke-width="5" opacity="0.4"/><rect x="235" y="160" width="255" height="14" rx="4" fill="#78350f"/><ellipse cx="145" cy="212" rx="34" ry="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/><ellipse cx="122" cy="202" rx="22" ry="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/><rect x="295" y="148" width="150" height="44" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="4"/><text x="370" y="176" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e3a8a" text-anchor="middle">TUTUP</text></svg>`),
+};
+
+const FLAG_SVGS = {
+	ID: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="8" fill="#dc2626"/><rect y="8" width="24" height="8" fill="#ffffff"/></svg>`,
+	MY: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#dc2626"/><rect y="2" width="24" height="2" fill="#fff"/><rect y="6" width="24" height="2" fill="#fff"/><rect y="10" width="24" height="2" fill="#fff"/><rect y="14" width="24" height="2" fill="#fff"/><rect width="12" height="9" fill="#1e3a8a"/><circle cx="5.2" cy="4.5" r="2.6" fill="#facc15"/><circle cx="6.1" cy="4.5" r="2.1" fill="#1e3a8a"/></svg>`,
+	SG: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="8" fill="#ef4444"/><rect y="8" width="24" height="8" fill="#fff"/><circle cx="5.5" cy="4" r="2.4" fill="#fff"/><circle cx="6.4" cy="4" r="2" fill="#ef4444"/></svg>`,
+	US: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#b91c1c"/><rect y="2.3" width="24" height="2.3" fill="#fff"/><rect y="6.9" width="24" height="2.3" fill="#fff"/><rect y="11.5" width="24" height="2.3" fill="#fff"/><rect width="11" height="9" fill="#1e3a8a"/></svg>`,
+	GB: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#1e3a8a"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="2.5"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="4"/><path d="M12 0v16M0 8h24" stroke="#dc2626" stroke-width="2"/></svg>`,
+	JP: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.5" fill="#dc2626"/></svg>`,
+	DE: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#111827"/><rect y="5.3" width="24" height="5.4" fill="#dc2626"/><rect y="10.7" width="24" height="5.3" fill="#facc15"/></svg>`,
+	FR: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="8" height="16" fill="#1d4ed8"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#dc2626"/></svg>`,
+	NL: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="5.3" fill="#dc2626"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#1d4ed8"/></svg>`,
+	CN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#dc2626"/><circle cx="5.5" cy="5" r="2.2" fill="#facc15"/></svg>`,
+	KR: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#dc2626"/><path d="M8 8a4 4 0 0 0 8 0z" fill="#1d4ed8"/></svg>`,
+	AU: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#1e3a8a"/><rect width="10" height="8" fill="#1d4ed8"/><path d="M5 0v8M0 4h10" stroke="#fff" stroke-width="2"/><path d="M5 0v8M0 4h10" stroke="#dc2626" stroke-width="1"/><circle cx="17.5" cy="11" r="1.4" fill="#fff"/><circle cx="19" cy="5.5" r="1.1" fill="#fff"/></svg>`,
+	TH: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#dc2626"/><rect y="2.6" width="24" height="10.8" fill="#fff"/><rect y="5.2" width="24" height="5.6" fill="#1e3a8a"/></svg>`,
+	PH: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="8" fill="#1d4ed8"/><rect y="8" width="24" height="8" fill="#dc2626"/><polygon points="0,0 10,8 0,16" fill="#fff"/><circle cx="3.2" cy="8" r="1.5" fill="#facc15"/></svg>`,
+	VN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#dc2626"/><polygon points="12,3.2 13.3,7.1 17.4,7.1 14.1,9.5 15.3,13.4 12,11 8.7,13.4 9.9,9.5 6.6,7.1 10.7,7.1" fill="#facc15"/></svg>`,
+};
+
+function normalizeCountryCode(code, name) {
+	const c = String(code || '').trim().toUpperCase();
+	if (c.length === 2) return c;
+	const n = String(name || '').trim().toLowerCase();
+	const map = {
+		indonesia: 'ID', malaysia: 'MY', singapore: 'SG', singapura: 'SG',
+		'united states': 'US', usa: 'US', 'amerika serikat': 'US',
+		'united kingdom': 'GB', uk: 'GB', inggris: 'GB',
+		japan: 'JP', jepang: 'JP', germany: 'DE', jerman: 'DE',
+		france: 'FR', prancis: 'FR', netherlands: 'NL', belanda: 'NL',
+		china: 'CN', tiongkok: 'CN', korea: 'KR', 'south korea': 'KR',
+		australia: 'AU', thailand: 'TH', philippines: 'PH', filipina: 'PH', vietnam: 'VN',
+	};
+	return map[n] || (c.slice(0, 2) || 'ID');
+}
+
+function getFlagDataUri(code, name) {
+	const cc = normalizeCountryCode(code, name);
+	if (FLAG_SVGS[cc]) return svgDataUri(FLAG_SVGS[cc]);
+	return svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16"><rect width="24" height="16" fill="#1e293b"/><text x="12" y="11" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#fde68a" text-anchor="middle">${cc}</text></svg>`);
+}
+
+function escapeHtml(str) {
+	if (!str) return '';
+	return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fmt2(n) {
+	return Number(n || 0).toFixed(2).replace('.', ',');
+}
+
+function normalizeRegionName(region) {
+	const r = String(region || '').trim().toLowerCase();
+	if (r === 'capital' || r === 'reg_id_capital') return 'jakarta';
+	if (r === 'reg_id_bandung') return 'bandung';
+	return r;
+}
+
+// Mount static SVG icons
+document.getElementById('ff-output-fabrics-img').src = MAT_ICONS.fabrics;
+document.getElementById('icon-mat-cotton').src = MAT_ICONS.cotton;
+document.getElementById('icon-mat-elec').src = MAT_ICONS.elec;
+document.getElementById('icon-mat-water').src = MAT_ICONS.water;
+document.getElementById('icon-mat-clothes').src = MAT_ICONS.clothes;
+document.getElementById('icon-mat-vehicles').src = MAT_ICONS.vehicles;
+document.getElementById('kpi-icon-cotton').src = MAT_ICONS.cotton;
+document.getElementById('kpi-icon-cotton-need').src = MAT_ICONS.cotton;
+document.getElementById('kpi-icon-fabrics').src = MAT_ICONS.fabrics;
+document.getElementById('kpi-icon-license').src = MAT_ICONS.license;
+document.getElementById('ff-empty-img').src = MAT_ICONS.emptyMill;
+
+const state = {
+	user: null,
+	db: null,
+	profile: null,
+	econ: null,
+	regionName: 'Jakarta',
+	rulingCountryCode: 'ID',
+	rulingCountryName: 'Indonesia',
+	citizenshipCode: 'ID',
+	citizenshipName: 'Indonesia',
+	skill: 0,
+	prod: null,
+	bankSupa: null,
+	firestoreBranches: [],
+	filter: 'all',
+	busyWork: false,
+};
+
+function getEmploymentKey() {
+	return `gv_fabrics_employment_v1_${state.user?.uid || 'guest'}_${normalizeRegionName(state.regionName)}`;
+}
+
+function getEmployedCompanyId() {
+	try { return localStorage.getItem(getEmploymentKey()) || ''; } catch { return ''; }
+}
+
+function setEmployedCompanyId(id) {
+	try {
+		if (id) localStorage.setItem(getEmploymentKey(), id);
+		else localStorage.removeItem(getEmploymentKey());
+	} catch {}
+}
+
+function showAlert(type, html) {
+	const el = document.getElementById('bank-alert-box');
+	if (!el) return;
+	el.className = `bank-alert is-visible is-${type}`;
+	el.innerHTML = html;
+}
+
+function clearAlert() {
+	const el = document.getElementById('bank-alert-box');
+	if (!el) return;
+	el.className = 'bank-alert';
+	el.innerHTML = '';
+}
+
+function setTxt(id, val) {
+	const el = document.getElementById(id);
+	if (el) el.textContent = val;
+}
+
+function computeProductivity() {
+	if (!state.econ || !state.econ.player) return null;
+	const energy = Number(state.econ.player.energy ?? 0);
+	const eco = Number(state.econ.player.economic_score ?? 0);
+	const skill = Number(state.skill ?? 0);
+	const cBonus = Number(state.econ.player.country_bonus ?? 0);
+	const oBonus = Number(state.econ.player.org_bonus ?? 0);
+	return Math.max(0, (energy * 0.45) + (eco * 0.30) + (skill * 0.25) + cBonus + oBonus);
+}
+
+function updateHeaderAndStats() {
+	setTxt('bank-page-title', `Fabrics Factory - ${state.regionName}`);
+	setTxt('bank-region-heading', state.regionName);
+	setTxt('bank-ruling-country', state.rulingCountryName);
+	setTxt('bank-player-citizenship', state.citizenshipName);
+
+	document.getElementById('bank-ruling-flag').src = getFlagDataUri(state.rulingCountryCode, state.rulingCountryName);
+	document.getElementById('bank-player-flag').src = getFlagDataUri(state.citizenshipCode, state.citizenshipName);
+
+	setTxt('skill-val-writing', `${state.skill} / 100`);
+	const bar = document.getElementById('skill-bar-writing');
+	if (bar) bar.style.width = `${Math.min(100, Math.max(0, state.skill))}%`;
+
+	state.prod = computeProductivity();
+	setTxt('user-calculated-prod', state.prod !== null ? `~${state.prod.toFixed(1)}%` : '-');
+
+	const shiftBadge = document.getElementById('bank-shift-badge');
+	if (shiftBadge) {
+		if (!state.user) {
+			shiftBadge.innerHTML = `<i class="fa-solid fa-user-clock"></i> Shift Hari Ini: Login`;
+		} else if (state.econ) {
+			const worked = Number(state.econ.shiftsWorkedToday ?? 0);
+			shiftBadge.innerHTML = `<i class="fa-solid fa-user-clock"></i> Shift Hari Ini: ${worked} / 2 UTC`;
+		} else {
+			shiftBadge.innerHTML = `<i class="fa-solid fa-user-clock"></i> Shift Hari Ini: ...`;
+		}
+	}
+
+	if (state.bankSupa && state.bankSupa.seeded) {
+		const inv = state.bankSupa.inventory || {};
+		const lic = state.bankSupa.license;
+		const rec = state.bankSupa.recipe;
+		setTxt('bank-inv-paper', fmt2(inv.cotton));
+		setTxt('bank-inv-receipts', fmt2(inv.fabrics));
+		setTxt('bank-lic-quota', lic ? `${fmt2(lic.quotaRemaining)} / ${fmt2(lic.quotaTotal)}` : '-');
+		if (rec) {
+			setTxt('ratio-cotton', `${rec.inputRatio} / unit`);
+			setTxt('ff-cotton-need', `${fmt2(rec.inputRatio)} Cotton`);
+		}
+	} else {
+		setTxt('bank-inv-paper', '-');
+		setTxt('bank-inv-receipts', '-');
+		setTxt('bank-lic-quota', '-');
+	}
+}
+
+function buildCombinedBranches() {
+	const branches = [];
+	const targetRegionNorm = normalizeRegionName(state.regionName);
+	const rulingCodeNorm = normalizeCountryCode(state.rulingCountryCode, state.rulingCountryName);
+
+	// 1. Supabase Nusantara Fabrics Factory Co. branch (if seeded for this region)
+	if (state.bankSupa && state.bankSupa.seeded) {
+		const regId = resolveFabricsRegionId(state.regionName);
+		const wp = (state.bankSupa.workplaces || []).find((w) => w.regionId === regId && w.active);
+		if (wp) {
+			const ownerCode = normalizeCountryCode(FF_SUPABASE_IDS.ownerCountryCode, FF_SUPABASE_IDS.ownerCountryName);
+			const isActive = ownerCode === rulingCodeNorm;
+			branches.push({
+				id: state.bankSupa.company.id,
+				source: 'supabase',
+				workplaceId: wp.id,
+				name: state.bankSupa.company.name,
+				ownerName: FF_SUPABASE_IDS.ownerName,
+				ownerCountryCode: ownerCode,
+				ownerCountryName: FF_SUPABASE_IDS.ownerCountryName,
+				workplacesCount: (state.bankSupa.workplaces || []).filter((w) => w.regionId === regId).length,
+				openVacancies: isActive ? Math.max(0, 5 - (state.econ ? Number(state.econ.shiftsWorkedToday >= 2 ? 1 : 0) : 0)) : 0,
+				hourlyWageGold: Number(wp.hourlyWageGold ?? 1.5),
+				balanceGold: Number(state.bankSupa.company.balanceGold ?? 0),
+				baseOutput: Number(wp.baseOutput ?? 10),
+				isActive,
+			});
+		}
+	}
+
+	// 2. Real Firestore companies with type matching "Fabrics" in this region
+	(state.firestoreBranches || []).forEach((c) => {
+		const compRegionNorm = normalizeRegionName(c.region || c.region_name || '');
+		if (compRegionNorm && compRegionNorm !== targetRegionNorm) return;
+		const ownerCode = normalizeCountryCode(c.country_code, c.country_name);
+		const ownerNameCountry = c.country_name || ownerCode;
+		const isActive = ownerCode === rulingCodeNorm;
+		const wpCount = Math.max(1, Number(c.workplaces || 1));
+		const filled = Math.min(wpCount, Math.max(0, Number(c.workers_count || 0)));
+		const openVac = isActive ? Math.max(0, Number(c.vacancies ?? (wpCount - filled))) : 0;
+		branches.push({
+			id: `fs_${c.id}`,
+			source: 'firestore',
+			workplaceId: null,
+			name: c.name || 'Fabrics Factory Co.',
+			ownerName: c.owner_name || 'Pemilik',
+			ownerCountryCode: ownerCode,
+			ownerCountryName: ownerNameCountry,
+			workplacesCount: wpCount,
+			openVacancies: openVac,
+			hourlyWageGold: Number(c.wage ?? 1.0),
+			balanceGold: Number(c.funds_gold ?? 0),
+			baseOutput: 10,
+			isActive,
+		});
+	});
+
+	return branches;
+}
+
+function renderBranches() {
+	const listEl = document.getElementById('bank-company-list');
+	const emptyEl = document.getElementById('bank-empty-state');
+	const countBadge = document.getElementById('bank-branch-count');
+	if (!listEl || !emptyEl) return;
+
+	const all = buildCombinedBranches();
+	const activeBranches = all.filter((b) => b.isActive);
+	const frozenBranches = all.filter((b) => !b.isActive);
+
+	let visible = all;
+	if (state.filter === 'active') visible = activeBranches;
+	else if (state.filter === 'frozen') visible = frozenBranches;
+
+	if (countBadge) {
+		countBadge.textContent = `${activeBranches.length} Aktif • ${frozenBranches.length} Beku`;
+	}
+
+	// Empty state illustration whenever NO active Fabrics Factory company exists in this region
+	if (activeBranches.length === 0) {
+		emptyEl.style.display = 'flex';
+		setTxt('bank-empty-title', `Belum Ada Fabrics Factory Aktif di ${state.regionName}`);
+		const desc = document.getElementById('bank-empty-desc');
+		if (desc) {
+			if (state.bankSupa && !state.bankSupa.seeded) {
+				desc.innerHTML = `Belum ada cabang <b>Fabrics Factory</b> aktif di <b>${escapeHtml(state.regionName)}</b> (${escapeHtml(state.rulingCountryName)}). Data contoh Fabrics Factory Supabase belum di-seed — jalankan <code>supabase/fabrics-factory.sql</code> di SQL Editor Supabase, atau dirikan perusahaan Fabrics Factory melalui <b>Perusahaan Saya</b>.`;
+			} else {
+				desc.innerHTML = `Saat ini belum ada perusahaan <b>Fabrics Factory</b> dengan pemilik berkewarganegaraan <b>${escapeHtml(state.rulingCountryName)}</b> di wilayah <b>${escapeHtml(state.regionName)}</b>. Cabang milik warga negara asing tetap tampil dengan status <b>BEKU</b>.`;
+			}
+		}
+	} else {
+		emptyEl.style.display = 'none';
+	}
+
+	if (visible.length === 0) {
+		listEl.innerHTML = '';
+		return;
+	}
+
+	const employedId = getEmployedCompanyId();
+	const prodFactor = state.prod !== null ? (state.prod / 100) : 1;
+	const shiftsToday = Number(state.econ?.shiftsWorkedToday ?? 0);
+	const energyNow = Number(state.econ?.player?.energy ?? 0);
+
+	listEl.innerHTML = visible.map((b) => {
+		const wagePerShift = b.hourlyWageGold * 4 * prodFactor;
+		const fullWagePerShift = b.hourlyWageGold * 4;
+		const isHired = employedId === b.id;
+		const flagUri = getFlagDataUri(b.ownerCountryCode, b.ownerCountryName);
+
+		let actionHtml = '';
+		if (!b.isActive) {
+			actionHtml = `<button type="button" class="bank-btn-frozen" disabled><i class="fa-solid fa-snowflake"></i> BEKU — Tidak Dapat Dilamar</button>`;
+		} else if (!state.user) {
+			actionHtml = `<a href="/authys.html" class="bank-btn-apply" style="text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> Login untuk Lamar / Kerja</a>`;
+		} else if (b.source === 'supabase') {
+			if (!isHired) {
+				actionHtml = `<button type="button" class="bank-btn-apply js-apply-bank" data-id="${escapeHtml(b.id)}"><i class="fa-solid fa-file-signature"></i> Lamar Kerja</button>`;
+			} else {
+				const disableWork = state.busyWork || shiftsToday >= 2 || energyNow < 40;
+				const label = state.busyWork
+					? `<i class="fa-solid fa-spinner fa-spin"></i> Memproses Shift...`
+					: (shiftsToday >= 2
+						? `<i class="fa-solid fa-ban"></i> Batas 2 Shift Tercapai`
+						: (energyNow < 40
+							? `<i class="fa-solid fa-battery-quarter"></i> Energi Kurang (&lt;40%)`
+							: `<i class="fa-solid fa-briefcase"></i> Kerja Sekarang (4 Jam)`));
+				actionHtml = `
+					<button type="button" class="bank-btn-work js-work-bank" data-id="${escapeHtml(b.id)}" data-wp="${escapeHtml(b.workplaceId || '')}" ${disableWork ? 'disabled' : ''}>${label}</button>
+					<button type="button" class="bank-resign-link js-resign-bank">Lepas Lamaran</button>
+				`;
+			}
+		} else {
+			if (!isHired) {
+				actionHtml = `<button type="button" class="bank-btn-apply js-apply-bank" data-id="${escapeHtml(b.id)}"><i class="fa-solid fa-file-signature"></i> Lamar Kerja</button>`;
+			} else {
+				actionHtml = `
+					<button type="button" class="bank-btn-work" disabled title="Eksekusi produksi shift menggunakan endpoint Supabase smooth-service"><i class="fa-solid fa-circle-check"></i> Terdaftar (Menunggu Shift Server)</button>
+					<button type="button" class="bank-resign-link js-resign-bank">Lepas Lamaran</button>
+				`;
+			}
+		}
+
+		return `
+			<div class="bank-company-card ${b.isActive ? '' : 'is-frozen'}">
+				<div class="bank-comp-left">
+					<img class="bank-comp-thumb" src="${b.isActive ? MAT_ICONS.fabrics : MAT_ICONS.emptyMill}" alt="${escapeHtml(b.name)}">
+					<div class="bank-comp-info">
+						<div class="bank-comp-title-row">
+							<b>${escapeHtml(b.name)}</b>
+							<span class="bank-status-badge ${b.isActive ? 'is-active' : 'is-frozen'}">
+								<i class="fa-solid ${b.isActive ? 'fa-circle-check' : 'fa-snowflake'}"></i>
+								${b.isActive ? 'AKTIF' : 'BEKU'}
+							</span>
+							${isHired && b.isActive ? `<span class="bank-status-badge is-active" style="border-color:#d97706; color:#92400e; background:#fef3c7;"><i class="fa-solid fa-id-badge"></i> Bekerja di Sini</span>` : ''}
+						</div>
+						<div class="bank-comp-owner">
+							<img class="flag-img" src="${flagUri}" alt="Bendera ${escapeHtml(b.ownerCountryName)}" style="width:20px; height:13px;">
+							<span>Pemilik: <b>${escapeHtml(b.ownerName)}</b> (${escapeHtml(b.ownerCountryName)})</span>
+						</div>
+						<div class="bank-comp-metrics">
+							<span><i class="fa-solid fa-building" style="color:#b45309;"></i> Workplace: <b>${b.workplacesCount}</b></span>
+							<span><i class="fa-solid fa-door-open" style="color:#16a34a;"></i> Lowongan Tersedia: <b>${b.openVacancies}</b></span>
+							<span><i class="fa-solid fa-coins" style="color:#d97706;"></i> Saldo: <b>${fmt2(b.balanceGold)} Gold</b></span>
+							<span><i class="fa-solid fa-receipt" style="color:#0284c7;"></i> Output: <b>Fabrics</b></span>
+						</div>
+						${b.isActive ? '' : `<div class="bank-frozen-reason"><i class="fa-solid fa-lock"></i> Dibekukan: kewarganegaraan pemilik (${escapeHtml(b.ownerCountryName)}) berbeda dengan negara penguasa region (${escapeHtml(state.rulingCountryName)}).</div>`}
+					</div>
+				</div>
+				<div class="bank-comp-actions">
+					<div class="bank-wage-box">
+						<span>Upah / Shift (4 Jam)</span>
+						<b>${state.prod !== null ? `${fmt2(wagePerShift)} Gold` : `${fmt2(fullWagePerShift)} Gold (100%)`}</b>
+					</div>
+					${actionHtml}
+				</div>
+			</div>
+		`;
+	}).join('');
+
+	listEl.querySelectorAll('.js-apply-bank').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const cid = btn.getAttribute('data-id');
+			setEmployedCompanyId(cid);
+			showAlert('success', `<i class="fa-solid fa-circle-check"></i> Lamaran kerja berhasil dikirim! Klik <b>Kerja Sekarang (4 Jam)</b> untuk memulai shift Fabrics Factory.`);
+			renderBranches();
+		});
+	});
+
+	listEl.querySelectorAll('.js-resign-bank').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			setEmployedCompanyId('');
+			showAlert('info', `<i class="fa-solid fa-circle-info"></i> Lamaran Anda di cabang Fabrics Factory ini telah dilepas.`);
+			renderBranches();
+		});
+	});
+
+	listEl.querySelectorAll('.js-work-bank').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			const wpId = btn.getAttribute('data-wp');
+			if (!state.user || !wpId || state.busyWork) return;
+			state.busyWork = true;
+			clearAlert();
+			renderBranches();
+			try {
+				const res = await executeFabricsWorkShift(state.user, wpId);
+				if (res.state) state.econ = res.state;
+				state.bankSupa = await loadFabricsSupabaseData();
+				const h = res.hasil || {};
+				showAlert('success', `<i class="fa-solid fa-circle-check"></i> Shift Fabrics Factory selesai! Anda memproduksi <b>${fmt2(h.output_aktual ?? h.hasil_aktual ?? 0)} Fabrics</b>, menerima <b>+${fmt2(h.upah_diterima ?? 0)} Gold</b>, dan energi menjadi <b>${fmt2(h.energy_sesudah ?? state.econ?.player?.energy ?? 0)}%</b>.`);
+			} catch (err) {
+				showAlert('error', `<i class="fa-solid fa-triangle-exclamation"></i> Shift Fabrics Factory gagal: <b>${escapeHtml(err.message || String(err))}</b>`);
+			} finally {
+				state.busyWork = false;
+				updateHeaderAndStats();
+				renderBranches();
+			}
+		});
+	});
+}
+
+function renderPlayerSidebar(p, user) {
+	setTxt('player-username', p.username || 'Pemain');
+	const avatarEl = document.getElementById('player-avatar');
+	if (avatarEl && user && user.photoURL) avatarEl.src = user.photoURL;
+
+	state.regionName = p.region_name || p.region || 'Jakarta';
+	state.rulingCountryName = p.country_name || 'Indonesia';
+	state.rulingCountryCode = normalizeCountryCode(p.country_code, state.rulingCountryName);
+	state.citizenshipCode = normalizeCountryCode(p.citizenship_code || p.country_code, p.country_name);
+	state.citizenshipName = p.citizenship_name || p.country_name || 'Indonesia';
+	state.skill = Number(p.writing_aesthetics_skill ?? 0);
+
+	setTxt('player-country', state.rulingCountryName);
+	setTxt('player-region', state.regionName);
+
+	const health = Number(p.health !== undefined ? p.health : 100);
+	const level = Number(p.level || 1);
+	const xp = Number(p.xp || 0);
+
+	setTxt('stat-health-val', health + '%');
+	const healthBar = document.getElementById('stat-health-bar');
+	if (healthBar) healthBar.style.width = Math.min(100, Math.max(0, health)) + '%';
+
+	setTxt('stat-level-val', `Level ${level} (${xp} XP)`);
+	const xpBar = document.getElementById('stat-xp-bar');
+	if (xpBar) xpBar.style.width = Math.min(100, (xp % 100)) + '%';
+
+	setTxt('stat-svct', Number(p.svct || 0).toFixed(3));
+	setTxt('stat-euro', Number(p.euro || 0).toFixed(2));
+	setTxt('stat-currency', Number(p.currency || 0).toFixed(2));
+
+	setTxt('player-income-badge', `Income (${p.income || 0})`);
+	setTxt('player-alerts-badge', `Alerts (${p.alerts || 0})`);
+	setTxt('player-messages-badge', `Messages (${p.messages || 0})`);
+}
+
+function renderGuestSidebar() {
+	setTxt('player-username', 'Tamu (Belum Login)');
+	setTxt('player-country', 'Indonesia');
+	setTxt('player-region', 'Jakarta');
+	setTxt('stat-svct', '0.00');
+	setTxt('stat-euro', '0.00');
+	setTxt('stat-currency', '0.00');
+	state.regionName = 'Jakarta';
+	state.rulingCountryCode = 'ID';
+	state.rulingCountryName = 'Indonesia';
+	state.citizenshipCode = 'ID';
+	state.citizenshipName = 'Indonesia';
+	state.skill = 0;
+	state.econ = null;
+	renderSidebarGuestState();
+}
+
+async function fetchFirestoreFabricsCompanies(db) {
+	try {
+		const q = query(collection(db, 'companies'), where('active', '==', true));
+		const snap = await getDocs(q);
+		const out = [];
+		snap.forEach((d) => {
+			const data = d.data() || {};
+			const t = String(data.type || '').toLowerCase();
+			if (t.includes('fabric')) out.push({ id: d.id, ...data });
+		});
+		return out;
+	} catch (err) {
+		console.warn('Firestore Fabrics Factory companies read skipped:', err);
+		return [];
+	}
+}
+
+document.querySelectorAll('.bank-filter-btn[data-filter]').forEach((btn) => {
+	btn.addEventListener('click', () => {
+		document.querySelectorAll('.bank-filter-btn[data-filter]').forEach((b) => b.classList.remove('is-active'));
+		btn.classList.add('is-active');
+		state.filter = btn.getAttribute('data-filter') || 'all';
+		renderBranches();
+	});
+});
+
+async function initFabricsPage() {
+	const statusEl = document.getElementById('firebase-connection-status');
+
+	// Start reading public Supabase Fabrics Factory data immediately
+	const supaPromise = loadFabricsSupabaseData().catch((err) => {
+		console.warn('Supabase Fabrics Factory read failed:', err);
+		return { seeded: false, company: null, workplaces: [], license: null, recipe: null, inventory: { cotton: 0, fabrics: 0 } };
+	});
+
+	try {
+		const app = initializeApp(firebaseConfig);
+		const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+		const auth = getAuth(app);
+		state.db = db;
+
+		if (statusEl) {
+			statusEl.className = 'label label-success';
+			statusEl.textContent = 'Firebase Terhubung';
+		}
+
+		const headerAuthContainer = document.getElementById('header-auth-container');
+		const authPromptSidebar = document.getElementById('auth-prompt-sidebar');
+
+		onAuthStateChanged(auth, async (user) => {
+			state.user = user || null;
+			state.bankSupa = await supaPromise;
+
+			if (user) {
+				try {
+					const userSnap = await getDoc(doc(db, 'users', user.uid));
+					const rawProfile = userSnap.exists() ? (userSnap.data() || {}) : {};
+					const legacyInitial = extractBootstrapInitial(rawProfile);
+					const profile = stripFirestoreEconomyFields(rawProfile);
+					state.profile = profile;
+					renderPlayerSidebar(profile, user);
+					renderSidebarPlayerState(null, false);
+
+					const [econ, fsBanks] = await Promise.all([
+						syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true }),
+						fetchFirestoreFabricsCompanies(db),
+					]);
+					state.econ = econ || null;
+					state.firestoreBranches = fsBanks;
+
+					if (headerAuthContainer) {
+						headerAuthContainer.innerHTML = `
+							<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;" title="Profil Pemain">
+								<i class="fa-solid fa-user"></i> ${escapeHtml(profile.username || 'Pemain')}
+							</a>
+							<button id="btn-logout" class="btn btn-default btn-sm" style="padding: 2px 8px; margin-left: 4px;" title="Keluar">
+								<i class="fa-solid fa-right-from-bracket"></i>
+							</button>
+						`;
+						document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+					}
+					if (authPromptSidebar) {
+						authPromptSidebar.innerHTML = `<div class="alert alert-success alert-sm" style="text-align:center; margin:0;"><i class="fa-solid fa-circle-check"></i> Masuk: <b>${escapeHtml(profile.username || 'Pemain')}</b></div>`;
+					}
+				} catch (err) {
+					console.warn('Error loading Fabrics Factory user state:', err);
+					showAlert('warning', `<i class="fa-solid fa-triangle-exclamation"></i> Sebagian data profil gagal dimuat: ${escapeHtml(err.message || String(err))}`);
+				}
+			} else {
+				state.firestoreBranches = [];
+				renderGuestSidebar();
+				if (headerAuthContainer) {
+					headerAuthContainer.innerHTML = `<a href="/authys.html" class="btn btn-warning-bvl btn-sm" style="font-size: 11px; padding: 4px 10px;"><i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar</a>`;
+				}
+				if (authPromptSidebar) {
+					authPromptSidebar.innerHTML = `
+						<div class="well well-sm text-center" style="margin:0; background:#fdf5df; border-color:#f0ad4e;">
+							<small style="color:#875508; display:block; margin-bottom:6px;">Masuk untuk melamar &amp; bekerja di Fabrics Factory:</small>
+							<a href="/authys.html" class="btn btn-warning-bvl btn-sm btn-block"><i class="fa-solid fa-right-to-bracket"></i> Masuk Akun</a>
+						</div>
+					`;
+				}
+			}
+
+			if (state.bankSupa && !state.bankSupa.seeded) {
+				showAlert('warning', `<i class="fa-solid fa-database"></i> Data Fabrics Factory Nusantara belum ada di Supabase. Jalankan <code>supabase/fabrics-factory.sql</code> di SQL Editor Supabase (tanpa mengubah RPC <code>production_shift</code> atau <code>smooth-service</code>).`);
+			}
+
+			updateHeaderAndStats();
+			renderBranches();
+		});
+	} catch (err) {
+		console.error('Firebase init error:', err);
+		if (statusEl) {
+			statusEl.className = 'label label-danger';
+			statusEl.textContent = 'Koneksi Gagal';
+		}
+		state.bankSupa = await supaPromise;
+		updateHeaderAndStats();
+		renderBranches();
+	}
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFabricsPage);
+else initFabricsPage();
+</script>
+
+</body>
+</html>
