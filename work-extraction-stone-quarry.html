@@ -1021,6 +1021,9 @@
 			border: 1px solid #86efac;
 			color: #166534;
 		}
+			/* Hide internal architecture/debug strip from player view */
+		body.foe-desktop .refresh-notice-bar { display: none !important; }
+		.bank-footnote-bar { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 14px; font-size: 11.5px; color: #334155; }
 	</style>
 	<!-- build 2026-12-28-std-extraction-1 -->
 </head>
@@ -1197,7 +1200,7 @@
 	</div>
 
 	<!-- REFRESH NOTICE BAR -->
-	<div class="refresh-notice-bar">
+	<div class="refresh-notice-bar" style="display:none !important;" aria-hidden="true">
 		<div>
 			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
 			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Stone Quarry lewat <code>js/supabase-stone-quarry.js</code>.</span>
@@ -1216,19 +1219,20 @@
 	<div class="work-below-sections">
 		<div class="main">
 			<div class="bank-stage-content">
+			<div class="bank-glass-panel">
 			<!-- BREADCRUMB -->
-			<div class="bank-glass-panel bank-breadcrumb">
+			<nav class="bank-breadcrumb" aria-label="Breadcrumb">
 				<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
-				<span class="sep">&gt;</span>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
 				<a href="/workplaces.html">Work</a>
-				<span class="sep">&gt;</span>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
 				<a href="/work-extraction.html">Extraction</a>
-				<span class="sep">&gt;</span>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
 				<span class="current"><i class="fa-solid fa-cubes-stacked"></i> Stone Quarry</span>
-			</div>
+			</nav>
 
 			<!-- HEADER + SKILL EXTRACTION -->
-			<div class="bank-glass-panel bank-header-row">
+			<div class="bank-header-row">
 				<div class="bank-title-block">
 					<h1 id="bank-page-title"><i class="fa-solid fa-cubes-stacked" style="color:#57534e;"></i> Stone Quarry - <span id="bank-region-title">Jakarta</span></h1>
 					<div class="bank-ruling-line">
@@ -1269,12 +1273,12 @@
 			<div id="bank-alert" class="bank-alert"></div>
 
 			<!-- OUTPUT UTAMA + 4 KPI -->
-			<div class="bank-glass-panel bank-output-grid">
+			<div class="bank-output-grid">
 				<div class="bank-subcard">
 					<div class="bank-output-hero">
-						<img id="ext-output-img" src="" alt="Stone">
+						<img id="ext-output-img" class="bank-receipt-img" src="" alt="Stone">
 						<div class="bank-output-meta">
-							<h3>Output Utama: Stone <span style="font-size:11px; font-weight:700; color:#475569;">(Storage 200)</span></h3>
+							<h2>Output Utama: Stone <span style="font-size:11px; font-weight:700; color:#475569;">(Storage 200)</span></h2>
 							<p>Tambang batu konstruksi untuk memasok <b>Stone</b> (Storage 200) ke perusahaan <b>House Construction</b>.</p>
 						</div>
 					</div>
@@ -1350,7 +1354,7 @@
 			</div>
 
 			<!-- DAFTAR PERUSAHAAN DI REGION -->
-			<div class="bank-glass-panel bank-section-head">
+			<div class="bank-section-head">
 				<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
 					<div>
 						<h3 style="margin:0; font-family:'Roboto Slab', serif; font-size:15px; color:#0f172a;">
@@ -1369,13 +1373,14 @@
 			<div id="bank-company-list" class="bank-company-list"></div>
 
 			<!-- CATATAN KAKI -->
-			<div class="bank-glass-panel bank-footnote-bar" style="padding:10px 14px; font-size:11.5px; color:#334155;">
+			<p class="bank-footnote-bar" style="margin:0; padding:10px 14px; font-size:11.5px; color:#334155;">
 				<i class="fa-solid fa-circle-info" style="color:#1d4ed8;"></i>
 				<b>Catatan:</b> Resep <b>Stone Quarry</b> mengikuti <code>documentation.html</code>: Output <b>Stone</b> (Storage 200), Electricity 0.14, Water 0.07, 1.0 jam kerja, lisensi 1.000 uses, dikonsumsi oleh <b>House Construction</b>.
 				
 				Transaksi kerja dieksekusi atomik melalui Edge Function Supabase <code>smooth-service</code> (RPC <code>production_shift</code>).
 			</div>
-		</div>
+		</p>
+			</div>
 		</div>
 	</div><!-- end .foe-hero -->
 </div><!-- end .contents -->
