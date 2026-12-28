@@ -1714,41 +1714,64 @@ function updateHeaderAndStats() {
 	}
 }
 
+function normalizeRegionName(region) {
+	const r = String(region || "").trim().toLowerCase();
+	if (!r) return "";
+	if (r === "capital" || r === "reg_id_capital" || r.startsWith("jakarta")) return "jakarta";
+	if (r === "reg_id_bandung" || r.startsWith("bandung")) return "bandung";
+	return r.replace(/\s*\([^)]*\)\s*/g, "").trim();
+}
+function resolveRegionSlot(regionName) {
+	const norm = normalizeRegionName(regionName);
+	if (norm === "bandung") return "region";
+	if (norm === "jakarta") return "capital";
+	return null;
+}
+
 function buildBranchesList() {
 	const list = [];
+	const targetRegionNorm = normalizeRegionName(state.regionName);
 	const ruling = normalizeCountryCode(state.rulingCountryCode, state.rulingCountryName);
 	if (state.supa && state.supa.seeded && state.supa.company) {
 		const comp = state.supa.company;
 		const lic = state.supa.license;
 		const regObj = state.supa.regions || {};
-		const entries = [];
-		if (HAS_CAPITAL && regObj.capital) entries.push({ key: "capital", data: regObj.capital, wpId: IM_SUPABASE_IDS.capitalWorkplaceId });
-		if (regObj.region) entries.push({ key: "region", data: regObj.region, wpId: IM_SUPABASE_IDS.regularWorkplaceId });
-		for (const ent of entries) {
+		const slot = resolveRegionSlot(state.regionName);
+		const ent = (slot === "capital" && HAS_CAPITAL && regObj.capital)
+			? { key: "capital", data: regObj.capital, wpId: IM_SUPABASE_IDS.capitalWorkplaceId }
+			: (slot === "region" && regObj.region)
+				? { key: "region", data: regObj.region, wpId: IM_SUPABASE_IDS.regularWorkplaceId }
+				: null;
+		if (ent) {
 			const res = ent.data.resource;
 			const regName = ent.data.region?.name || (ent.key === "capital" ? "Jakarta (Capital)" : "Bandung (Non-Capital)");
-			const active = comp.active === true && (!lic || lic.active !== false);
-			list.push({
-				id: ent.wpId,
-				source: "supabase",
-				workplaceId: ent.wpId,
-				name: `${comp.name} — ${regName}`,
-				owner: "Pemerintah Nusantara",
-				ownerCountryCode: "id",
-				ownerCountryName: "Indonesia",
-				regionLabel: regName,
-				isActive: active && ruling === "id",
-				freezeReason: ruling !== "id" ? "Kewarganegaraan pemilik berbeda dengan negara penguasa region." : (!active ? "Perusahaan atau lisensi nonaktif." : ""),
-				vacancies: "1 / 5",
-				wage: "0.50 Gold / jam",
-				stockText: res ? `${fmt2(res.stockRemaining)} / ${fmt2(res.maxStock)}` : "-",
-				outputText: RESOURCE_LABEL,
-				licenseText: lic ? `${fmt2(lic.quotaRemaining)} / ${fmt2(lic.quotaTotal)}` : "-"
-			});
+			const entRegionNorm = normalizeRegionName(ent.data.region?.id || regName);
+			if (!entRegionNorm || entRegionNorm === targetRegionNorm) {
+				const active = comp.active === true && (!lic || lic.active !== false);
+				list.push({
+					id: ent.wpId,
+					source: "supabase",
+					workplaceId: ent.wpId,
+					name: `${comp.name} — ${regName}`,
+					owner: "Pemerintah Nusantara",
+					ownerCountryCode: "id",
+					ownerCountryName: "Indonesia",
+					regionLabel: regName,
+					isActive: active && ruling === "id",
+					freezeReason: ruling !== "id" ? "Kewarganegaraan pemilik berbeda dengan negara penguasa region." : (!active ? "Perusahaan atau lisensi nonaktif." : ""),
+					vacancies: "1 / 5",
+					wage: "0.50 Gold / jam",
+					stockText: res ? `${fmt2(res.stockRemaining)} / ${fmt2(res.maxStock)}` : "-",
+					outputText: RESOURCE_LABEL,
+					licenseText: lic ? `${fmt2(lic.quotaRemaining)} / ${fmt2(lic.quotaTotal)}` : "-"
+				});
+			}
 		}
 	}
 
 	for (const job of state.firestoreJobs) {
+		const jobRegionNorm = normalizeRegionName(job.region_id || job.region || job.region_name || "");
+		if (jobRegionNorm && jobRegionNorm !== targetRegionNorm) continue;
 		const ownerCode = normalizeCountryCode(job.owner_country_code || job.country_code, job.owner_country || job.country_name);
 		const sameCountry = ownerCode === ruling;
 		const isActive = sameCountry && job.active !== false;
@@ -1760,7 +1783,7 @@ function buildBranchesList() {
 			owner: job.owner_name || job.owner || "Pengusaha Lokal",
 			ownerCountryCode: ownerCode,
 			ownerCountryName: job.owner_country || job.country_name || "Indonesia",
-			regionLabel: job.region_name || state.regionName,
+			regionLabel: job.region_name || job.region || state.regionName,
 			isActive,
 			freezeReason: !sameCountry ? "Kewarganegaraan pemilik berbeda dengan negara penguasa region." : (job.active === false ? "Perusahaan sedang nonaktif." : ""),
 			vacancies: `${job.vacancies ?? 1}`,
