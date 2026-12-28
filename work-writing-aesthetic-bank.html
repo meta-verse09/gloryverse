@@ -82,34 +82,12 @@
 			min-height: 790px;
 			margin: 0;
 			padding: 0;
-			background: #0d1917;
+			background-color: #cfe6f7;
+			background-image: url('/assets/bank.jpg');
+			background-size: cover;
+			background-position: center center;
+			background-repeat: no-repeat;
 			overflow: visible;
-		}
-
-		.bank-bg-layer {
-			position: absolute;
-			inset: 0;
-			z-index: 0;
-			overflow: hidden;
-			background: #0d1917;
-		}
-		.bank-bg-layer img {
-			position: absolute;
-			inset: 0;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			object-position: center 22%;
-			display: block;
-			user-select: none;
-			-webkit-user-drag: none;
-		}
-		.bank-bg-layer::after {
-			content: "";
-			position: absolute;
-			inset: 0;
-			background: linear-gradient(180deg, rgba(6, 18, 26, 0.34) 0%, rgba(7, 20, 22, 0.48) 55%, rgba(6, 16, 20, 0.72) 100%);
-			pointer-events: none;
 		}
 
 		/* FLOATING HUD TOPBAR & MENU (identical to work-writing-aesthetic.html) */
@@ -313,57 +291,74 @@
 			padding: 6px 8px !important;
 		}
 
-		/* FLOATING TRANSPARENT BANK CONTENT PANEL */
+		/* FLOATING BRIGHT SEMI-TRANSPARENT BANK PANELS */
 		.bank-stage-content {
 			position: relative;
 			z-index: 10;
-			padding: 108px 12px 24px 246px;
+			padding: 112px 16px 32px 248px;
 		}
 		.bank-glass-panel {
-			background: rgba(11, 24, 24, 0.72);
-			backdrop-filter: blur(10px);
-			-webkit-backdrop-filter: blur(10px);
-			border: 1px solid rgba(228, 190, 91, 0.62);
-			border-radius: 12px;
-			padding: 18px 20px;
-			color: #f8f5ec;
-			box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 160, 0.16);
+			background: transparent;
+			border: none;
+			border-radius: 0;
+			padding: 0;
+			color: #0f172a;
+			box-shadow: none;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
 		}
 
-		/* Breadcrumb inside glass panel */
+		/* Shared bright frosted glass card style */
+		.bank-breadcrumb,
+		.bank-header-row,
+		.bank-subcard,
+		.bank-section-head,
+		.bank-company-card,
+		.bank-empty-card,
+		.bank-footnote-bar {
+			background: rgba(255, 255, 255, 0.74);
+			backdrop-filter: blur(5px);
+			-webkit-backdrop-filter: blur(5px);
+			border: 1px solid rgba(212, 168, 56, 0.65);
+			border-radius: 10px;
+			box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+		}
+
+		/* Breadcrumb floating pill bar */
 		.bank-breadcrumb {
 			display: flex;
 			align-items: center;
 			gap: 8px;
 			font-size: 12px;
-			color: #cbd5e1;
-			padding-bottom: 10px;
-			margin-bottom: 14px;
-			border-bottom: 1px solid rgba(228, 190, 91, 0.28);
+			color: #334155;
+			padding: 9px 14px;
+			margin: 0;
 		}
 		.bank-breadcrumb a {
-			color: #f7d97e;
+			color: #1d4ed8;
 			text-decoration: none;
-			font-weight: 600;
+			font-weight: 700;
 		}
 		.bank-breadcrumb a:hover { text-decoration: underline; }
-		.bank-breadcrumb .sep { color: rgba(228, 190, 91, 0.55); font-size: 10px; }
-		.bank-breadcrumb .current { color: #ffffff; font-weight: 700; }
+		.bank-breadcrumb .sep { color: #94a3b8; font-size: 10px; }
+		.bank-breadcrumb .current { color: #0f172a; font-weight: 700; }
 
 		.bank-header-row {
 			display: flex;
-			align-items: flex-start;
+			align-items: center;
 			justify-content: space-between;
 			gap: 16px;
-			margin-bottom: 14px;
+			padding: 14px 16px;
+			margin: 0;
 		}
 		.bank-title-block h1 {
 			margin: 0 0 6px;
 			font-family: 'Roboto Slab', serif;
 			font-size: 22px;
 			font-weight: 700;
-			color: #fff6d9;
-			text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+			color: #0f172a;
+			text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
 			display: flex;
 			align-items: center;
 			gap: 10px;
@@ -373,7 +368,7 @@
 			align-items: center;
 			gap: 8px;
 			font-size: 12.5px;
-			color: #e2e8f0;
+			color: #1e293b;
 			margin-bottom: 10px;
 		}
 		.flag-img {
@@ -381,15 +376,15 @@
 			height: 16px;
 			object-fit: cover;
 			border-radius: 3px;
-			border: 1px solid rgba(255, 255, 255, 0.45);
-			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+			border: 1px solid rgba(15, 23, 42, 0.25);
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 			vertical-align: middle;
 			flex-shrink: 0;
 		}
 		.bank-rule-badges {
 			display: flex;
 			align-items: center;
-			gap: 8px;
+			gap: 7px;
 			flex-wrap: wrap;
 		}
 		.bank-pill {
@@ -400,22 +395,24 @@
 			border-radius: 6px;
 			font-size: 11px;
 			font-weight: 700;
-			background: rgba(6, 15, 13, 0.62);
-			border: 1px solid rgba(228, 190, 91, 0.42);
-			color: #f8f5ec;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid rgba(203, 213, 225, 0.95);
+			color: #0f172a;
 		}
-		.bank-pill i { color: #e4be5b; }
-		.bank-pill.is-energy i { color: #86efac; }
-		.bank-pill.is-shift { background: rgba(14, 116, 144, 0.35); border-color: rgba(125, 211, 252, 0.55); color: #e0f2fe; }
+		.bank-pill i { color: #b45309; }
+		.bank-pill.is-energy { background: rgba(240, 253, 244, 0.9); border-color: #86efac; color: #166534; }
+		.bank-pill.is-energy i { color: #16a34a; }
+		.bank-pill.is-shift { background: rgba(224, 242, 254, 0.92); border-color: #7dd3fc; color: #075985; }
+		.bank-pill.is-shift i { color: #0284c7; }
 
 		/* Skill + Productivity mini card */
 		.bank-skill-card {
-			width: 300px;
+			width: 295px;
 			flex-shrink: 0;
-			background: rgba(6, 16, 16, 0.66);
-			border: 1px solid rgba(228, 190, 91, 0.45);
+			background: rgba(255, 255, 255, 0.82);
+			border: 1px solid rgba(212, 168, 56, 0.55);
 			border-radius: 9px;
-			padding: 12px 14px;
+			padding: 11px 13px;
 		}
 		.bank-skill-top {
 			display: flex;
@@ -423,21 +420,21 @@
 			justify-content: space-between;
 			font-size: 12px;
 			font-weight: 700;
-			color: #fde68a;
+			color: #92400e;
 			margin-bottom: 6px;
 		}
 		.bank-skill-bar-track {
 			height: 7px;
-			background: rgba(255, 255, 255, 0.14);
+			background: #e2e8f0;
 			border-radius: 4px;
 			overflow: hidden;
 			margin-bottom: 8px;
-			border: 1px solid rgba(228, 190, 91, 0.25);
+			border: 1px solid #cbd5e1;
 		}
 		.bank-skill-bar-fill {
 			height: 100%;
 			width: 0%;
-			background: linear-gradient(90deg, #22c55e, #e4be5b);
+			background: linear-gradient(90deg, #16a34a, #d97706);
 			transition: width 0.3s ease;
 		}
 		.bank-prod-line {
@@ -445,28 +442,25 @@
 			align-items: center;
 			justify-content: space-between;
 			font-size: 12px;
-			color: #e2e8f0;
+			color: #334155;
 			padding-top: 6px;
-			border-top: 1px dashed rgba(228, 190, 91, 0.25);
+			border-top: 1px dashed #cbd5e1;
 		}
 		.bank-prod-score {
 			font-size: 15px;
 			font-weight: 700;
-			color: #86efac;
+			color: #15803d;
 		}
 
-		/* Output & Recipe Showcase */
+		/* Output & Recipe Showcase (2 floating cards with visible bg gap) */
 		.bank-output-grid {
 			display: grid;
 			grid-template-columns: 1.25fr 1fr;
-			gap: 12px;
-			margin-bottom: 14px;
+			gap: 14px;
+			margin: 0;
 		}
 		.bank-subcard {
-			background: rgba(6, 16, 16, 0.58);
-			border: 1px solid rgba(228, 190, 91, 0.38);
-			border-radius: 9px;
-			padding: 12px 14px;
+			padding: 13px 15px;
 		}
 		.bank-output-hero {
 			display: flex;
@@ -474,31 +468,38 @@
 			gap: 14px;
 		}
 		.bank-receipt-img {
-			width: 78px;
-			height: 78px;
+			width: 76px;
+			height: 76px;
 			border-radius: 10px;
 			object-fit: cover;
-			border: 2px solid rgba(228, 190, 91, 0.78);
-			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+			border: 2px solid #d4a838;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
 			flex-shrink: 0;
 		}
 		.bank-output-meta h2 {
 			margin: 0 0 3px;
 			font-family: 'Roboto Slab', serif;
 			font-size: 15.5px;
-			color: #fde68a;
+			color: #0f172a;
 		}
 		.bank-output-meta p {
 			margin: 0 0 6px;
 			font-size: 11.5px;
-			color: #d6ceb6;
+			color: #334155;
 			line-height: 1.45;
+		}
+		.bank-output-meta code {
+			background: rgba(241, 245, 249, 0.92);
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
 		}
 		.bank-mat-row {
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 7px;
-			margin-top: 8px;
+			margin-top: 9px;
 		}
 		.bank-mat-chip {
 			display: flex;
@@ -506,12 +507,13 @@
 			gap: 7px;
 			padding: 6px 7px;
 			border-radius: 7px;
-			background: rgba(15, 32, 34, 0.72);
-			border: 1px solid rgba(228, 190, 91, 0.28);
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid #cbd5e1;
 		}
 		.bank-mat-chip.is-ref {
-			opacity: 0.8;
+			opacity: 0.88;
 			border-style: dashed;
+			background: rgba(241, 245, 249, 0.78);
 		}
 		.bank-mat-chip img {
 			width: 28px;
@@ -519,18 +521,18 @@
 			border-radius: 5px;
 			object-fit: cover;
 			flex-shrink: 0;
-			border: 1px solid rgba(228, 190, 91, 0.35);
+			border: 1px solid rgba(15, 23, 42, 0.15);
 		}
 		.bank-mat-chip b {
 			display: block;
 			font-size: 11px;
-			color: #fff6d9;
+			color: #0f172a;
 			line-height: 1.2;
 		}
 		.bank-mat-chip small {
 			display: block;
 			font-size: 10px;
-			color: #cbd5e1;
+			color: #475569;
 			line-height: 1.2;
 		}
 
@@ -538,53 +540,56 @@
 		.bank-kpi-grid {
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 8px;
+			gap: 9px;
 			height: 100%;
 		}
 		.bank-kpi-box {
-			background: rgba(15, 32, 34, 0.65);
-			border: 1px solid rgba(228, 190, 91, 0.28);
-			border-radius: 7px;
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid rgba(212, 168, 56, 0.45);
+			border-radius: 8px;
 			padding: 8px 10px;
 			display: flex;
 			align-items: center;
 			gap: 9px;
 		}
 		.bank-kpi-box img {
-			width: 30px;
-			height: 30px;
+			width: 32px;
+			height: 32px;
 			border-radius: 6px;
 			object-fit: cover;
-			border: 1px solid rgba(228, 190, 91, 0.45);
+			border: 1px solid rgba(212, 168, 56, 0.65);
 			flex-shrink: 0;
 		}
 		.bank-kpi-box span {
 			display: block;
 			font-size: 10px;
-			color: #cbd5e1;
+			color: #475569;
 			text-transform: uppercase;
 			letter-spacing: 0.3px;
 		}
 		.bank-kpi-box b {
 			display: block;
 			font-size: 13.5px;
-			color: #fde68a;
+			color: #0f172a;
 		}
 
 		/* Alert Box */
 		.bank-alert {
 			display: none;
-			margin-bottom: 12px;
-			padding: 10px 13px;
-			border-radius: 8px;
+			margin: 0;
+			padding: 10px 14px;
+			border-radius: 9px;
 			font-size: 12.5px;
 			line-height: 1.45;
+			backdrop-filter: blur(5px);
+			-webkit-backdrop-filter: blur(5px);
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
 		}
 		.bank-alert.is-visible { display: flex; align-items: center; gap: 10px; }
-		.bank-alert.is-info { background: rgba(14, 116, 144, 0.32); border: 1px solid rgba(125, 211, 252, 0.55); color: #e0f2fe; }
-		.bank-alert.is-success { background: rgba(21, 128, 61, 0.35); border: 1px solid rgba(134, 239, 172, 0.65); color: #dcfce7; }
-		.bank-alert.is-warning { background: rgba(180, 83, 9, 0.35); border: 1px solid rgba(252, 211, 77, 0.6); color: #fef3c7; }
-		.bank-alert.is-error { background: rgba(185, 28, 28, 0.38); border: 1px solid rgba(252, 165, 165, 0.65); color: #fee2e2; }
+		.bank-alert.is-info { background: rgba(224, 242, 254, 0.92); border: 1px solid #38bdf8; color: #0c4a6e; }
+		.bank-alert.is-success { background: rgba(220, 252, 231, 0.94); border: 1px solid #4ade80; color: #14532d; }
+		.bank-alert.is-warning { background: rgba(254, 243, 199, 0.94); border: 1px solid #f59e0b; color: #78350f; }
+		.bank-alert.is-error { background: rgba(254, 226, 226, 0.94); border: 1px solid #f87171; color: #7f1d1d; }
 
 		/* Companies Header & Filter Tabs */
 		.bank-section-head {
@@ -592,15 +597,14 @@
 			align-items: center;
 			justify-content: space-between;
 			gap: 12px;
-			margin: 14px 0 10px;
-			padding-bottom: 8px;
-			border-bottom: 1px solid rgba(228, 190, 91, 0.28);
+			margin: 0;
+			padding: 10px 15px;
 		}
 		.bank-section-head h3 {
 			margin: 0;
 			font-family: 'Roboto Slab', serif;
-			font-size: 15.5px;
-			color: #fff6d9;
+			font-size: 15px;
+			color: #0f172a;
 			display: flex;
 			align-items: center;
 			gap: 8px;
@@ -611,43 +615,39 @@
 			gap: 6px;
 		}
 		.bank-filter-btn {
-			padding: 4px 10px;
+			padding: 5px 11px;
 			border-radius: 6px;
 			font-size: 11px;
 			font-weight: 700;
-			background: rgba(6, 15, 13, 0.58);
-			border: 1px solid rgba(228, 190, 91, 0.32);
-			color: #d6ceb6;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid #cbd5e1;
+			color: #334155;
 			cursor: pointer;
 		}
 		.bank-filter-btn.is-active,
 		.bank-filter-btn:hover {
-			background: rgba(228, 190, 91, 0.24);
-			border-color: #e4be5b;
-			color: #fde68a;
+			background: #fef3c7;
+			border-color: #d97706;
+			color: #78350f;
 		}
 
 		/* Company Branch Cards */
 		.bank-company-list {
 			display: flex;
 			flex-direction: column;
-			gap: 10px;
+			gap: 12px;
 		}
 		.bank-company-card {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
 			gap: 14px;
-			padding: 12px 14px;
-			border-radius: 10px;
-			background: rgba(8, 22, 22, 0.72);
-			border: 1px solid rgba(228, 190, 91, 0.52);
-			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+			padding: 13px 15px;
+			background: rgba(255, 255, 255, 0.82);
 		}
 		.bank-company-card.is-frozen {
-			background: rgba(15, 23, 42, 0.68);
-			border-color: rgba(148, 163, 184, 0.52);
-			opacity: 0.88;
+			background: rgba(235, 244, 252, 0.78);
+			border-color: rgba(100, 116, 139, 0.55);
 		}
 		.bank-comp-left {
 			display: flex;
@@ -661,12 +661,12 @@
 			height: 58px;
 			border-radius: 9px;
 			object-fit: cover;
-			border: 2px solid rgba(228, 190, 91, 0.65);
+			border: 2px solid #d4a838;
 			flex-shrink: 0;
 		}
 		.bank-company-card.is-frozen .bank-comp-thumb {
-			filter: grayscale(0.65) brightness(0.85);
-			border-color: rgba(148, 163, 184, 0.65);
+			filter: grayscale(0.55) brightness(0.95);
+			border-color: #94a3b8;
 		}
 		.bank-comp-info { min-width: 0; flex: 1; }
 		.bank-comp-title-row {
@@ -678,7 +678,7 @@
 		.bank-comp-title-row b {
 			font-family: 'Roboto Slab', serif;
 			font-size: 14.5px;
-			color: #fff6d9;
+			color: #0f172a;
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
@@ -695,21 +695,21 @@
 			text-transform: uppercase;
 		}
 		.bank-status-badge.is-active {
-			background: rgba(22, 163, 74, 0.28);
-			border: 1px solid #4ade80;
-			color: #bbf7d0;
+			background: #dcfce7;
+			border: 1px solid #22c55e;
+			color: #166534;
 		}
 		.bank-status-badge.is-frozen {
-			background: rgba(56, 189, 248, 0.22);
-			border: 1px solid #7dd3fc;
-			color: #e0f2fe;
+			background: #e0f2fe;
+			border: 1px solid #38bdf8;
+			color: #075985;
 		}
 		.bank-comp-owner {
 			display: flex;
 			align-items: center;
 			gap: 6px;
 			font-size: 11.5px;
-			color: #e2e8f0;
+			color: #334155;
 			margin-bottom: 5px;
 		}
 		.bank-comp-metrics {
@@ -718,13 +718,14 @@
 			gap: 12px;
 			flex-wrap: wrap;
 			font-size: 11px;
-			color: #d6ceb6;
+			color: #334155;
 		}
-		.bank-comp-metrics b { color: #fde68a; }
+		.bank-comp-metrics b { color: #0f172a; }
 		.bank-frozen-reason {
 			margin-top: 4px;
 			font-size: 10.5px;
-			color: #bae6fd;
+			color: #0369a1;
+			font-weight: 600;
 		}
 
 		.bank-comp-actions {
@@ -741,11 +742,11 @@
 		.bank-wage-box span {
 			display: block;
 			font-size: 10px;
-			color: #cbd5e1;
+			color: #475569;
 		}
 		.bank-wage-box b {
 			font-size: 14px;
-			color: #86efac;
+			color: #15803d;
 		}
 		.bank-btn-apply,
 		.bank-btn-work {
@@ -764,12 +765,12 @@
 		}
 		.bank-btn-apply {
 			background: linear-gradient(180deg, #f5d36d, #c99722);
-			border-color: #ffe9a2;
+			border-color: #b45309;
 			color: #1f1402;
 		}
 		.bank-btn-work {
 			background: linear-gradient(180deg, #22c55e, #15803d);
-			border-color: #86efac;
+			border-color: #166534;
 			color: #ffffff;
 		}
 		.bank-btn-apply:hover:not(:disabled),
@@ -785,9 +786,9 @@
 			border-radius: 7px;
 			font-size: 11.5px;
 			font-weight: 700;
-			background: rgba(51, 65, 85, 0.72);
-			border: 1px solid rgba(148, 163, 184, 0.55);
-			color: #cbd5e1;
+			background: #e2e8f0;
+			border: 1px solid #94a3b8;
+			color: #475569;
 			cursor: not-allowed;
 			display: inline-flex;
 			align-items: center;
@@ -797,7 +798,7 @@
 		.bank-resign-link {
 			background: transparent;
 			border: none;
-			color: #fca5a5;
+			color: #b91c1c;
 			font-size: 10.5px;
 			cursor: pointer;
 			padding: 0;
@@ -809,36 +810,49 @@
 			display: flex;
 			align-items: center;
 			gap: 20px;
-			padding: 18px;
-			border-radius: 10px;
-			background: rgba(7, 19, 24, 0.78);
-			border: 1px dashed rgba(228, 190, 91, 0.55);
+			padding: 16px 18px;
+			background: rgba(255, 255, 255, 0.80);
+			border-style: dashed;
 		}
 		.bank-empty-img {
 			width: 280px;
 			height: 160px;
 			border-radius: 9px;
 			object-fit: cover;
-			border: 2px solid rgba(228, 190, 91, 0.65);
-			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+			border: 2px solid #d4a838;
+			box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
 			flex-shrink: 0;
 		}
 		.bank-empty-body h4 {
 			margin: 0 0 6px;
 			font-family: 'Roboto Slab', serif;
 			font-size: 16px;
-			color: #fde68a;
+			color: #92400e;
 		}
 		.bank-empty-body p {
 			margin: 0 0 12px;
 			font-size: 12.5px;
-			color: #e2e8f0;
+			color: #334155;
 			line-height: 1.5;
 		}
 		.bank-empty-actions {
 			display: flex;
 			align-items: center;
 			gap: 8px;
+		}
+		.bank-footnote-bar {
+			padding: 8px 13px;
+			font-size: 11px;
+			color: #334155;
+			margin: 0;
+			line-height: 1.5;
+		}
+		.bank-footnote-bar code {
+			background: #f1f5f9;
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
 		}
 
 		/* Refresh Notice Bar (slim dark strip matching hub) */
@@ -924,11 +938,8 @@
 <div class="page">
 <div class="contents">
 
-	<!-- FULL 1280px BANK STAGE WITH FLOATING HUD & TRANSPARENT CONTENT PANEL -->
+	<!-- FULL 1280px BANK STAGE WITH FLOATING HUD & BRIGHT SEMI-TRANSPARENT PANELS -->
 	<div class="foe-hero">
-		<div class="bank-bg-layer" aria-hidden="true">
-			<img src="/assets/bank-bg.webp" alt="Latar Belakang Bank Glory Verse">
-		</div>
 
 		<!-- FLOATING HUD TOPBAR & MENU -->
 		<div class="foe-hud-top">
@@ -1087,7 +1098,7 @@
 			<div id="auth-prompt-sidebar"></div>
 		</div>
 
-		<!-- FLOATING TRANSPARENT BANK PANEL OVER bank-bg.webp -->
+		<!-- FLOATING BRIGHT SEMI-TRANSPARENT BANK PANELS OVER /assets/bank.jpg -->
 		<div class="bank-stage-content">
 			<div class="bank-glass-panel">
 
@@ -1100,20 +1111,20 @@
 					<a href="/work-writing-aesthetic.html">Writing and Aesthetic</a>
 					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
 					<span class="current">Bank</span>
-					<span style="margin-left:auto; font-size:10px; color:#94a3b8;">build 2026-12-28-supabase-38</span>
+					<span style="margin-left:auto; font-size:10px; color:#64748b;">build 2026-12-28-supabase-38</span>
 				</nav>
 
 				<!-- Title, Region Ruling Country & Skill Card -->
 				<div class="bank-header-row">
 					<div class="bank-title-block">
 						<h1>
-							<i class="fa-solid fa-landmark" style="color: #e4be5b;"></i>
+							<i class="fa-solid fa-landmark" style="color: #b45309;"></i>
 							<span id="bank-page-title">Bank - Jakarta</span>
 						</h1>
 						<div class="bank-ruling-line">
 							<img id="bank-ruling-flag" class="flag-img" src="" alt="Bendera negara penguasa">
-							<span>Negara penguasa region: <b id="bank-ruling-country" style="color:#fde68a;">Indonesia</b></span>
-							<span style="color:rgba(228,190,91,0.45);">&bull;</span>
+							<span>Negara penguasa region: <b id="bank-ruling-country" style="color:#92400e;">Indonesia</b></span>
+							<span style="color:#94a3b8;">&bull;</span>
 							<span>Kewarganegaraan Anda: <img id="bank-player-flag" class="flag-img" src="" alt="Bendera kewarganegaraan" style="width:18px; height:12px;"> <b id="bank-player-citizenship">Indonesia</b></span>
 						</div>
 						<div class="bank-rule-badges">
@@ -1127,11 +1138,11 @@
 					<div class="bank-skill-card">
 						<div class="bank-skill-top">
 							<span><i class="fa-solid fa-feather-pointed"></i> Skill Writing &amp; Aesthetic</span>
-							<a href="#modal_productivity" data-toggle="modal" style="color:#7dd3fc; font-size:11px; text-decoration:none;"><i class="fa-solid fa-circle-question"></i> Rumus</a>
+							<a href="#modal_productivity" data-toggle="modal" style="color:#1d4ed8; font-size:11px; text-decoration:none;"><i class="fa-solid fa-circle-question"></i> Rumus</a>
 						</div>
-						<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+						<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; color:#334155;">
 							<span>Kemajuan Keahlian</span>
-							<b id="skill-val-writing" style="color:#fff6d9;">0 / 100</b>
+							<b id="skill-val-writing" style="color:#0f172a;">0 / 100</b>
 						</div>
 						<div class="bank-skill-bar-track">
 							<div id="skill-bar-writing" class="bank-skill-bar-fill"></div>
@@ -1155,7 +1166,7 @@
 								<h2>Output Utama: Receipts (Storage 100)</h2>
 								<p>Digunakan untuk transfer dan pinjaman uang antar pemain. Sesuai <code>documentation.html</code>: <b>0,20 jam kerja</b>, lisensi docs <b>800 penggunaan</b> (pool server 500).</p>
 								<div style="display:flex; gap:6px; flex-wrap:wrap; font-size:10.5px;">
-									<span class="bank-pill" style="padding:2px 7px;"><i class="fa-solid fa-check-circle" style="color:#4ade80;"></i> Potong RPC: Paper 0.05 &amp; Ink 0.02</span>
+									<span class="bank-pill" style="padding:2px 7px;"><i class="fa-solid fa-check-circle" style="color:#16a34a;"></i> Potong RPC: Paper 0.05 &amp; Ink 0.02</span>
 									<span class="bank-pill" style="padding:2px 7px;"><i class="fa-solid fa-book"></i> Referensi: Listrik 0.1 &amp; Air 0.02</span>
 								</div>
 							</div>
@@ -1206,7 +1217,7 @@
 				<!-- Bank Companies / Branches in Current Region -->
 				<div class="bank-section-head">
 					<h3>
-						<i class="fa-solid fa-building-columns" style="color:#e4be5b;"></i>
+						<i class="fa-solid fa-building-columns" style="color:#b45309;"></i>
 						Daftar Perusahaan Bank di <span id="bank-region-heading">Jakarta</span>
 						<span id="bank-branch-count" class="bank-pill" style="font-size:10.5px; padding:2px 8px;">0 Cabang</span>
 					</h3>
@@ -1219,13 +1230,13 @@
 				</div>
 
 				<div id="bank-company-list" class="bank-company-list">
-					<div class="bank-subcard" style="text-align:center; padding:20px;">
-						<i class="fa-solid fa-spinner fa-spin" style="color:#e4be5b; margin-right:6px;"></i>
+					<div class="bank-subcard" style="text-align:center; padding:20px; color:#334155;">
+						<i class="fa-solid fa-spinner fa-spin" style="color:#b45309; margin-right:6px;"></i>
 						Memuat cabang Bank di wilayah ini...
 					</div>
 				</div>
 
-				<div id="bank-empty-state" class="bank-empty-card" style="display:none; margin-top:12px;">
+				<div id="bank-empty-state" class="bank-empty-card" style="display:none;">
 					<img class="bank-empty-img" src="/assets/bank-empty.jpg" alt="Belum ada Bank aktif di wilayah ini">
 					<div class="bank-empty-body">
 						<h4 id="bank-empty-title">Belum Ada Bank Aktif di Wilayah Ini</h4>
@@ -1235,13 +1246,13 @@
 						</p>
 						<div class="bank-empty-actions">
 							<a href="/my_companies.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-plus"></i> Dirikan / Kelola Bank</a>
-							<a href="/dashboard.html" class="btn btn-default btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(228,190,91,0.5);"><i class="fa-solid fa-compass"></i> Pindah Region</a>
+							<a href="/dashboard.html" class="btn btn-default btn-sm"><i class="fa-solid fa-compass"></i> Pindah Region</a>
 						</div>
 					</div>
 				</div>
 
-				<p style="font-size:11px; color:#cbd5e1; margin:12px 0 0; line-height:1.5;">
-					<i class="fa-solid fa-shield-halved" style="color:#e4be5b; margin-right:4px;"></i>
+				<p class="bank-footnote-bar">
+					<i class="fa-solid fa-shield-halved" style="color:#b45309; margin-right:4px;"></i>
 					Aturan cabang: cabang Bank hanya berstatus <b>AKTIF</b> bila kewarganegaraan pemilik sama dengan negara penguasa region.
 					Shift menggunakan Edge Function <code>smooth-service</code> &amp; RPC <code>production_shift</code> existing tanpa modifikasi.
 				</p>
@@ -1745,17 +1756,17 @@ function renderBranches() {
 								<i class="fa-solid ${b.isActive ? 'fa-circle-check' : 'fa-snowflake'}"></i>
 								${b.isActive ? 'AKTIF' : 'BEKU'}
 							</span>
-							${isHired && b.isActive ? `<span class="bank-status-badge is-active" style="border-color:#fde68a; color:#fde68a; background:rgba(228,190,91,0.18);"><i class="fa-solid fa-id-badge"></i> Bekerja di Sini</span>` : ''}
+							${isHired && b.isActive ? `<span class="bank-status-badge is-active" style="border-color:#d97706; color:#92400e; background:#fef3c7;"><i class="fa-solid fa-id-badge"></i> Bekerja di Sini</span>` : ''}
 						</div>
 						<div class="bank-comp-owner">
 							<img class="flag-img" src="${flagUri}" alt="Bendera ${escapeHtml(b.ownerCountryName)}" style="width:20px; height:13px;">
 							<span>Pemilik: <b>${escapeHtml(b.ownerName)}</b> (${escapeHtml(b.ownerCountryName)})</span>
 						</div>
 						<div class="bank-comp-metrics">
-							<span><i class="fa-solid fa-building" style="color:#e4be5b;"></i> Workplace: <b>${b.workplacesCount}</b></span>
-							<span><i class="fa-solid fa-door-open" style="color:#86efac;"></i> Lowongan Tersedia: <b>${b.openVacancies}</b></span>
-							<span><i class="fa-solid fa-coins" style="color:#fde68a;"></i> Saldo: <b>${fmt2(b.balanceGold)} Gold</b></span>
-							<span><i class="fa-solid fa-receipt" style="color:#7dd3fc;"></i> Output: <b>Receipts</b></span>
+							<span><i class="fa-solid fa-building" style="color:#b45309;"></i> Workplace: <b>${b.workplacesCount}</b></span>
+							<span><i class="fa-solid fa-door-open" style="color:#16a34a;"></i> Lowongan Tersedia: <b>${b.openVacancies}</b></span>
+							<span><i class="fa-solid fa-coins" style="color:#d97706;"></i> Saldo: <b>${fmt2(b.balanceGold)} Gold</b></span>
+							<span><i class="fa-solid fa-receipt" style="color:#0284c7;"></i> Output: <b>Receipts</b></span>
 						</div>
 						${b.isActive ? '' : `<div class="bank-frozen-reason"><i class="fa-solid fa-lock"></i> Dibekukan: kewarganegaraan pemilik (${escapeHtml(b.ownerCountryName)}) berbeda dengan negara penguasa region (${escapeHtml(state.rulingCountryName)}).</div>`}
 					</div>
