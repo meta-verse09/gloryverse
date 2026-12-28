@@ -52,7 +52,7 @@
 			max-width: 1280px !important;
 			margin: 0 auto !important;
 			padding: 0 !important;
-			background: #0d1917;
+			background: #f4f5f8;
 			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
 		}
 
@@ -74,20 +74,35 @@
 		body.foe-desktop .col-sm-8 { flex: 0 0 66.666% !important; max-width: 66.666% !important; }
 		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
 
-		/* HERO STAGE WITH FULL BANK BACKGROUND */
+		/* HERO IMAGE STAGE (FULL 1280px, UNCOVERED, NO OVERLAY) */
 		.foe-hero {
 			position: relative;
 			width: 1280px;
 			min-width: 1280px;
-			min-height: 790px;
 			margin: 0;
 			padding: 0;
-			background-color: #cfe6f7;
-			background-image: url('/assets/bank.jpg');
-			background-size: cover;
-			background-position: center center;
-			background-repeat: no-repeat;
+			background: #0d1917;
 			overflow: visible;
+		}
+		.work-map-card {
+			position: relative;
+			width: 1280px;
+			margin: 0;
+			border: 0;
+			overflow: hidden;
+			background: #10211d;
+		}
+		.work-map-stage {
+			position: relative;
+			width: 1280px;
+			line-height: 0;
+		}
+		.work-map-img {
+			display: block;
+			width: 1280px;
+			height: auto;
+			user-select: none;
+			-webkit-user-drag: none;
 		}
 
 		/* FLOATING HUD TOPBAR & MENU (identical to work-writing-aesthetic.html) */
@@ -291,11 +306,24 @@
 			padding: 6px 8px !important;
 		}
 
-		/* FLOATING BRIGHT SEMI-TRANSPARENT BANK PANELS */
+		/* BELOW-IMAGE LIGHT CONTENT PANEL (matching Writing & Aesthetic / Wood Cutter) */
+		.work-below-sections {
+			width: 1280px;
+			padding: 18px 18px 20px;
+			background: #f4f5f8;
+		}
+		body.foe-desktop .work-below-sections .main {
+			float: none !important;
+			width: 100% !important;
+			margin: 0 !important;
+			padding: 18px !important;
+			background: #ffffff;
+			border: 1px solid #dddedf;
+			border-radius: 8px;
+		}
 		.bank-stage-content {
 			position: relative;
-			z-index: 10;
-			padding: 112px 16px 32px 248px;
+			padding: 0;
 		}
 		.bank-glass-panel {
 			background: transparent;
@@ -309,7 +337,7 @@
 			gap: 14px;
 		}
 
-		/* Shared bright frosted glass card style */
+		/* Shared crisp light card style matching parent page */
 		.bank-breadcrumb,
 		.bank-header-row,
 		.bank-subcard,
@@ -317,15 +345,13 @@
 		.bank-company-card,
 		.bank-empty-card,
 		.bank-footnote-bar {
-			background: rgba(255, 255, 255, 0.74);
-			backdrop-filter: blur(5px);
-			-webkit-backdrop-filter: blur(5px);
-			border: 1px solid rgba(212, 168, 56, 0.65);
-			border-radius: 10px;
-			box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			box-shadow: none;
 		}
 
-		/* Breadcrumb floating pill bar */
+		/* Breadcrumb bar */
 		.bank-breadcrumb {
 			display: flex;
 			align-items: center;
@@ -920,7 +946,7 @@
 		.ad-wrap {
 			width: 1280px;
 			padding: 0 18px;
-			background: #0d161b;
+			background: #f4f5f8;
 			text-align: center;
 		}
 
@@ -938,8 +964,13 @@
 <div class="page">
 <div class="contents">
 
-	<!-- FULL 1280px BANK STAGE WITH FLOATING HUD & BRIGHT SEMI-TRANSPARENT PANELS -->
+	<!-- FULL 1280px BANK HERO IMAGE (UNCOVERED, NO CONTENT PANEL ON TOP) -->
 	<div class="foe-hero">
+		<div class="work-map-card">
+			<div class="work-map-stage">
+				<img class="work-map-img" src="/assets/bank.jpg" alt="Kawasan Bank Glory Verse">
+			</div>
+		</div>
 
 		<!-- FLOATING HUD TOPBAR & MENU -->
 		<div class="foe-hud-top">
@@ -1097,10 +1128,29 @@
 
 			<div id="auth-prompt-sidebar"></div>
 		</div>
+	</div>
 
-		<!-- FLOATING BRIGHT SEMI-TRANSPARENT BANK PANELS OVER /assets/bank.jpg -->
-		<div class="bank-stage-content">
-			<div class="bank-glass-panel">
+	<!-- REFRESH NOTICE BAR -->
+	<div class="refresh-notice-bar">
+		<div>
+			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
+			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Bank lewat <code>js/supabase-bank.js</code>.</span>
+		</div>
+		<div>
+			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
+				<i class="fa-solid fa-arrows-rotate"></i> Refresh Halaman (F5)
+			</button>
+			<span id="firebase-connection-status" class="label label-light" style="margin-left: 6px; background: #e2e8f0; color: #475569;">
+				Menghubungkan ke Firebase...
+			</span>
+		</div>
+	</div>
+
+	<!-- BELOW IMAGE: ALL BANK CONTENT ON STANDARD LIGHT PANEL -->
+	<div class="work-below-sections">
+		<div class="main">
+			<div class="bank-stage-content">
+				<div class="bank-glass-panel">
 
 				<!-- Breadcrumb -->
 				<nav class="bank-breadcrumb" aria-label="Breadcrumb">
@@ -1257,23 +1307,8 @@
 					Shift menggunakan Edge Function <code>smooth-service</code> &amp; RPC <code>production_shift</code> existing tanpa modifikasi.
 				</p>
 
+				</div>
 			</div>
-		</div>
-	</div>
-
-	<!-- REFRESH NOTICE BAR -->
-	<div class="refresh-notice-bar">
-		<div>
-			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
-			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Bank lewat <code>js/supabase-bank.js</code>.</span>
-		</div>
-		<div>
-			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
-				<i class="fa-solid fa-arrows-rotate"></i> Refresh Halaman (F5)
-			</button>
-			<span id="firebase-connection-status" class="label label-light" style="margin-left: 6px; background: #e2e8f0; color: #475569;">
-				Menghubungkan ke Firebase...
-			</span>
 		</div>
 	</div>
 
