@@ -1,5 +1,5 @@
 -- Glory Verse — Region Master & Pasar Region (Bagian 3/3: Transaksi Beli Atomik)
--- Jalankan setelah supabase/region-master-2.sql. Idempotent & aman dijalankan ulang.
+-- Jalankan setelah supabase/region-master-2.sql. Memakai public.region_masters (bukan public.regions lama).
 
 CREATE OR REPLACE FUNCTION public.buy_region_listing(
   p_buyer_firebase_uid text,
@@ -15,7 +15,7 @@ DECLARE
   v_buyer_code  text;
   v_buyer_cname text;
   v_buyer_name  text;
-  v_reg         public.regions%ROWTYPE;
+  v_reg         public.region_masters%ROWTYPE;
   v_listing     public.region_listings%ROWTYPE;
   v_first_uid   text;
   v_second_uid  text;
@@ -37,8 +37,7 @@ BEGIN
     RAISE EXCEPTION 'Kode negara kewarganegaraan pembeli tidak valid.';
   END IF;
 
-  -- 1) Kunci baris region & listing
-  SELECT * INTO v_reg FROM public.regions WHERE region_id = v_region_id FOR UPDATE;
+  SELECT * INTO v_reg FROM public.region_masters WHERE region_id = v_region_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Region tidak ditemukan.'; END IF;
   IF v_reg.is_capital IS TRUE THEN
     RAISE EXCEPTION 'Ibu kota tidak dapat dibeli atau dijual.';
@@ -51,7 +50,6 @@ BEGIN
     RAISE EXCEPTION 'Anda tidak boleh membeli region milik Anda sendiri.';
   END IF;
 
-  -- 2) Kunci baris player_economy pembeli & penjual secara terurut (cegah deadlock)
   v_first_uid  := LEAST(p_buyer_firebase_uid, v_listing.seller_firebase_uid);
   v_second_uid := GREATEST(p_buyer_firebase_uid, v_listing.seller_firebase_uid);
   PERFORM 1 FROM public.player_economy WHERE firebase_uid = v_first_uid FOR UPDATE;
@@ -62,22 +60,19 @@ BEGIN
   SELECT * INTO v_seller FROM public.player_economy WHERE firebase_uid = v_listing.seller_firebase_uid;
   IF NOT FOUND THEN RAISE EXCEPTION 'Data ekonomi penjual tidak ditemukan.'; END IF;
 
-  -- 3) Validasi saldo pembeli cukup (bila kurang, batalkan seluruh transaksi)
   IF v_buyer.gold < v_listing.price_gold THEN
     RAISE EXCEPTION 'Saldo Gold tidak cukup (% Gold tersedia, harga % Gold). Transaksi dibatalkan.',
       ROUND(v_buyer.gold, 2), ROUND(v_listing.price_gold, 2);
   END IF;
 
-  -- 4) Hitung saldo baru & ID transaksi atomik
   v_buyer_after := ROUND(v_buyer.gold - v_listing.price_gold, 2);
   v_sell_after  := ROUND(v_seller.gold + v_listing.price_gold, 2);
   v_tx_id       := 'rtx_' || v_reg.region_id || '_' || to_char(v_now AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSMS') || '_' || substr(md5(random()::text), 1, 6);
 
-  -- 5) Eksekusi seluruh perubahan secara atomik dalam satu transaksi Postgres
   UPDATE public.player_economy SET gold = v_buyer_after, updated_at = v_now WHERE firebase_uid = v_buyer.firebase_uid;
   UPDATE public.player_economy SET gold = v_sell_after,  updated_at = v_now WHERE firebase_uid = v_seller.firebase_uid;
 
-  UPDATE public.regions
+  UPDATE public.region_masters
   SET master_firebase_uid = v_buyer.firebase_uid,
       master_name         = v_buyer_name,
       master_country_code = v_buyer_code,

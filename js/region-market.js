@@ -114,7 +114,7 @@ const FALLBACK_SEED_REGIONS = Object.freeze([
 export async function fetchRegionMarketData() {
   try {
     const [regions, listings, transactions] = await Promise.all([
-      fetchPublicTable("regions?select=*&order=is_capital.desc,region_name.asc"),
+      fetchPublicTable("region_masters?select=*&order=is_capital.desc,region_name.asc"),
       fetchPublicTable("region_listings?select=*&order=updated_at.desc"),
       fetchPublicTable("region_transactions?select=*&order=created_at.desc&limit=50"),
     ]);
@@ -311,6 +311,17 @@ export function initWorkPageRegionMaster() {
     bold.textContent = regionData?.master_name ? regionData.master_name : "Belum ada master";
     wrap.appendChild(label);
     wrap.appendChild(bold);
+    if (regionData && regionData.country_name) {
+      const rcEl = document.getElementById("bank-ruling-country") || document.getElementById("bank-ruling-name");
+      if (rcEl) rcEl.textContent = regionData.country_name;
+      const rfEl = document.getElementById("bank-ruling-flag");
+      if (rfEl && regionData.country_code) {
+        const cc = String(regionData.country_code).trim().toLowerCase().slice(0, 2);
+        if (/^[a-z]{2}$/.test(cc)) {
+          rfEl.src = `https://flagcdn.com/w40/${cc}.png`;
+        }
+      }
+    }
   };
 
   const refresh = async (force = false) => {
@@ -320,7 +331,7 @@ export function initWorkPageRegionMaster() {
 
     let row = null;
     try {
-      const rows = await fetchPublicTable(`regions?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`);
+      const rows = await fetchPublicTable(`region_masters?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`);
       if (Array.isArray(rows) && rows[0]) row = rows[0];
     } catch {
       row = FALLBACK_SEED_REGIONS.find((r) => r.region_id === regionId) || null;

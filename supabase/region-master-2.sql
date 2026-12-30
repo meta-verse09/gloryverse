@@ -1,7 +1,6 @@
 -- Glory Verse — Region Master & Pasar Region (Bagian 2/3: Penetapan Master, Listing, Batalkan)
--- Jalankan setelah supabase/region-master-1.sql. Idempotent & aman dijalankan ulang.
+-- Jalankan setelah supabase/region-master-1.sql. Memakai public.region_masters (bukan public.regions lama).
 
--- 1) Hook penetapan master (untuk pemenang perang damage tertinggi di tahap berikutnya)
 CREATE OR REPLACE FUNCTION public.assign_region_master(
   p_region_id           text,
   p_master_firebase_uid text,
@@ -12,7 +11,7 @@ CREATE OR REPLACE FUNCTION public.assign_region_master(
 )
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
-  v_reg    public.regions%ROWTYPE;
+  v_reg    public.region_masters%ROWTYPE;
   v_code   text;
   v_source text;
   v_now    timestamptz := now();
@@ -29,16 +28,15 @@ BEGIN
     RAISE EXCEPTION 'Sumber penetapan master tidak valid.';
   END IF;
 
-  SELECT * INTO v_reg FROM public.regions WHERE region_id = lower(btrim(p_region_id)) FOR UPDATE;
+  SELECT * INTO v_reg FROM public.region_masters WHERE region_id = lower(btrim(p_region_id)) FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Region tidak ditemukan.'; END IF;
   IF v_reg.is_capital IS TRUE THEN
     RAISE EXCEPTION 'Ibu kota tidak memiliki Region Master dan tidak dapat diserang atau dijual.';
   END IF;
 
-  -- Batalkan listing lama jika master sebelumnya masih memasang region di pasar
   DELETE FROM public.region_listings WHERE region_id = v_reg.region_id;
 
-  UPDATE public.regions
+  UPDATE public.region_masters
   SET master_firebase_uid = p_master_firebase_uid,
       master_name         = btrim(COALESCE(NULLIF(p_master_name, ''), 'Player')),
       master_country_code = v_code,
@@ -60,7 +58,6 @@ BEGIN
 END;
 $$;
 
--- 2) Master memasang region untuk dijual / mengubah harga listing yang masih aktif
 CREATE OR REPLACE FUNCTION public.list_region_for_sale(
   p_firebase_uid text,
   p_region_id    text,
@@ -68,7 +65,7 @@ CREATE OR REPLACE FUNCTION public.list_region_for_sale(
 )
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
-  v_reg     public.regions%ROWTYPE;
+  v_reg     public.region_masters%ROWTYPE;
   v_price   numeric;
   v_listing public.region_listings%ROWTYPE;
   v_now     timestamptz := now();
@@ -81,7 +78,7 @@ BEGIN
     RAISE EXCEPTION 'Harga listing harus lebih dari 0 Gold (maksimal 10.000.000 Gold).';
   END IF;
 
-  SELECT * INTO v_reg FROM public.regions WHERE region_id = lower(btrim(p_region_id)) FOR UPDATE;
+  SELECT * INTO v_reg FROM public.region_masters WHERE region_id = lower(btrim(p_region_id)) FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Region tidak ditemukan.'; END IF;
   IF v_reg.is_capital IS TRUE THEN
     RAISE EXCEPTION 'Ibu kota tidak dapat dijual di Pasar Region.';
@@ -117,21 +114,20 @@ BEGIN
 END;
 $$;
 
--- 3) Master membatalkan listing selama belum terjual
 CREATE OR REPLACE FUNCTION public.cancel_region_listing(
   p_firebase_uid text,
   p_region_id    text
 )
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
-  v_reg     public.regions%ROWTYPE;
+  v_reg     public.region_masters%ROWTYPE;
   v_listing public.region_listings%ROWTYPE;
 BEGIN
   IF p_firebase_uid IS NULL OR p_firebase_uid !~ '^[a-zA-Z0-9_-]{1,128}$' THEN
     RAISE EXCEPTION 'UID pemain tidak valid.';
   END IF;
 
-  SELECT * INTO v_reg FROM public.regions WHERE region_id = lower(btrim(p_region_id)) FOR UPDATE;
+  SELECT * INTO v_reg FROM public.region_masters WHERE region_id = lower(btrim(p_region_id)) FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Region tidak ditemukan.'; END IF;
 
   SELECT * INTO v_listing FROM public.region_listings WHERE region_id = v_reg.region_id FOR UPDATE;
