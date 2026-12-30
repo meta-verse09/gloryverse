@@ -60,78 +60,33 @@ async function fetchPublicTable(path) {
     headers: restHeaders(),
   });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+    let detail = `HTTP ${res.status} ${res.statusText}`;
+    try {
+      const errJson = await res.json();
+      if (errJson?.message) detail = `${detail} — ${errJson.message}`;
+    } catch {}
+    throw new Error(`Gagal membaca ${path.split("?")[0]}: ${detail}`);
   }
   return res.json();
 }
 
-const FALLBACK_SEED_REGIONS = Object.freeze([
-  Object.freeze({
-    region_id: "reg_id_capital",
-    region_name: "Jakarta",
-    country_code: "ID",
-    country_name: "Indonesia",
-    is_capital: true,
-    master_firebase_uid: null,
-    master_name: null,
-    master_country_code: null,
-    master_country_name: null,
-    master_source: "none",
-    image_url: "/assets/region-jakarta.jpg",
-  }),
-  Object.freeze({
-    region_id: "reg_id_bandung",
-    region_name: "Bandung",
-    country_code: "ID",
-    country_name: "Indonesia",
-    is_capital: false,
-    master_firebase_uid: null,
-    master_name: null,
-    master_country_code: null,
-    master_country_name: null,
-    master_source: "none",
-    image_url: "/assets/region-bandung.jpg",
-  }),
-  Object.freeze({
-    region_id: "reg_ph_iloilo",
-    region_name: "Iloilo",
-    country_code: "PH",
-    country_name: "Filipina",
-    is_capital: false,
-    master_firebase_uid: null,
-    master_name: null,
-    master_country_code: null,
-    master_country_name: null,
-    master_source: "none",
-    image_url: "/assets/region-iloilo.jpg",
-  }),
-]);
-
 /**
- * Ambil seluruh data regions, listings aktif, dan riwayat transaksi dari Supabase.
- * Fail-soft bila SQL supabase/region-master-1.sql belum dijalankan.
+ * Ambil seluruh data asli regions (region_masters), listings aktif, dan riwayat
+ * transaksi langsung dari Supabase. Bila query gagal, lempar error asli supaya
+ * mudah didiagnosis (tidak memakai data contoh/pratinjau).
  */
 export async function fetchRegionMarketData() {
-  try {
-    const [regions, listings, transactions] = await Promise.all([
-      fetchPublicTable("region_masters?select=*&order=is_capital.desc,region_name.asc"),
-      fetchPublicTable("region_listings?select=*&order=updated_at.desc"),
-      fetchPublicTable("region_transactions?select=*&order=created_at.desc&limit=50"),
-    ]);
-    return {
-      source: "supabase",
-      regions: Array.isArray(regions) ? regions : [],
-      listings: Array.isArray(listings) ? listings : [],
-      transactions: Array.isArray(transactions) ? transactions : [],
-    };
-  } catch {
-    return {
-      source: "pending-sql",
-      regions: FALLBACK_SEED_REGIONS.map((r) => ({ ...r })),
-      listings: [],
-      transactions: [],
-    };
-  }
+  const [regions, listings, transactions] = await Promise.all([
+    fetchPublicTable("region_masters?select=*&order=is_capital.desc,region_name.asc"),
+    fetchPublicTable("region_listings?select=*&order=updated_at.desc"),
+    fetchPublicTable("region_transactions?select=*&order=created_at.desc&limit=50"),
+  ]);
+  return {
+    source: "supabase",
+    regions: Array.isArray(regions) ? regions : [],
+    listings: Array.isArray(listings) ? listings : [],
+    transactions: Array.isArray(transactions) ? transactions : [],
+  };
 }
 
 async function callRegionEdge(firebaseUser, payload) {
@@ -363,8 +318,9 @@ export function initWorkPageRegionMaster() {
     try {
       const rows = await fetchPublicTable(`region_masters?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`);
       if (Array.isArray(rows) && rows[0]) row = rows[0];
-    } catch {
-      row = FALLBACK_SEED_REGIONS.find((r) => r.region_id === regionId) || null;
+    } catch (err) {
+      console.warn("Gagal membaca region_masters dari Supabase:", err);
+      row = null;
     }
 
     if (normalizeRegionIdForMaster(extractRegionNameFromWorkPage()) === regionId) {

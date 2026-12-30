@@ -1021,8 +1021,7 @@
 			border: 1px solid #86efac;
 			color: #166534;
 		}
-	</style>
-
+	
 		.pm-notice {
 			display: none;
 			background: #fffbeb;
@@ -1061,8 +1060,10 @@
 			border-color: #cbd5e1;
 		}
 		.pm-region-img {
-			width: 84px;
-			height: 84px;
+			width: 80px;
+			height: 80px;
+			max-width: 80px;
+			max-height: 80px;
 			border-radius: 10px;
 			object-fit: cover;
 			border: 1px solid #cbd5e1;
@@ -1397,9 +1398,7 @@
 					</div>
 				</div>
 
-				<div id="pm-sql-notice" class="pm-notice">
-					<i class="fa-solid fa-database"></i> Tabel Pasar Region belum tersedia di Supabase. Jalankan berurutan <code>supabase/region-master-1.sql</code>, <code>supabase/region-master-2.sql</code>, dan <code>supabase/region-master-3.sql</code> di SQL Editor Supabase. Data yang tampil saat ini adalah pratinjau awal.
-				</div>
+				<div id="pm-sql-notice" class="pm-feedback" role="alert"></div>
 				<div id="pm-feedback" class="pm-feedback" role="status"></div>
 
 				<div class="bank-section-head">
@@ -1478,7 +1477,7 @@ import {
   listRegionForSale,
   cancelRegionListing,
   buyRegionListing,
-} from "/js/region-market.js";
+} from "/js/region-market.js?v=2026-12-30-pm-2";
 
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
@@ -1528,6 +1527,7 @@ function makeImg(src, alt, cls) {
   img.src = src;
   img.alt = alt;
   img.className = cls;
+  if (cls === "pm-region-img") { img.width = 80; img.height = 80; }
   return img;
 }
 
@@ -1573,9 +1573,20 @@ el("pm-modal-confirm").addEventListener("click", async () => {
 });
 
 async function loadMarket() {
-  state.market = await fetchRegionMarketData();
-  el("pm-sql-notice").style.display = state.market.source === "pending-sql" ? "block" : "none";
-  renderMarket();
+  const notice = el("pm-sql-notice");
+  try {
+    state.market = await fetchRegionMarketData();
+    notice.style.display = "none";
+    notice.textContent = "";
+    notice.className = "pm-feedback";
+    renderMarket();
+  } catch (err) {
+    state.market = { source: "error", regions: [], listings: [], transactions: [] };
+    notice.style.display = "block";
+    notice.className = "pm-feedback is-err";
+    notice.textContent = "Gagal memuat data asli Pasar Region dari Supabase: " + (err?.message || String(err));
+    renderMarket();
+  }
 }
 
 function renderListings() {
