@@ -81,6 +81,87 @@ export async function fetchPublicOrganizationsDirectory() {
   }));
 }
 
+/**
+ * Baca data publik organisasi lewat query terpisah ke Supabase REST API
+ * (tanpa join relasi yang tidak ada dan tanpa menyentuh tabel workplaces).
+ */
+export async function fetchPublicOrgSnapshot(firebaseUid) {
+  const [orgs, allMembers] = await Promise.all([
+    fetchPublic("organizations?select=id,name,org_type,recruitment,banner_url,gold_balance,country_code,country_name,leader_firebase_uid,created_at,updated_at&order=created_at.desc"),
+    fetchPublic("organization_members?select=firebase_uid,org_id,role,display_name,avatar_url,country_code,country_name,joined_at&order=joined_at.asc"),
+  ]);
+
+  const orgList = Array.isArray(orgs) ? orgs : [];
+  const memberList = Array.isArray(allMembers) ? allMembers : [];
+  const counts = {};
+  memberList.forEach((m) => {
+    if (m && m.org_id) counts[m.org_id] = (counts[m.org_id] || 0) + 1;
+  });
+  const directory = orgList.map((o) => ({
+    ...o,
+    member_count: counts[o.id] || 0,
+  }));
+
+  const myMembership = firebaseUid
+    ? memberList.find((m) => m.firebase_uid === firebaseUid) || null
+    : null;
+
+  if (!myMembership) {
+    return {
+      ok: true,
+      source: "rest",
+      my_membership: null,
+      my_org: null,
+      members: [],
+      applicants: [],
+      alerts: [],
+      wars: [],
+      regions: [],
+      my_pending_applications: [],
+      directory,
+    };
+  }
+
+  const orgId = myMembership.org_id;
+  const myOrg = orgList.find((o) => o.id === orgId) || null;
+  const roleRank = { leader: 0, officer: 1, member: 2 };
+  const members = memberList
+    .filter((m) => m.org_id === orgId)
+    .map((m) => ({ ...m, energy: null }))
+    .sort((a, b) => (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9));
+
+  const encOrg = encodeURIComponent(orgId);
+  const [alerts, wars, rawRegions] = await Promise.all([
+    fetchPublic(`organization_alerts?org_id=eq.${encOrg}&select=id,org_id,event_type,message,actor_name,target_name,created_at&order=created_at.desc&limit=60`).catch(() => []),
+    fetchPublic(`organization_wars?org_id=eq.${encOrg}&select=id,org_id,target_region_id,target_region_name,status,started_at,ended_at,created_at&order=created_at.desc`).catch(() => []),
+    fetchPublic(`organization_regions?org_id=eq.${encOrg}&select=region_id,org_id,conquered_at&order=conquered_at.desc`).catch(() => []),
+  ]);
+
+  let regions = Array.isArray(rawRegions) ? rawRegions : [];
+  if (regions.length > 0) {
+    const regionRows = await fetchPublic("region_masters?select=region_id,region_name,country_code,country_name,image_url,is_capital").catch(() => []);
+    const rmMap = {};
+    (Array.isArray(regionRows) ? regionRows : []).forEach((rd) => {
+      if (rd && rd.region_id) rmMap[rd.region_id] = rd;
+    });
+    regions = regions.map((r) => ({ ...r, ...(rmMap[r.region_id] || {}) }));
+  }
+
+  return {
+    ok: true,
+    source: "rest",
+    my_membership: myMembership,
+    my_org: myOrg,
+    members,
+    applicants: [],
+    alerts: Array.isArray(alerts) ? alerts : [],
+    wars: Array.isArray(wars) ? wars : [],
+    regions,
+    my_pending_applications: [],
+    directory,
+  };
+}
+
 async function callOrgEdge(firebaseUser, payload) {
   if (!firebaseUser) {
     throw new Error("Silakan login Google terlebih dahulu.");

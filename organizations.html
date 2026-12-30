@@ -697,14 +697,14 @@
 									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
 								</ul>
 							</li>
-							<li class="active"><a>Community <span class="caret"></span></a>
+							<li><a>Community <span class="caret"></span></a>
 								<ul class="dropdown-menu">
 									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
 									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
-									<li class="active"><a href="/organizations.html"><i class="fa-solid fa-users"></i>&nbsp;&nbsp;Organisasi</a></li>
 									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
 								</ul>
 							</li>
+							<li class="active"><a href="/organizations.html"><i class="fa-solid fa-users" style="margin-right: 4px;"></i> Organizations</a></li>
 							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
 							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
 						</ul>
@@ -969,6 +969,7 @@ import {
   formatRoleLabel,
   formatUtcDateTime,
   fetchPublicOrganizationsDirectory,
+  fetchPublicOrgSnapshot,
   fetchMyOrgState,
   createOrganization,
   applyToOrganization,
@@ -977,7 +978,7 @@ import {
   kickOrganizationMember,
   leaveOrganization,
   updateOrganizationSettings,
-} from "/js/organizations.js?v=2026-12-30-org-1";
+} from "/js/organizations.js?v=2026-12-30-org-2";
 
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
@@ -1021,7 +1022,13 @@ const state = {
 function showFeedback(msg, kind = "ok") {
   const box = el("org-feedback-box");
   if (!box) return;
-  box.textContent = msg;
+  const raw = String(msg || "");
+  if (kind === "err" && /workplace/i.test(raw)) {
+    console.error("[Organizations] Error server:", raw);
+    box.textContent = "Aksi belum tersedia sementara. Coba muat ulang halaman.";
+  } else {
+    box.textContent = raw;
+  }
   box.className = "org-feedback " + (kind === "err" ? "is-err" : kind === "warn" ? "is-warn" : "is-ok");
 }
 
@@ -1377,16 +1384,17 @@ function renderMembersTab() {
     const tdEnergy = document.createElement("td");
     const eWrap = document.createElement("div");
     eWrap.className = "org-energy-wrap";
+    const eHasVal = m.energy !== null && m.energy !== undefined && Number.isFinite(Number(m.energy));
     const eTrack = document.createElement("div");
     eTrack.className = "org-energy-track";
-    const eVal = Math.max(0, Math.min(100, Number(m.energy ?? 0)));
+    const eVal = eHasVal ? Math.max(0, Math.min(100, Number(m.energy))) : 0;
     const eFill = document.createElement("div");
     eFill.className = "org-energy-fill";
     eFill.style.width = eVal + "%";
     eTrack.appendChild(eFill);
     const eLbl = document.createElement("b");
     eLbl.style.fontSize = "12px";
-    eLbl.textContent = eVal + "%";
+    eLbl.textContent = eHasVal ? eVal + "%" : "-";
     eWrap.append(eTrack, eLbl);
     tdEnergy.appendChild(eWrap);
 
@@ -1804,22 +1812,41 @@ function renderAll() {
 
 async function loadOrgState() {
   showErrorBox("");
+  let publicSnapshot = null;
+
+  // 1) Selalu muat data publik lewat query terpisah agar daftar & jumlah organisasi tetap tampil
   try {
-    if (state.user) {
-      const data = await fetchMyOrgState(state.user);
-      state.orgData = data;
-      state.directory = Array.isArray(data.directory) ? data.directory : [];
-    } else {
-      state.orgData = null;
-      state.directory = await fetchPublicOrganizationsDirectory();
-    }
-    renderAll();
+    publicSnapshot = await fetchPublicOrgSnapshot(state.user ? state.user.uid : null);
+    state.orgData = publicSnapshot;
+    state.directory = Array.isArray(publicSnapshot.directory) ? publicSnapshot.directory : [];
   } catch (err) {
+    console.error("[Organizations] Gagal memuat data publik organisasi:", err);
+    try {
+      state.directory = await fetchPublicOrganizationsDirectory();
+    } catch (dirErr) {
+      console.error("[Organizations] Gagal memuat daftar organisasi:", dirErr);
+      state.directory = [];
+    }
     state.orgData = null;
-    state.directory = [];
-    showErrorBox("Gagal memuat data organisasi dari Supabase: " + (err?.message || String(err)));
-    renderAll();
   }
+
+  // 2) Bila sudah login, perkaya dengan energy live & daftar pelamar lewat Edge Function
+  if (state.user) {
+    try {
+      const fullData = await fetchMyOrgState(state.user);
+      state.orgData = fullData;
+      if (Array.isArray(fullData.directory)) state.directory = fullData.directory;
+    } catch (edgeErr) {
+      console.error("[Organizations] Sinkronisasi layanan organisasi gagal:", edgeErr);
+      if (!publicSnapshot) {
+        showErrorBox("Gagal memuat data, coba muat ulang");
+      }
+    }
+  } else if (!publicSnapshot) {
+    showErrorBox("Gagal memuat data, coba muat ulang");
+  }
+
+  renderAll();
 }
 
 el("org-btn-refresh").addEventListener("click", loadOrgState);
