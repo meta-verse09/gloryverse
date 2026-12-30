@@ -5,7 +5,7 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=1280">
 	<title>Glory Verse - Attack Weapons Factory (Engineering)</title>
-	<meta name="description" content="Glory Verse - Produksi Attack Weapons Factory (2 grup senjata serang dari Steel & Wood) di kategori Engineering">
+	<meta name="description" content="Halaman tempat kerja Attack Weapons Factory (Engineering) di Glory Verse. Output Attack Weapons (Storage 25).">
 	<meta name="copyright" content="Glory Verse">
 
 	<!-- Favicon -->
@@ -13,13 +13,14 @@
 	<link rel="apple-touch-icon" href="/img/favicon.png">
 	<meta name="theme-color" content="#0b1e3a">
 
-	<!-- Google Fonts -->
+	<!-- Google Fonts: Roboto Slab & Roboto -->
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
 
 	<!-- Core Stylesheets -->
 	<link rel="stylesheet" href="/dashboard.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+	<!-- jQuery & Base Bootstrap helpers -->
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
 	<script src="/js/base.js"></script>
 
@@ -63,515 +64,968 @@
 			padding: 0 !important;
 		}
 
-		body.foe-desktop .row { display: flex !important; flex-wrap: nowrap !important; margin: 0 -8px; }
+		body.foe-desktop .row {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			margin: 0 -8px;
+		}
 		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
+		body.foe-desktop .col-sm-4 { flex: 0 0 33.333% !important; max-width: 33.333% !important; }
+		body.foe-desktop .col-sm-8 { flex: 0 0 66.666% !important; max-width: 66.666% !important; }
 		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
 
-		/* FULL 1280px ATTACK WEAPONS FACTORY HERO BANNER */
+		/* HERO IMAGE STAGE (FULL 1280px, UNCOVERED, NO OVERLAY) */
 		.foe-hero {
 			position: relative;
 			width: 1280px;
 			min-width: 1280px;
-			height: 720px;
 			margin: 0;
 			padding: 0;
 			background: #0d1917;
 			overflow: visible;
 		}
-
-		.zoom-map-stage {
+		.work-map-card {
 			position: relative;
 			width: 1280px;
-			height: 720px;
+			margin: 0;
+			border: 0;
 			overflow: hidden;
-			background-color: #10211d;
-			background-image: url("/assets/attack-weapons-factory-bg.webp");
-			background-repeat: no-repeat;
-			background-size: cover;
-			background-position: center center;
+			background: #10211d;
 		}
-		.zoom-map-scrim {
-			position: absolute;
-			inset: 0;
-			z-index: 1;
-			pointer-events: none;
-			background: linear-gradient(to top, rgba(10, 22, 19, 0.56) 0%, rgba(10, 22, 19, 0.08) 38%, rgba(10, 22, 19, 0.14) 100%);
+		.work-map-stage {
+			position: relative;
+			width: 1280px;
+			line-height: 0;
 		}
-
-		/* Weather & Day/Night Layer */
-		.dash-map-tint { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: background-color 0.6s ease; }
-		.dash-map-fog { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: transparent; transition: background-color 0.6s ease; }
-		.dash-map-fog.is-foggy { background: rgba(226, 232, 240, 0.28); }
-		.dash-map-particles { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
-		.dash-rain-drop {
-			position: absolute; top: -18px; width: 1.5px; height: 15px; border-radius: 2px;
-			background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.85));
-			animation: dashRainFall linear infinite;
-		}
-		.dash-snow-flake {
-			position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%;
-			background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
-			animation: dashSnowFall linear infinite;
-		}
-		@keyframes dashRainFall {
-			0% { top: -8%; transform: translate3d(0, 0, 0) rotate(12deg); opacity: 0; }
-			15% { opacity: 0.9; }
-			85% { opacity: 0.85; }
-			100% { top: 106%; transform: translate3d(-24px, 0, 0) rotate(12deg); opacity: 0; }
-		}
-		@keyframes dashSnowFall {
-			0% { top: -6%; transform: translate3d(0, 0, 0); opacity: 0; }
-			15% { opacity: 0.92; }
-			50% { transform: translate3d(12px, 0, 0); }
-			100% { top: 106%; transform: translate3d(-10px, 0, 0); opacity: 0; }
+		.work-map-img {
+			display: block;
+			width: 1280px;
+			height: auto;
+			user-select: none;
+			-webkit-user-drag: none;
 		}
 
-		.dash-weather-badge {
-			position: absolute;
-			top: 112px;
-			left: 244px;
-			z-index: 6;
-			display: inline-flex;
-			align-items: center;
-			gap: 6px;
-			padding: 6px 12px;
-			border-radius: 8px;
-			background: var(--foe-bg);
-			border: 1px solid var(--foe-gold-border);
-			color: var(--foe-text);
-			font-size: 12px;
-			font-weight: 600;
-			line-height: 1.2;
-			backdrop-filter: blur(6px);
-			-webkit-backdrop-filter: blur(6px);
-			pointer-events: none;
-			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-		}
-		.dash-weather-badge i { color: var(--foe-gold); font-size: 13px; }
-
-		/* Floating Hero Region Caption */
-		.zoom-hero-caption {
-			position: absolute;
-			bottom: 24px;
-			left: 250px;
-			z-index: 6;
-			display: inline-flex;
-			align-items: center;
-			gap: 14px;
-			padding: 12px 18px;
-			border-radius: 10px;
-			background: rgba(11, 26, 22, 0.72);
-			border: 1px solid var(--foe-gold-border);
-			backdrop-filter: blur(8px);
-			-webkit-backdrop-filter: blur(8px);
-			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-			color: #f8f5ec;
-		}
-		.zoom-hero-caption .cap-icon {
-			width: 44px;
-			height: 44px;
-			border-radius: 8px;
-			background: rgba(228, 190, 91, 0.18);
-			border: 1px solid var(--foe-gold-border);
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			color: var(--foe-gold);
-			font-size: 19px;
-		}
-		.zoom-hero-caption h1 {
-			margin: 0 0 2px;
-			font-family: "Roboto Slab", serif;
-			font-size: 20px;
-			font-weight: 700;
-			color: #f8f5ec;
-			line-height: 1.2;
-		}
-		.zoom-hero-caption .cap-sub {
-			font-size: 12px;
-			color: #e4be5b;
-			font-weight: 600;
-		}
-
-		/* FLOATING HUD TOPBAR & MENU */
+		/* FLOATING HUD TOPBAR & MENU (identical to work-writing-aesthetic.html) */
 		.foe-hud-top {
-			position: absolute; top: 10px; left: 12px; right: 12px; z-index: 25;
-			display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+			position: absolute;
+			top: 10px;
+			left: 12px;
+			right: 12px;
+			z-index: 25;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			pointer-events: none;
 		}
 		body.foe-desktop .foe-hud-top .game-head {
 			pointer-events: auto;
 			background: var(--foe-bg) !important;
-			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px;
 			padding: 7px 14px !important;
 			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
 			color: var(--foe-text);
 		}
 		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
 		body.foe-desktop .foe-hud-top .game-head > .container {
-			width: 100% !important; min-width: 0 !important; max-width: none !important;
-			display: flex !important; flex-direction: row !important;
-			align-items: center !important; justify-content: space-between !important;
-			flex-wrap: nowrap !important; gap: 12px; padding: 0 !important;
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			display: flex !important;
+			flex-direction: row !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			flex-wrap: nowrap !important;
+			gap: 12px;
+			padding: 0 !important;
 		}
-		body.foe-desktop .foe-hud-top .brand img { max-height: 36px; width: auto; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
-		body.foe-desktop .foe-hud-top .game-head .pull-right { float: none !important; flex-wrap: nowrap !important; gap: 10px !important; }
-		body.foe-desktop .foe-hud-top .game-head .label-light { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(228, 190, 91, 0.35); color: #fff6d9; }
+		body.foe-desktop .foe-hud-top .brand img {
+			max-height: 36px;
+			width: auto;
+			filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+		}
+		body.foe-desktop .foe-hud-top .game-head .pull-right {
+			float: none !important;
+			flex-wrap: nowrap !important;
+			gap: 10px !important;
+		}
+		body.foe-desktop .foe-hud-top .game-head .label-light {
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			color: #fff6d9;
+		}
 		body.foe-desktop .foe-hud-top .game-head .form-control {
-			background: rgba(7, 18, 15, 0.65); border: 1px solid rgba(228, 190, 91, 0.45);
-			color: #f8f5ec; padding: 5px 10px; font-size: 12px; height: 30px; border-radius: 6px;
+			background: rgba(7, 18, 15, 0.65);
+			border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec;
+			padding: 5px 10px;
+			font-size: 12px;
+			height: 30px;
+			border-radius: 6px;
 		}
 		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder { color: rgba(235, 226, 200, 0.72); }
+		body.foe-desktop .foe-hud-top .game-head .form-control:focus {
+			border-color: var(--foe-gold);
+			box-shadow: 0 0 0 2px rgba(228, 190, 91, 0.25);
+		}
 
 		body.foe-desktop .foe-hud-top .topnav {
-			pointer-events: auto; position: static !important;
+			pointer-events: auto;
+			position: static !important;
 			background: var(--foe-bg-soft) !important;
-			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-			border: 1px solid var(--foe-gold-border) !important; border-radius: 9px;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 9px;
 			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
 		}
-		body.foe-desktop .foe-hud-top .topnav .container { width: 100% !important; min-width: 0 !important; max-width: none !important; padding: 0 8px !important; }
-		body.foe-desktop .foe-hud-top .topnav-nav { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 2px; }
+		body.foe-desktop .foe-hud-top .topnav .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			padding: 0 8px !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			align-items: center;
+			gap: 2px;
+		}
 		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
-			color: #f8f5ec !important; padding: 8px 13px !important; font-size: 11.5px !important; font-weight: 700;
-			letter-spacing: 0.45px; border-bottom: 2px solid transparent; border-radius: 6px; white-space: nowrap;
+			color: #f8f5ec !important;
+			padding: 8px 13px !important;
+			font-size: 11.5px !important;
+			font-weight: 700;
+			letter-spacing: 0.45px;
+			border-bottom: 2px solid transparent;
+			border-radius: 6px;
+			white-space: nowrap;
 			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 		}
 		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
 		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
 		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
-			color: var(--foe-gold) !important; background: rgba(228, 190, 91, 0.14) !important; border-bottom-color: var(--foe-gold) !important;
+			color: var(--foe-gold) !important;
+			background: rgba(228, 190, 91, 0.14) !important;
+			border-bottom-color: var(--foe-gold) !important;
 		}
 		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
 		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
 		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
-			background: rgba(10, 22, 19, 0.92); border: 1px solid var(--foe-gold-border);
-			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			background: rgba(10, 22, 19, 0.92);
+			border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
 		}
 		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
-		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover { background: rgba(228, 190, 91, 0.18); color: var(--foe-gold); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover {
+			background: rgba(228, 190, 91, 0.18);
+			color: var(--foe-gold);
+		}
 		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
 
-		/* FLOATING LEFT SIDEBAR */
+		/* FLOATING LEFT SIDEBAR (identical to work-writing-aesthetic.html) */
 		body.foe-desktop .foe-hero .leftbar {
-			position: absolute; top: 108px; left: 12px; width: 222px !important; z-index: 20;
-			float: none !important; margin: 0 !important; padding: 10px 10px !important;
-			background: var(--foe-bg) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px !important;
+			position: absolute;
+			top: 108px;
+			left: 12px;
+			width: 222px !important;
+			z-index: 20;
+			float: none !important;
+			margin: 0 !important;
+			padding: 10px 10px !important;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px !important;
 			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
-			color: var(--foe-text) !important; font-size: 11px; line-height: 1.35;
+			color: var(--foe-text) !important;
+			font-size: 11px;
+			line-height: 1.35;
 		}
-		body.foe-desktop .foe-hero .leftbar #player-username { color: var(--foe-gold) !important; font-size: 12.5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
-		body.foe-desktop .foe-hero .leftbar #player-avatar { border-color: var(--foe-gold-border) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+		body.foe-desktop .foe-hero .leftbar #player-username {
+			color: var(--foe-gold) !important;
+			font-size: 12.5px;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+		}
+		body.foe-desktop .foe-hero .leftbar #player-avatar {
+			border-color: var(--foe-gold-border) !important;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+		}
 		body.foe-desktop .foe-hero .leftbar .small,
 		body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
 		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
 		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
 		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
-		body.foe-desktop .foe-hero .leftbar .progress { background: rgba(255, 255, 255, 0.16); border-color: rgba(228, 190, 91, 0.35); margin-bottom: 6px; height: 5px; }
-		body.foe-desktop .foe-hero .leftbar .well {
-			margin: 7px 0 !important; padding: 6px 8px !important;
-			background: rgba(6, 15, 13, 0.52) !important; border: 1px solid var(--foe-gold-soft) !important;
-			border-radius: 7px; color: #f8f5ec;
+		body.foe-desktop .foe-hero .leftbar .progress {
+			background: rgba(255, 255, 255, 0.16);
+			border-color: rgba(228, 190, 91, 0.35);
+			margin-bottom: 6px;
+			height: 5px;
 		}
-		body.foe-desktop .foe-hero .leftbar .well > div { border-bottom-color: rgba(228, 190, 91, 0.22) !important; padding: 2px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 7px 0 !important;
+			padding: 6px 8px !important;
+			background: rgba(6, 15, 13, 0.52) !important;
+			border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px;
+			color: #f8f5ec;
+		}
+		body.foe-desktop .foe-hero .leftbar .well > div {
+			border-bottom-color: rgba(228, 190, 91, 0.22) !important;
+			padding: 2px 0 !important;
+		}
 		body.foe-desktop .foe-hero .leftbar .well b { color: var(--foe-gold); }
 		body.foe-desktop .foe-hero .leftbar .list-group { margin: 7px 0 !important; }
 		body.foe-desktop .foe-hero .leftbar .list-group-item {
-			background: rgba(6, 15, 13, 0.48) !important; border: 1px solid rgba(228, 190, 91, 0.28) !important;
-			border-radius: 6px; padding: 5px 8px !important; margin-bottom: 3px;
+			background: rgba(6, 15, 13, 0.48) !important;
+			border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px;
+			padding: 5px 8px !important;
+			margin-bottom: 3px;
 		}
 		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f8f5ec !important; font-size: 11px; }
-		body.foe-desktop .foe-hero .leftbar .list-group-item.active { background: rgba(228, 190, 91, 0.22) !important; border-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active {
+			background: rgba(228, 190, 91, 0.22) !important;
+			border-color: var(--foe-gold) !important;
+		}
 		body.foe-desktop .foe-hero .leftbar .list-group-item.active a { color: var(--foe-gold) !important; font-weight: 700; }
-		body.foe-desktop .foe-hero .leftbar .list-group-item:hover { background: rgba(228, 190, 91, 0.18) !important; border-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover {
+			background: rgba(228, 190, 91, 0.18) !important;
+			border-color: var(--foe-gold) !important;
+		}
 		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a { color: var(--foe-gold) !important; }
 		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar { margin-top: 7px !important; }
-		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well { background: rgba(253, 245, 223, 0.94) !important; color: #5c3a06 !important; padding: 6px 8px !important; }
-
-		/* Refresh Notice Bar */
-		body.foe-desktop .refresh-notice-bar {
-			width: 1280px; background: #0f1f1c; border-top: 2px solid var(--foe-gold-border); border-bottom: 1px solid #d5dbe3;
-			padding: 7px 18px; color: #e9e4d3; font-size: 12px; flex-wrap: nowrap;
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well {
+			background: rgba(253, 245, 223, 0.94) !important;
+			color: #5c3a06 !important;
+			padding: 6px 8px !important;
 		}
-		body.foe-desktop .refresh-notice-bar b { color: var(--foe-gold); }
-		body.foe-desktop .refresh-notice-bar .btn-default { background: rgba(255, 255, 255, 0.12); color: #f8f5ec; border-color: rgba(228, 190, 91, 0.45); }
 
-		/* Below-map Content */
-		.work-below-sections { width: 1280px; padding: 18px 18px 20px; background: #f4f5f8; }
+		/* BELOW-IMAGE LIGHT CONTENT PANEL (matching Writing & Aesthetic / Wood Cutter) */
+		.work-below-sections {
+			width: 1280px;
+			padding: 18px 18px 20px;
+			background: #f4f5f8;
+		}
 		body.foe-desktop .work-below-sections .main {
-			float: none !important; width: 100% !important; margin: 0 !important; padding: 18px !important;
-			background: #ffffff; border: 1px solid #dddedf; border-radius: 8px;
+			float: none !important;
+			width: 100% !important;
+			margin: 0 !important;
+			padding: 18px !important;
+			background: #ffffff;
+			border: 1px solid #dddedf;
+			border-radius: 8px;
+		}
+		.bank-stage-content {
+			position: relative;
+			padding: 0;
+		}
+		.bank-glass-panel {
+			background: transparent;
+			border: none;
+			border-radius: 0;
+			padding: 0;
+			color: #0f172a;
+			box-shadow: none;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
 		}
 
-		.gv-breadcrumb {
-			display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #64748b;
-			margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
-		}
-		.gv-breadcrumb a { color: var(--accent, #2e6da4); text-decoration: none; font-weight: 600; }
-		.gv-breadcrumb a:hover { text-decoration: underline; }
-		.gv-breadcrumb .sep { color: #94a3b8; font-size: 11px; }
-		.gv-breadcrumb .current { color: #0f172a; font-weight: 700; }
-
-		.sub-header-bar {
-			display: flex; align-items: center; justify-content: space-between; gap: 16px;
-			margin-bottom: 16px;
-		}
-		.sub-title-group h2 {
-			margin: 0 0 4px; font-family: "Roboto Slab", serif; font-size: 20px; color: #0f172a;
-			display: flex; align-items: center; gap: 10px;
-		}
-		.sub-title-group .resource-badge {
-			display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
-			padding: 3px 10px; border-radius: 6px; background: #fef7e0; border: 1px solid #e4be5b; color: #7c5607;
+		/* Shared crisp light card style matching parent page */
+		.bank-breadcrumb,
+		.bank-header-row,
+		.bank-subcard,
+		.bank-section-head,
+		.bank-company-card,
+		.bank-empty-card,
+		.bank-footnote-bar {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			box-shadow: none;
 		}
 
-		.job-employer-cell { display: flex; align-items: center; gap: 10px; }
-		.job-employer-avatar { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); object-fit: cover; }
-
-		.sub-actions-bar {
-			display: flex; justify-content: space-between; align-items: center; gap: 10px;
-			margin-top: 14px; padding: 12px 14px;
-			background: #fafbfc; border: 1px solid var(--border); border-radius: 6px;
+		/* Breadcrumb bar */
+		.bank-breadcrumb {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+			color: #334155;
+			padding: 9px 14px;
+			margin: 0;
 		}
+		.bank-breadcrumb a {
+			color: #1d4ed8;
+			text-decoration: none;
+			font-weight: 700;
+		}
+		.bank-breadcrumb a:hover { text-decoration: underline; }
+		.bank-breadcrumb .sep { color: #94a3b8; font-size: 10px; }
+		.bank-breadcrumb .current { color: #0f172a; font-weight: 700; }
 
-		/* Bottom Floating Action Bar (House Construction caption + controls) */
-		.wc-hud-bottom {
-			position: absolute;
-			bottom: 14px;
-			left: 244px;
-			right: 16px;
-			z-index: 8;
+		.bank-header-row {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
-			gap: 14px;
-			pointer-events: none;
+			gap: 16px;
+			padding: 14px 16px;
+			margin: 0;
 		}
-		.wc-hud-bottom > * { pointer-events: auto; }
-		.zoom-hero-caption {
-			position: static !important;
+		.bank-title-block h1 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 22px;
+			font-weight: 700;
+			color: #0f172a;
+			text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.bank-ruling-line {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12.5px;
+			color: #1e293b;
+			margin-bottom: 10px;
+		}
+		.flag-img {
+			width: 24px;
+			height: 16px;
+			object-fit: cover;
+			border-radius: 3px;
+			border: 1px solid rgba(15, 23, 42, 0.25);
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+			vertical-align: middle;
 			flex-shrink: 0;
-			padding: 10px 14px !important;
 		}
-		.wc-control-bar {
-			flex: 1;
-			max-width: 720px;
+		.bank-rule-badges {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			flex-wrap: wrap;
+		}
+		.bank-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 4px 9px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid rgba(203, 213, 225, 0.95);
+			color: #0f172a;
+		}
+		.bank-pill i { color: #b45309; }
+		.bank-pill.is-energy { background: rgba(240, 253, 244, 0.9); border-color: #86efac; color: #166534; }
+		.bank-pill.is-energy i { color: #16a34a; }
+		.bank-pill.is-shift { background: rgba(224, 242, 254, 0.92); border-color: #7dd3fc; color: #075985; }
+		.bank-pill.is-shift i { color: #0284c7; }
+
+		/* Skill + Productivity mini card */
+		.bank-skill-card {
+			width: 295px;
+			flex-shrink: 0;
+			background: rgba(255, 255, 255, 0.82);
+			border: 1px solid rgba(212, 168, 56, 0.55);
+			border-radius: 9px;
+			padding: 11px 13px;
+		}
+		.bank-skill-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			font-weight: 700;
+			color: #92400e;
+			margin-bottom: 6px;
+		}
+		.bank-skill-bar-track {
+			height: 7px;
+			background: #e2e8f0;
+			border-radius: 4px;
+			overflow: hidden;
+			margin-bottom: 8px;
+			border: 1px solid #cbd5e1;
+		}
+		.bank-skill-bar-fill {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, #16a34a, #d97706);
+			transition: width 0.3s ease;
+		}
+		.bank-prod-line {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			color: #334155;
+			padding-top: 6px;
+			border-top: 1px dashed #cbd5e1;
+		}
+		.bank-prod-score {
+			font-size: 15px;
+			font-weight: 700;
+			color: #15803d;
+		}
+
+		/* Output & Recipe Showcase (2 floating cards with visible bg gap) */
+		.bank-output-grid {
+			display: grid;
+			grid-template-columns: 1.25fr 1fr;
+			gap: 14px;
+			margin: 0;
+		}
+		.bank-subcard {
+			padding: 13px 15px;
+		}
+		.bank-output-hero {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		.bank-receipt-img {
+			width: 76px;
+			height: 76px;
+			border-radius: 10px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+			flex-shrink: 0;
+		}
+		.bank-output-meta h2 {
+			margin: 0 0 3px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 15.5px;
+			color: #0f172a;
+		}
+		.bank-output-meta p {
+			margin: 0 0 6px;
+			font-size: 11.5px;
+			color: #334155;
+			line-height: 1.45;
+		}
+		.bank-output-meta code {
+			background: rgba(241, 245, 249, 0.92);
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
+		}
+		.bank-mat-row {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 7px;
+			margin-top: 9px;
+		}
+		.bank-mat-chip {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			padding: 6px 7px;
+			border-radius: 7px;
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid #cbd5e1;
+		}
+		.bank-mat-chip.is-ref {
+			opacity: 0.88;
+			border-style: dashed;
+			background: rgba(241, 245, 249, 0.78);
+		}
+		.bank-mat-chip img {
+			width: 28px;
+			height: 28px;
+			border-radius: 5px;
+			object-fit: cover;
+			flex-shrink: 0;
+			border: 1px solid rgba(15, 23, 42, 0.15);
+		}
+		.bank-mat-icon-pair {
+			display: flex;
+			align-items: center;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.bank-mat-icon-pair img {
+			width: 22px;
+			height: 22px;
+			object-fit: contain;
+		}
+		.bank-mat-chip b {
+			display: block;
+			font-size: 11px;
+			color: #0f172a;
+			line-height: 1.2;
+		}
+		.bank-mat-chip small {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+			line-height: 1.2;
+		}
+
+		/* Stats Bar for Supabase bank stock/license/balance */
+		.bank-kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 9px;
+			height: 100%;
+		}
+		.bank-kpi-box {
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid rgba(212, 168, 56, 0.45);
+			border-radius: 8px;
+			padding: 8px 10px;
+			display: flex;
+			align-items: center;
+			gap: 9px;
+		}
+		.bank-kpi-box img {
+			width: 32px;
+			height: 32px;
+			border-radius: 6px;
+			object-fit: cover;
+			border: 1px solid rgba(212, 168, 56, 0.65);
+			flex-shrink: 0;
+		}
+		.bank-kpi-box span {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+			text-transform: uppercase;
+			letter-spacing: 0.3px;
+		}
+		.bank-kpi-box b {
+			display: block;
+			font-size: 13.5px;
+			color: #0f172a;
+		}
+
+		/* Alert Box */
+		.bank-alert {
+			display: none;
+			margin: 0;
+			padding: 10px 14px;
+			border-radius: 9px;
+			font-size: 12.5px;
+			line-height: 1.45;
+			backdrop-filter: blur(5px);
+			-webkit-backdrop-filter: blur(5px);
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+		}
+		.bank-alert.is-visible { display: flex; align-items: center; gap: 10px; }
+		.bank-alert.is-info { background: rgba(224, 242, 254, 0.92); border: 1px solid #38bdf8; color: #0c4a6e; }
+		.bank-alert.is-success { background: rgba(220, 252, 231, 0.94); border: 1px solid #4ade80; color: #14532d; }
+		.bank-alert.is-warning { background: rgba(254, 243, 199, 0.94); border: 1px solid #f59e0b; color: #78350f; }
+		.bank-alert.is-error { background: rgba(254, 226, 226, 0.94); border: 1px solid #f87171; color: #7f1d1d; }
+
+		/* Companies Header & Filter Tabs */
+		.bank-section-head {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
 			gap: 12px;
-			padding: 10px 14px;
-			border-radius: 10px;
-			background: rgba(11, 26, 22, 0.78);
-			border: 1px solid var(--foe-gold-border);
-			backdrop-filter: blur(8px);
-			-webkit-backdrop-filter: blur(8px);
-			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-			color: #f8f5ec;
+			margin: 0;
+			padding: 10px 15px;
 		}
-		.wc-mode-switch {
-			display: inline-flex;
-			border: 1px solid rgba(228, 190, 91, 0.48);
-			border-radius: 7px;
-			overflow: hidden;
-			background: rgba(7, 17, 14, 0.65);
-			flex-shrink: 0;
+		.bank-section-head h3 {
+			margin: 0;
+			font-family: 'Roboto Slab', serif;
+			font-size: 15px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 8px;
 		}
-		.wc-mode-btn {
-			background: transparent;
-			border: 0;
-			color: #e6dec8;
+		.bank-filter-group {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.bank-filter-btn {
+			padding: 5px 11px;
+			border-radius: 6px;
 			font-size: 11px;
 			font-weight: 700;
-			padding: 6px 10px;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid #cbd5e1;
+			color: #334155;
 			cursor: pointer;
-			white-space: nowrap;
-			transition: background-color 0.15s ease, color 0.15s ease;
 		}
-		.wc-mode-btn.is-active {
-			background: #e4be5b;
-			color: #16241f;
+		.bank-filter-btn.is-active,
+		.bank-filter-btn:hover {
+			background: #fef3c7;
+			border-color: #d97706;
+			color: #78350f;
 		}
-		.wc-hud-meter {
-			flex: 1;
-			min-width: 190px;
-		}
-		.wc-hud-meter-top {
+
+		/* Company Branch Cards */
+		.bank-company-list {
 			display: flex;
-			justify-content: space-between;
+			flex-direction: column;
+			gap: 12px;
+		}
+		.bank-company-card {
+			display: flex;
 			align-items: center;
-			font-size: 11px;
+			justify-content: space-between;
+			gap: 14px;
+			padding: 13px 15px;
+			background: rgba(255, 255, 255, 0.82);
+		}
+		.bank-company-card.is-frozen {
+			background: rgba(235, 244, 252, 0.78);
+			border-color: rgba(100, 116, 139, 0.55);
+		}
+		.bank-comp-left {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			min-width: 0;
+			flex: 1;
+		}
+		.bank-comp-thumb {
+			width: 58px;
+			height: 58px;
+			border-radius: 9px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			flex-shrink: 0;
+		}
+		.bank-company-card.is-frozen .bank-comp-thumb {
+			filter: grayscale(0.55) brightness(0.95);
+			border-color: #94a3b8;
+		}
+		.bank-comp-info { min-width: 0; flex: 1; }
+		.bank-comp-title-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
 			margin-bottom: 4px;
-			color: #efe9d6;
 		}
-		.wc-hud-meter-top b { color: #f7d97e; }
-		.wc-progress-track {
-			height: 8px;
-			border-radius: 999px;
-			background: rgba(255, 255, 255, 0.14);
-			border: 1px solid rgba(228, 190, 91, 0.35);
+		.bank-comp-title-row b {
+			font-family: 'Roboto Slab', serif;
+			font-size: 14.5px;
+			color: #0f172a;
+			white-space: nowrap;
 			overflow: hidden;
+			text-overflow: ellipsis;
 		}
-		.wc-progress-fill {
-			height: 100%;
-			width: 100%;
-			border-radius: 999px;
-			background: linear-gradient(90deg, #16a34a, #84cc16);
-			transition: width 0.25s ease, background 0.25s ease;
+		.bank-status-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 2px 8px;
+			border-radius: 5px;
+			font-size: 10px;
+			font-weight: 800;
+			letter-spacing: 0.4px;
+			text-transform: uppercase;
 		}
-		.wc-progress-fill.is-mid {
-			background: linear-gradient(90deg, #d97706, #eab308);
+		.bank-status-badge.is-active {
+			background: #dcfce7;
+			border: 1px solid #22c55e;
+			color: #166534;
 		}
-		.wc-progress-fill.is-low {
-			background: linear-gradient(90deg, #b91c1c, #ef4444);
+		.bank-status-badge.is-frozen {
+			background: #e0f2fe;
+			border: 1px solid #38bdf8;
+			color: #075985;
 		}
-		.wc-hud-actions {
+		.bank-comp-owner {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 11.5px;
+			color: #334155;
+			margin-bottom: 5px;
+		}
+		.bank-comp-metrics {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex-wrap: wrap;
+			font-size: 11px;
+			color: #334155;
+		}
+		.bank-comp-metrics b { color: #0f172a; }
+		.bank-frozen-reason {
+			margin-top: 4px;
+			font-size: 10.5px;
+			color: #0369a1;
+			font-weight: 600;
+		}
+
+		.bank-comp-actions {
 			display: flex;
 			flex-direction: column;
 			align-items: flex-end;
-			gap: 2px;
-			flex-shrink: 0;
-		}
-		.wc-btn-chop {
-			display: inline-flex;
-			align-items: center;
 			gap: 6px;
+			flex-shrink: 0;
+			min-width: 190px;
+		}
+		.bank-wage-box {
+			text-align: right;
+		}
+		.bank-wage-box span {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+		}
+		.bank-wage-box b {
+			font-size: 14px;
+			color: #15803d;
+		}
+		.bank-btn-apply,
+		.bank-btn-work {
+			width: 100%;
 			padding: 7px 14px;
 			border-radius: 7px;
-			border: 1px solid #f5d477;
-			background: linear-gradient(180deg, #f3c446 0%, #d49419 100%);
-			color: #1f1705;
-			font-family: "Roboto Slab", serif;
 			font-size: 12px;
 			font-weight: 700;
+			border: 1px solid transparent;
 			cursor: pointer;
-			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
-			white-space: nowrap;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			transition: transform 0.14s ease, filter 0.14s ease;
 		}
-		.wc-btn-chop:hover:not(:disabled) { filter: brightness(1.06); }
-		.wc-btn-chop:disabled {
-			opacity: 0.52;
+		.bank-btn-apply {
+			background: linear-gradient(180deg, #f5d36d, #c99722);
+			border-color: #b45309;
+			color: #1f1402;
+		}
+		.bank-btn-work {
+			background: linear-gradient(180deg, #22c55e, #15803d);
+			border-color: #166534;
+			color: #ffffff;
+		}
+		.bank-btn-apply:hover:not(:disabled),
+		.bank-btn-work:hover:not(:disabled) {
+			transform: translateY(-1px);
+			filter: brightness(1.06);
+		}
+		.bank-btn-frozen,
+		.bank-btn-apply:disabled,
+		.bank-btn-work:disabled {
+			width: 100%;
+			padding: 7px 14px;
+			border-radius: 7px;
+			font-size: 11.5px;
+			font-weight: 700;
+			background: #e2e8f0;
+			border: 1px solid #94a3b8;
+			color: #475569;
 			cursor: not-allowed;
-			filter: grayscale(0.45);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
 		}
-		.wc-energy-hint {
-			font-size: 10px;
-			color: #d6ceb6;
-			white-space: nowrap;
+		.bank-resign-link {
+			background: transparent;
+			border: none;
+			color: #b91c1c;
+			font-size: 10.5px;
+			cursor: pointer;
+			padding: 0;
+			text-decoration: underline;
 		}
-		.wc-energy-hint.is-low { color: #fca5a5; font-weight: 700; }
 
-		/* Productivity Calculation Card below hero */
-		.wc-calc-panel {
-			display: grid;
-			grid-template-columns: 1.25fr 1.2fr;
-			gap: 14px;
-			margin-bottom: 16px;
+		/* Empty State with Generated Illustration */
+		.bank-empty-card {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+			padding: 16px 18px;
+			background: rgba(255, 255, 255, 0.80);
+			border-style: dashed;
 		}
-		.wc-calc-card {
-			background: #f8fafc;
+		.bank-empty-img {
+			width: 280px;
+			height: 160px;
+			border-radius: 9px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+			flex-shrink: 0;
+		}
+		.bank-empty-body h4 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 16px;
+			color: #92400e;
+		}
+		.bank-empty-body p {
+			margin: 0 0 12px;
+			font-size: 12.5px;
+			color: #334155;
+			line-height: 1.5;
+		}
+		.bank-empty-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.bank-footnote-bar {
+			padding: 8px 13px;
+			font-size: 11px;
+			color: #334155;
+			margin: 0;
+			line-height: 1.5;
+		}
+		.bank-footnote-bar code {
+			background: #f1f5f9;
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
+		}
+
+		/* Refresh Notice Bar (slim dark strip matching hub) */
+		body.foe-desktop .refresh-notice-bar {
+			width: 1280px;
+			background: #0f1f1c;
+			border-top: 2px solid var(--foe-gold-border);
+			border-bottom: 1px solid #1f3330;
+			padding: 7px 18px;
+			color: #e9e4d3;
+			font-size: 12px;
+			flex-wrap: nowrap;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		body.foe-desktop .refresh-notice-bar b { color: var(--foe-gold); }
+		body.foe-desktop .refresh-notice-bar .btn-default {
+			background: rgba(255, 255, 255, 0.12);
+			color: #f8f5ec;
+			border-color: rgba(228, 190, 91, 0.45);
+		}
+		body.foe-desktop .refresh-notice-bar .btn-default:hover {
+			background: rgba(228, 190, 91, 0.22);
+			border-color: var(--foe-gold);
+		}
+
+		/* Modal styling matching hub */
+		.modal {
+			display: none;
+			position: fixed;
+			top: 0; right: 0; bottom: 0; left: 0;
+			z-index: 1050;
+			overflow-x: hidden;
+			overflow-y: auto;
+			outline: 0;
+		}
+		.modal.fade { opacity: 0; transition: opacity 0.15s linear; }
+		.modal.in { opacity: 1; }
+		.modal-dialog { position: relative; width: 560px; max-width: calc(100% - 32px); margin: 60px auto; }
+		.modal-content {
+			position: relative;
+			background-color: #ffffff;
+			border: 1px solid rgba(15, 23, 42, 0.18);
+			border-radius: 8px;
+			box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+			overflow: hidden;
+		}
+		.modal-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+		.modal-header .close { order: 2; background: transparent; border: none; font-size: 22px; line-height: 1; color: #64748b; cursor: pointer; }
+		.modal-header .modal-title { margin: 0; font-size: 16px; }
+		.modal-body { padding: 16px 18px; }
+		.modal-footer { padding: 12px 18px; text-align: right; }
+		.modal-backdrop {
+			position: fixed;
+			top: 0; right: 0; bottom: 0; left: 0;
+			z-index: 1040;
+			background-color: #000;
+			opacity: 0;
+			transition: opacity 0.15s linear;
+		}
+		.modal-backdrop.in { opacity: 0.5; }
+		.modal-open { overflow: hidden; }
+
+		.ad-wrap {
+			width: 1280px;
+			padding: 0 18px;
+			background: #f4f5f8;
+			text-align: center;
+		}
+
+		body.foe-desktop .footer {
+			width: 1280px;
+			min-width: 1280px;
+			margin-top: 0 !important;
+			padding: 20px 18px;
+		}
+
+		/* Attack Weapons Factory documentation recipe reference */
+		.cf-recipe-card {
+			background: #fafbfc;
 			border: 1px solid #d5dbe3;
 			border-radius: 8px;
-			padding: 13px 16px;
+			padding: 12px 14px;
 		}
-		.wc-calc-card h5 {
+		.cf-recipe-card h4 {
 			margin: 0 0 8px;
-			font-family: "Roboto Slab", serif;
+			font-family: 'Roboto Slab', serif;
 			font-size: 13.5px;
 			color: #0f172a;
 			display: flex;
 			align-items: center;
-			justify-content: space-between;
-			gap: 8px;
+			gap: 7px;
 		}
-		.wc-formula-box {
-			background: #ffffff;
-			border: 1px dashed #cbd5e1;
-			border-radius: 6px;
-			padding: 6px 10px;
-			font-family: monospace;
-			font-size: 11px;
-			color: #1e293b;
-			margin-bottom: 6px;
-			line-height: 1.45;
-		}
-		.wc-calc-grid {
-			display: grid;
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-			gap: 6px;
-			margin-top: 8px;
-		}
-		.wc-metric-chip {
-			background: #ffffff;
-			border: 1px solid #e2e8f0;
-			border-radius: 6px;
-			padding: 6px 6px;
-			text-align: center;
-		}
-		.wc-metric-chip.is-base {
-			background: #fef9e7;
-			border-color: #e4be5b;
-		}
-		.wc-metric-chip span {
-			display: block;
-			font-size: 9.5px;
-			color: #64748b;
-			margin-bottom: 2px;
-			white-space: nowrap;
-		}
-		.wc-metric-chip b {
-			font-size: 12px;
-			color: #0f172a;
-			white-space: nowrap;
-		}
-		.wc-stock-box {
-			border-radius: 6px;
-			background: #ffffff;
-			border: 1px solid #e2e8f0;
-			padding: 8px 10px;
-			margin-bottom: 8px;
+		.cf-recipe-table {
+			width: 100%;
+			border-collapse: collapse;
 			font-size: 11.5px;
 		}
-		.wc-stock-box.is-active {
-			background: #fef9e7;
-			border-color: #e4be5b;
+		.cf-recipe-table th,
+		.cf-recipe-table td {
+			padding: 6px 8px;
+			border-bottom: 1px solid #e2e8f0;
+			text-align: left;
+			vertical-align: top;
+			color: #334155;
 		}
-		.wc-stock-box:last-of-type { margin-bottom: 0; }
-		.wc-stock-head {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding-bottom: 4px;
-			margin-bottom: 4px;
-			border-bottom: 1px dashed #cbd5e1;
+		.cf-recipe-table th {
+			background: #f1f5f9;
+			color: #0f172a;
+			font-weight: 700;
+			font-size: 10.5px;
+			text-transform: uppercase;
+			letter-spacing: 0.25px;
+		}
+		.cf-recipe-table tr.is-primary td {
+			background: #fefce8;
 			color: #0f172a;
 		}
-		.wc-stock-line {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			color: #334155;
-			padding: 1.5px 0;
+		.cf-recipe-table tr:last-child td { border-bottom: none; }
+		.cf-primary-tag {
+			display: inline-block;
+			margin-left: 5px;
+			padding: 1px 6px;
+			font-size: 9.5px;
+			font-weight: 700;
+			border-radius: 4px;
+			background: #dcfce7;
+			border: 1px solid #86efac;
+			color: #166534;
 		}
-		.wc-stock-line b { color: #0f172a; }
-		.wc-stock-line.is-empty b { color: #b91c1c; }
-
-		.ad-wrap { width: 1280px; padding: 0 18px; background: #f4f5f8; text-align: center; }
-		body.foe-desktop .footer { width: 1280px; min-width: 1280px; margin-top: 0 !important; padding: 20px 18px; }
-			.hc-triple-btns { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
-		.hc-triple-btns .wc-btn-chop { padding: 7px 8px; font-size: 10.5px; white-space: nowrap; }
-		.hc-btn-apt { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%) !important; border-color: #38bdf8 !important; color: #f8fafc !important; }
-		.hc-btn-mansion { background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%) !important; border-color: #a78bfa !important; color: #f8fafc !important; }
-		.hc-btn-apt:hover:not(:disabled), .hc-btn-mansion:hover:not(:disabled) { filter: brightness(1.06); }
-		.hc-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-		@media (max-width: 1000px) { .hc-preview-grid { grid-template-columns: 1fr; } }
-		.hc-preview-grid .wc-stock-box { margin-bottom: 0; padding: 7px 8px; font-size: 11px; }
-		.ph-select { background: rgba(7, 17, 14, 0.78); color: #f8f5ec; border: 1px solid rgba(228, 190, 91, 0.55); border-radius: 7px; padding: 6px 8px; font-size: 11px; font-weight: 700; outline: none; max-width: 152px; }
-		.ph-preview-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-		.ph-preview-grid .wc-stock-box { margin-bottom: 0; padding: 7px 8px; font-size: 11px; }
-		.ph-preview-grid .wc-stock-box.ph-span-2 { grid-column: span 2; }
+			/* Hide internal architecture/debug strip from player view */
+		body.foe-desktop .refresh-notice-bar { display: none !important; }
+		.bank-footnote-bar { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 14px; font-size: 11.5px; color: #334155; }
 	</style>
+	<!-- build 2026-12-29-std-engineering-1 -->
 </head>
 
 <body class="foe-desktop">
@@ -579,61 +1033,13 @@
 <div class="page">
 <div class="contents">
 
-	<!-- HERO BANNER FROM assets/attack-weapons-factory-bg.webp -->
+	<!-- FULL 1280px ATTACK WEAPONS FACTORY HERO IMAGE (UNCOVERED, NO CONTENT PANEL ON TOP) -->
 	<div class="foe-hero">
-		<div class="zoom-map-stage" aria-label="Kawasan Attack Weapons Factory (Engineering)">
-			<div class="zoom-map-scrim"></div>
-			<div id="dash-map-tint" class="dash-map-tint"></div>
-			<div id="dash-map-fog" class="dash-map-fog"></div>
-			<div id="dash-map-particles" class="dash-map-particles" aria-hidden="true"></div>
-
-			<div id="dash-weather-badge" class="dash-weather-badge">
-				<i id="dash-weather-icon" class="fa-solid fa-sun"></i>
-				<span id="dash-weather-text">Memuat cuaca...</span>
-			</div>
-
-			<!-- Bottom Floating Caption + Attack Weapons Factory Control Bar -->
-			<div class="wc-hud-bottom">
-				<div class="zoom-hero-caption">
-					<div class="cap-icon"><i class="fa-solid fa-gun"></i></div>
-					<div>
-						<h1>Attack Weapons</h1>
-						<div class="cap-sub">Engineering &bull; 2 Grup Senjata (Steel &amp; Wood)</div>
-					</div>
-				</div>
-
-				<div class="wc-control-bar" style="max-width:740px;">
-					<div class="wc-mode-switch" role="group" aria-label="Pilih lokasi Attack Weapons Factory">
-						<button type="button" class="wc-mode-btn is-active" id="awf-mode-capital" data-awf-mode="capital">Capital</button>
-						<button type="button" class="wc-mode-btn" id="awf-mode-region" data-awf-mode="region">Bandung</button>
-					</div>
-
-					<div class="wc-hud-meter">
-						<div class="wc-hud-meter-top">
-							<span>Steel: <b id="awf-hud-steel">-</b> &bull; Wood: <b id="awf-hud-wood">-</b></span>
-							<span id="awf-hud-status">Memuat stok...</span>
-						</div>
-						<div class="wc-progress-track">
-							<div id="awf-hud-progress" class="wc-progress-fill" style="width: 0%;"></div>
-						</div>
-					</div>
-
-					<div class="wc-hud-actions">
-						<div class="hc-triple-btns">
-							<select id="awf-product-select" class="ph-select" aria-label="Pilih grup produk Attack Weapons Factory">
-								<option value="std">Standard Weapons</option>
-								<option value="heavy">Heavy Weapons</option>
-							</select>
-							<button type="button" id="awf-btn-work" class="wc-btn-chop" disabled>
-								<i class="fa-solid fa-gun"></i> Kerja
-							</button>
-						</div>
-						<span id="awf-energy-hint" class="wc-energy-hint">Min. Energy 40%</span>
-					</div>
-				</div>
+		<div class="work-map-card">
+			<div class="work-map-stage">
+				<img class="work-map-img" src="/assets/attack-weapons-factory-bg.webp" alt="Kawasan Attack Weapons Factory Glory Verse">
 			</div>
 		</div>
-
 		<!-- FLOATING HUD TOPBAR & MENU -->
 		<div class="foe-hud-top">
 			<div class="game-head">
@@ -641,6 +1047,7 @@
 					<div class="brand">
 						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
 					</div>
+
 					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
 						<div style="text-align: right;">
 							<span class="label label-light" title="Waktu Resmi Server (London / GMT)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
@@ -648,15 +1055,18 @@
 								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
 							</div>
 						</div>
+
 						<div style="min-width: 200px;">
 							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
 								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
 							</form>
 						</div>
+
 						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
 							<span class="label label-success" id="player-income-badge">Income (0)</span>
 							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
 							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+
 							<div id="header-auth-container" style="display: inline-block;">
 								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
 							</div>
@@ -726,47 +1136,55 @@
 			</div>
 
 			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
-				<span><b>Energy:</b></span><span id="stat-energy-val" style="font-weight: 700;">...</span>
+				<span><b>Energy:</b></span>
+				<span id="stat-energy-val" style="font-weight: 700;">...</span>
 			</div>
 			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
 
 			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
-				<span><b>Health:</b></span><span id="stat-health-val" style="font-weight: 700;">100%</span>
+				<span><b>Health:</b></span>
+				<span id="stat-health-val" style="font-weight: 700;">100%</span>
 			</div>
 			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
 
 			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
-				<span><b>XP Level:</b></span><span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+				<span><b>XP Level:</b></span>
+				<span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
 			</div>
 			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
 
 			<div class="text-center" style="margin: 6px 0;">
-				<span class="label label-light" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
+				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
 			</div>
 
 			<div class="well well-sm">
 				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
-					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span><b><span id="stat-svct">0.00</span></b>
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
+					<b><span id="stat-svct">0.00</span></b>
 				</div>
 				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
-					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span><b><span id="stat-euro">0.00</span></b>
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span>
+					<b><span id="stat-euro">0.00</span></b>
 				</div>
 				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
-					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span><b><span id="stat-gold">...</span></b>
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
+					<b><span id="stat-gold">...</span></b>
 				</div>
 				<div style="display: flex; justify-content: space-between;">
-					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span><b><span id="stat-currency">0.00</span></b>
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span>
+					<b><span id="stat-currency">0.00</span></b>
 				</div>
 			</div>
 
 			<ul class="list-group">
 				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Dashboard</a></li>
 				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
-				<li class="list-group-item"><a href="/work-gathering.html"><i class="fa-solid fa-cubes-stacked" style="margin-right: 6px;"></i> Gathering</a></li>
+				<li class="list-group-item"><a href="/work-gathering.html"><i class="fa-solid fa-wheat-awn" style="margin-right: 6px;"></i> Gathering</a></li>
 				<li class="list-group-item"><a href="/work-hand-working.html"><i class="fa-solid fa-hands" style="margin-right: 6px;"></i> Hand Working</a></li>
 				<li class="list-group-item"><a href="/work-extraction.html"><i class="fa-solid fa-gem" style="margin-right: 6px;"></i> Extraction</a></li>
 				<li class="list-group-item"><a href="/work-guest-service.html"><i class="fa-solid fa-bell-concierge" style="margin-right: 6px;"></i> Guest Service</a></li>
 				<li class="list-group-item active"><a href="/work-engineering.html"><i class="fa-solid fa-gears" style="margin-right: 6px;"></i> Engineering</a></li>
+				<li class="list-group-item"><a href="/work-writing-aesthetic.html"><i class="fa-solid fa-feather-pointed" style="margin-right: 6px;"></i> Writing &amp; Aesthetic</a></li>
 				<li class="list-group-item"><a href="/my_companies.html"><i class="fa-solid fa-building" style="margin-right: 6px;"></i> Perusahaan Saya</a></li>
 				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-boxes-stacked" style="margin-right: 6px;"></i> Inventaris Barang</a></li>
 			</ul>
@@ -780,13 +1198,11 @@
 		</div>
 	</div>
 
-	
-
 	<!-- REFRESH NOTICE BAR -->
-	<div class="refresh-notice-bar">
+	<div class="refresh-notice-bar" style="display:none !important;" aria-hidden="true">
 		<div>
 			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
-			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Data stabil &amp; tidak berkedip.</span>
+			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Attack Weapons Factory lewat <code>js/supabase-attack-weapons-factory.js</code>.</span>
 		</div>
 		<div>
 			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
@@ -798,158 +1214,203 @@
 		</div>
 	</div>
 
-	<!-- BELOW HERO: BREADCRUMB, RECIPE & ATTACK WEAPONS FACTORY PRODUCTION TABLE -->
+	<!-- BELOW IMAGE: ALL BANK CONTENT ON STANDARD LIGHT PANEL -->
 	<div class="work-below-sections">
 		<div class="main">
-			<nav class="gv-breadcrumb" aria-label="Breadcrumb">
-				<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
-				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
-				<a href="/workplaces.html">Work</a>
-				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
-				<a href="/work-engineering.html">Engineering</a>
-				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
-				<span class="current">Attack Weapons Factory</span>
-			</nav>
+			<div class="bank-stage-content">
+			<div class="bank-glass-panel">
+				<!-- Breadcrumb -->
+				<nav class="bank-breadcrumb" aria-label="Breadcrumb">
+					<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<a href="/workplaces.html">Work</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<a href="/work-engineering.html">Engineering</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<span class="current"><i class="fa-solid fa-crosshairs"></i> Attack Weapons Factory</span>
+				</nav>
 
-			<div class="sub-header-bar">
-				<div class="sub-title-group">
-					<h2>
-						<i class="fa-solid fa-gun" style="color: var(--accent);"></i>
-						Attack Weapons Factory
-						<span class="resource-badge"><i class="fa-solid fa-repeat"></i> 2 Grup Senjata (Steel &amp; Wood)</span>
-					</h2>
-					<div class="small" style="color: #64748b;">
-						Stok <b>Steel</b> &amp; <b>Wood</b>, inventaris 2 grup senjata serang, kuota licence, dan saldo company dibaca langsung dari <b>Supabase Postgres</b> (pola Plastics Factory / <code>production_shift</code>). Login tetap Firebase Google Auth.
-					</div>
-				</div>
-				<div style="white-space: nowrap;">
-					<span id="jobs-count-badge" class="label label-info" style="font-size: 12px; padding: 5px 10px;">Memuat lowongan...</span>
-				</div>
-			</div>
-
-			<div style="text-align:right; font-size:10px; color:#94a3b8; margin-bottom:4px;">build 2026-12-27-supabase-30</div>
-			<div id="awf-tx-alert" style="display:none; margin-bottom:12px; padding:10px 14px; border-radius:7px; font-size:12.5px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a;"></div>
-
-			<!-- Productivity & Attack Weapons Factory Panel -->
-			<div class="wc-calc-panel" id="awf-calc-panel">
-				<div class="wc-calc-card">
-					<h5>
-						<span><i class="fa-solid fa-calculator" style="color: var(--accent); margin-right: 6px;"></i> Produktivitas Pemain &amp; Resep Attack Weapons</span>
-						<span class="label label-success" id="awf-calc-prod-badge" style="font-size: 11.5px;">PROD: -</span>
-					</h5>
-					<div class="wc-formula-box">
-						PROD = (Energy &times; 0.45) + (EconomicScore &times; 0.30) + (Skill &times; 0.25) + BonusNegara + BonusOrg<br>
-						<b>Standard Weapons:</b> <span id="awf-formula-std">1.0 Steel + 0.3 Wood &rarr; 1 unit</span> (&le; 2)<br>
-						<b>Heavy Weapons:</b> <span id="awf-formula-heavy">2.0 Steel + 0.6 Wood &rarr; 1 unit</span> (&le; 2)
-					</div>
-					<div class="wc-calc-grid">
-						<div class="wc-metric-chip"><span>Energy</span><b id="awf-m-energy">...</b></div>
-						<div class="wc-metric-chip"><span>Economic</span><b id="awf-m-eco">...</b></div>
-						<div class="wc-metric-chip"><span>Skill</span><b id="awf-m-skill">...</b></div>
-						<div class="wc-metric-chip"><span>Bonus Negara</span><b id="awf-m-bcountry">0%</b></div>
-						<div class="wc-metric-chip"><span>Bonus Org</span><b id="awf-m-borg">0%</b></div>
-						<div class="wc-metric-chip is-base"><span>Upah</span><b>1.5 &times; 4j</b></div>
-					</div>
-					<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; font-size:11.5px; color:#334155;">
-						<span><i class="fa-solid fa-layer-group" style="color:#475569; margin-right:4px;"></i> Stok Steel: <b id="awf-comp-steel">-</b></span>
-						<span><i class="fa-solid fa-tree" style="color:#92400e; margin-right:4px;"></i> Stok Wood: <b id="awf-comp-wood">-</b></span>
-						<span><i class="fa-solid fa-gun" style="color:#166534; margin-right:4px;"></i> Std: <b id="awf-comp-std">-</b></span>
-						<span><i class="fa-solid fa-crosshairs" style="color:#991b1b; margin-right:4px;"></i> Heavy: <b id="awf-comp-heavy">-</b></span>
-						<span><i class="fa-solid fa-coins" style="color:#ca8a04; margin-right:4px;"></i> Saldo <span id="awf-comp-name">Company</span>: <b id="awf-comp-bal">-</b> Gold</span>
-						<span><i class="fa-regular fa-clock" style="color:#2563eb; margin-right:4px;"></i> Shift UTC: <b id="awf-utc-shifts">-</b></span>
-					</div>
-					<div class="small" style="color: #64748b; margin-top: 7px; line-height: 1.5;">
-						<b>Referensi <code>documentation.html</code>:</b> Attack Weapons Factory (Engineering) &mdash; <i>Uses Steel (Storage 100) from the Foundry company and Wood (Storage 200) from the Wood Cutter company. Produces Attack Weapons to fight in attack wars: (1) Small Knife, Flash Grenade, Beretta Pistol, Sight Riffle, Rapid-Fire MG, Bazuka (Storage 25) (Steel 1.0, Wood 0.3) (Electricity 1.2, Water 0.3) (1.5 work hours, license for 200 uses). (2) Hunting Knife, Exploding Grenade, Desert Eagle, Lazer Sight Riffle, Heavy MG, RPG (Storage 25) (Steel 2.0, Wood 0.6) (Electricity 2.5, Water 0.6) (2.9 work hours, license for 60 uses).</i><br>
-						<span style="color:#92400e;">Electricity &amp; Water hanya referensi (belum dipotong RPC <code>production_shift</code>). Semua rasio Steel &amp; Wood &le; 2 (tidak dikecilkan).</span>
-					</div>
-				</div>
-
-				<div class="wc-calc-card">
-					<h5>
-						<span><i class="fa-solid fa-warehouse" style="color: #3f6212; margin-right: 6px;"></i> Pratinjau Produksi Shift Ini</span>
-						<span class="small" style="color: #64748b; font-weight: 500;" id="awf-calc-mode-label">Jakarta (Capital)</span>
-					</h5>
-
-					<div class="ph-preview-grid">
-						<div class="wc-stock-box" id="awf-box-std">
-							<div class="wc-stock-head">
-								<b><i class="fa-solid fa-gun" style="color:#166534; margin-right:4px;"></i> Standard Weapons</b>
-								<b id="awf-prev-std-yield">-</b>
-							</div>
-							<div class="wc-stock-line" id="awf-prev-std-steel-row"><span>Steel dipakai / sisa</span><b id="awf-prev-std-steel">-</b></div>
-							<div class="wc-stock-line" id="awf-prev-std-wood-row"><span>Wood dipakai / sisa</span><b id="awf-prev-std-wood">-</b></div>
-							<div class="wc-stock-line"><span>Sisa kuota licence</span><b id="awf-prev-std-quota">-</b></div>
-							<div class="wc-stock-line"><span>Perkiraan upah</span><b id="awf-prev-std-wage">-</b></div>
+				<!-- Title, Region Ruling Country & Skill Card -->
+				<div class="bank-header-row">
+					<div class="bank-title-block">
+						<h1 id="bank-page-title"><i class="fa-solid fa-crosshairs" style="color:#b91c1c;"></i> Attack Weapons Factory - <span id="bank-region-title">Jakarta</span></h1>
+						<div class="bank-ruling-line">
+							<span>Negara Penguasa Region:</span>
+							<img id="bank-ruling-flag" class="bank-flag" src="https://flagcdn.com/w40/id.png" alt="Bendera Penguasa">
+							<b id="bank-ruling-country">Indonesia</b>
+							<span style="color:#94a3b8;">&bull;</span>
+							<span>Kewarganegaraan Anda:</span>
+							<img id="bank-citizen-flag" class="bank-flag" src="https://flagcdn.com/w40/id.png" alt="Bendera Pemain">
+							<b id="bank-citizen-name">Indonesia</b>
 						</div>
-
-						<div class="wc-stock-box" id="awf-box-heavy">
-							<div class="wc-stock-head">
-								<b><i class="fa-solid fa-crosshairs" style="color:#991b1b; margin-right:4px;"></i> Heavy Weapons</b>
-								<b id="awf-prev-heavy-yield">-</b>
-							</div>
-							<div class="wc-stock-line" id="awf-prev-heavy-steel-row"><span>Steel dipakai / sisa</span><b id="awf-prev-heavy-steel">-</b></div>
-							<div class="wc-stock-line" id="awf-prev-heavy-wood-row"><span>Wood dipakai / sisa</span><b id="awf-prev-heavy-wood">-</b></div>
-							<div class="wc-stock-line"><span>Sisa kuota licence</span><b id="awf-prev-heavy-quota">-</b></div>
-							<div class="wc-stock-line"><span>Perkiraan upah</span><b id="awf-prev-heavy-wage">-</b></div>
+						<div class="bank-rule-badges">
+							<span class="bank-pill"><i class="fa-regular fa-clock"></i> Durasi Shift: 4 Jam</span>
+							<span class="bank-pill"><i class="fa-solid fa-repeat"></i> Maks. 2x / Hari UTC</span>
+							<span class="bank-pill is-energy"><i class="fa-solid fa-bolt"></i> Energi: -20% / Shift (Min. 40%)</span>
+							<span class="bank-pill is-shift" id="bank-shift-badge"><i class="fa-solid fa-user-clock"></i> Shift Hari Ini: Login</span>
 						</div>
-
-						<div class="wc-stock-box ph-span-2">
-							<div class="wc-stock-head">
-								<b>Ringkasan Akun &amp; Company</b>
-								<b id="awf-prev-energy-after">Energy sesudah: -</b>
-							</div>
-							<div class="wc-stock-line"><span>Inventaris Standard / Heavy</span><b id="awf-prev-inv">-</b></div>
-							<div class="wc-stock-line"><span>Saldo Company</span><b id="awf-prev-bal">-</b></div>
+					</div>
+					<div class="bank-skill-card">
+						<div class="bank-skill-top">
+							<span><i class="fa-solid fa-gears"></i> Skill Engineering</span>
+							<a href="#modal_productivity" data-toggle="modal" style="color:#1d4ed8; font-size:11px; text-decoration:none;"><i class="fa-solid fa-circle-question"></i> Rumus</a>
+						</div>
+						<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; color:#334155;">
+							<span>Kemajuan Keahlian</span>
+							<b id="skill-val-eng" style="color:#0f172a;">0 / 100</b>
+						</div>
+						<div class="bank-skill-bar-track">
+							<div id="skill-bar-eng" class="bank-skill-bar-fill"></div>
+						</div>
+						<div class="bank-prod-line">
+							<span>Perkiraan Produktivitas</span>
+							<span id="user-calculated-prod" class="bank-prod-score">-</span>
 						</div>
 					</div>
 				</div>
-			</div>
 
-			<div class="table-responsive">
-				<table class="table table-hover" style="background: #ffffff; border: 1px solid var(--border); border-radius: 6px; width: 100%; font-size: 12.5px;">
-					<thead>
-						<tr style="background: #fafbfc;">
-							<th>Perusahaan / Grup Senjata / Lokasi</th>
-							<th class="text-center" width="150">Stok Steel &amp; Wood</th>
-							<th class="text-center" width="120">Perkiraan Hasil</th>
-							<th class="text-center" width="96">Upah / Jam</th>
-							<th class="text-center" width="115">Perkiraan Upah</th>
-							<th class="text-center" width="76">Durasi</th>
-							<th class="text-center" width="155">Aksi Kerja</th>
+				<!-- Alert Banner -->
+				<div id="bank-alert" class="bank-alert" role="status"></div>
+
+				<!-- Output Showcase + 4 KPIs -->
+				<div class="bank-output-grid">
+					<div class="bank-subcard">
+						<div class="bank-output-hero">
+							<img id="eng-output-img" class="bank-receipt-img" src="" alt="Attack Weapons">
+							<div class="bank-output-meta">
+								<h2>Output Utama: Attack Weapons (Storage 25)</h2>
+								<p>Memproduksi senjata serangan perang dari <b>Steel</b> (Foundry) dan <b>Wood</b> (Wood Cutter): <b>Standard</b> (6 jenis) &amp; <b>Heavy Weapons</b> (6 jenis).</p>
+							</div>
+						</div>
+						<div class="bank-mat-row">
+							<div class="bank-mat-chip">
+								<img id="icon-mat-in1" src="" alt="Steel & Wood">
+								<div><b>Steel & Wood</b><small id="eng-in1-ratio">1.0/0.3 | 2.0/0.6</small></div>
+							</div>
+							<div class="bank-mat-chip is-ref">
+								<span class="bank-mat-icon-pair">
+									<img id="icon-mat-elec" src="" alt="Electricity">
+									<img id="icon-mat-water" src="" alt="Water">
+								</span>
+								<div><b>Listrik &amp; Air</b><small>1.2/0.3 | 2.5/0.6</small></div>
+							</div>
+							<div class="bank-mat-chip is-ref">
+								<img id="icon-mat-hours" src="" alt="Jam Kerja">
+								<div><b>Jam Kerja / Lisensi</b><small>1.5 / 2.9 jam</small></div>
+							</div>
+							<div class="bank-mat-chip is-ref">
+								<img id="icon-mat-lic" src="" alt="Output">
+								<div><b>Output</b><small>Storage 25</small></div>
+							</div>
+						</div>
+					</div>
+					<div class="bank-subcard">
+						<div class="bank-kpi-grid">
+							<div class="bank-kpi-box">
+								<img id="kpi-img-in1" src="" alt="Stok Bahan">
+								<div><span id="kpi-in1-label">Stok Steel & Wood</span><b id="eng-kpi-in1">-</b></div>
+							</div>
+							<div class="bank-kpi-box">
+								<img id="kpi-img-out" src="" alt="Inventaris Output">
+								<div><span id="kpi-out-label">Inventaris Output</span><b id="eng-kpi-out">-</b></div>
+							</div>
+							<div class="bank-kpi-box">
+								<img id="kpi-img-lic" src="" alt="Kuota Lisensi">
+								<div><span>Kuota Lisensi</span><b id="eng-kpi-lic">-</b></div>
+							</div>
+							<div class="bank-kpi-box">
+								<img id="kpi-img-gold" src="" alt="Saldo Perusahaan">
+								<div><span>Saldo Perusahaan</span><b id="eng-kpi-gold">-</b></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Recipe Table from documentation.html -->
+				<div class="cf-recipe-card">
+					<h4><i class="fa-solid fa-table-list" style="color:#b45309;"></i> Resep Produksi Attack Weapons Factory (<code>documentation.html</code>)</h4>
+					<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;" id="sub-prod-switcher"><button type="button" class="bank-filter-btn is-active" data-prod="std">Standard Weapons</button><button type="button" class="bank-filter-btn " data-prod="heavy">Heavy Weapons</button></div>
+					<table class="cf-recipe-table">
+						<thead>
+							<tr>
+								<th>Produk Output</th>
+								<th>Storage</th>
+								<th>Bahan Masukan</th>
+								<th>Listrik &amp; Air (Ref)</th>
+								<th>Jam Kerja / Lisensi</th>
+							</tr>
+						</thead>
+						<tbody>
+						<tr class="is-primary">
+							<td><b>Standard Weapons (Small Knife, Flash Grenade, Beretta Pistol, Sight Riffle, Rapid-Fire MG, Bazuka)</b></td>
+							<td>25</td>
+							<td>Steel 1.0, Wood 0.3</td>
+							<td>Electricity 1.2, Water 0.3</td>
+							<td>1.5 jam / 200 uses</td>
 						</tr>
-					</thead>
-					<tbody id="subfield-jobs-body">
-						<tr>
-							<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
-								<i class="fa-solid fa-gun" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
-								Memuat lowongan produksi <b>Attack Weapons Factory</b> dari Supabase...
-							</td>
+						<tr class="">
+							<td><b>Heavy Weapons (Hunting Knife, Exploding Grenade, Desert Eagle, Lazer Sight Riffle, Heavy MG, RPG)</b></td>
+							<td>25</td>
+							<td>Steel 2.0, Wood 0.6</td>
+							<td>Electricity 2.5, Water 0.6</td>
+							<td>2.9 jam / 60 uses</td>
 						</tr>
-					</tbody>
-				</table>
-			</div>
+						</tbody>
+					</table>
+				</div>
 
-			<div class="sub-actions-bar">
-				<a href="/work-engineering.html" class="btn btn-default btn-sm">
-					<i class="fa-solid fa-arrow-left"></i> Kembali ke Engineering
-				</a>
-				<a href="/workplaces.html" class="btn btn-warning-bvl btn-sm">
-					<i class="fa-solid fa-briefcase"></i> Lihat Semua Lowongan
-				</a>
+				<!-- Company List in Current Region -->
+				<div class="bank-section-head">
+					<h3>
+						<i class="fa-solid fa-building" style="color:#b45309;"></i>
+						Daftar Perusahaan Attack Weapons Factory di <span id="bank-list-region">Jakarta</span>
+						<span id="bank-branch-count" class="bank-pill" style="font-size:10.5px; padding:2px 8px;">0 Cabang</span>
+					</h3>
+					<div class="bank-filter-group">
+						<button type="button" class="bank-filter-btn is-active" data-filter="all">Semua</button>
+						<button type="button" class="bank-filter-btn" data-filter="active">Aktif</button>
+						<button type="button" class="bank-filter-btn" data-filter="frozen">Beku</button>
+						<a href="/work-engineering.html" class="bank-filter-btn" style="text-decoration:none;"><i class="fa-solid fa-arrow-left"></i> Peta</a>
+					</div>
+				</div>
+
+				<div id="bank-company-list" class="bank-company-list"></div>
+
+				<p class="bank-footnote-bar">
+					<i class="fa-solid fa-shield-halved" style="color:#b45309; margin-right:4px;"></i>
+					<b>Catatan:</b> Attack Weapons Factory menggunakan Steel (Storage 100) dari Foundry dan Wood (Storage 200) dari Wood Cutter. Daftar cabang difilter ketat berdasarkan region lokasi pemain saat ini; cabang asing di region yang sama tampil berstatus <b>BEKU</b>. Transaksi shift menggunakan Edge Function Supabase <code>smooth-service</code> &amp; RPC <code>production_shift</code> tanpa modifikasi.
+				</p>
+			</div>
+		</div>
+	</div><!-- end .foe-hero -->
+	</div>
+</div><!-- end .contents -->
+
+<!-- MODAL RUMUS PRODUKTIVITAS -->
+<div id="modal_productivity" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+				<h4 class="modal-title"><i class="fa-solid fa-calculator"></i> Rumus Produktivitas Attack Weapons Factory (Engineering)</h4>
+			</div>
+			<div class="modal-body" style="font-size:13px; color:#1e293b; line-height:1.55;">
+				<p>Sesuai dokumentasi Glory Verse:</p>
+				<pre style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; font-size:12px;">Produktivitas = (Energy × 0.45) + (Economic Score × 0.30) + (Skill × 0.25) + Bonus Negara + Bonus Organisasi</pre>
+				<ul style="margin:8px 0 0; padding-left:18px;">
+					<li>Durasi Shift: <b>4 Jam</b>, maksimal <b>2x / Hari UTC</b>.</li>
+					<li>Konsumsi Energi: <b>-20% / Shift</b> (minimal 40% energi untuk bekerja).</li>
+					<li>Cabang hanya <b>AKTIF</b> jika kewarganegaraan pemilik sama dengan negara penguasa region; cabang di region lain tidak ditampilkan.</li>
+				</ul>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
 			</div>
 		</div>
 	</div>
-
-</div><!-- end .contents -->
-
-<!-- AD CONTAINER -->
-<div class="ad-wrap">
-	<script async="async" data-cfasync="false" src="https://bauval.org/21/155237578e6f84c2a6d93ea22b88ea6d"></script>
-	<div id="container-155237578e6f84c2a6d93ea22b88ea6d"></div>
 </div>
 
-<!-- FOOTER -->
-<div class="footer">
+		<div class="footer">
 	<div class="container">
 		<div class="row">
 			<div class="col-sm-12">
@@ -966,118 +1427,61 @@
 </div><!-- end .viewport -->
 
 <script>
-var _lastMapEnvKey = "";
-function updateMapEnvironment(now) {
-	var tintEl = document.getElementById("dash-map-tint");
-	var fogEl = document.getElementById("dash-map-fog");
-	var particlesEl = document.getElementById("dash-map-particles");
-	var badgeText = document.getElementById("dash-weather-text");
-	var badgeIcon = document.getElementById("dash-weather-icon");
-	if (!tintEl || !badgeText || !badgeIcon) return;
-
-	var y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate(), h = now.getUTCHours();
-	var envKey = y + "-" + m + "-" + d + "-" + h;
-	if (envKey === _lastMapEnvKey) return;
-	_lastMapEnvKey = envKey;
-
-	var isNight = (h >= 19 || h < 5);
-	var isTwilight = (h >= 5 && h < 7) || (h >= 17 && h < 19);
-	if (isNight) tintEl.style.backgroundColor = "rgba(11, 25, 60, 0.44)";
-	else if (isTwilight) tintEl.style.backgroundColor = "rgba(234, 138, 60, 0.24)";
-	else tintEl.style.backgroundColor = "transparent";
-
-	var season = "autumn", seasonLabel = "Musim Gugur";
-	if (m === 11 || m === 0 || m === 1) { season = "winter"; seasonLabel = "Musim Dingin"; }
-	else if (m >= 2 && m <= 4) { season = "spring"; seasonLabel = "Musim Semi"; }
-	else if (m >= 5 && m <= 7) { season = "summer"; seasonLabel = "Musim Panas"; }
-
-	var seed = ((y * 10000 + (m + 1) * 100 + d) * 31 + h) >>> 0;
-	var roll = ((Math.imul(seed, 2654435761) >>> 0) % 100);
-	var weather = "cerah";
-	if (season === "winter") { if (roll < 35) weather = "salju ringan"; else if (roll < 55) weather = "kabut"; else if (roll < 70) weather = "hujan"; }
-	else if (season === "spring") { if (roll < 30) weather = "hujan"; else if (roll < 45) weather = "kabut"; }
-	else if (season === "summer") { if (roll < 15) weather = "hujan"; else if (roll < 25) weather = "kabut"; }
-	else { if (roll < 30) weather = "hujan"; else if (roll < 55) weather = "kabut"; }
-
-	var iconClass = isNight ? "fa-solid fa-moon" : "fa-solid fa-sun";
-	if (weather === "hujan") iconClass = "fa-solid fa-cloud-rain";
-	else if (weather === "salju ringan") iconClass = "fa-regular fa-snowflake";
-	else if (weather === "kabut") iconClass = "fa-solid fa-smog";
-
-	badgeIcon.className = iconClass;
-	badgeText.textContent = seasonLabel + " • " + weather;
-	if (fogEl) fogEl.classList.toggle("is-foggy", weather === "kabut");
-
-	if (particlesEl) {
-		particlesEl.innerHTML = "";
-		if (weather === "hujan" || weather === "salju ringan") {
-			var count = weather === "hujan" ? 28 : 22;
-			var frag = document.createDocumentFragment();
-			for (var i = 0; i < count; i++) {
-				var sp = document.createElement("span");
-				sp.className = weather === "hujan" ? "dash-rain-drop" : "dash-snow-flake";
-				var leftPct = ((i * 37 + (roll % 17)) % 100);
-				var dur = weather === "hujan" ? (0.65 + (i % 5) * 0.14) : (3.6 + (i % 6) * 0.7);
-				var delay = -((i * 0.27) % dur);
-				sp.style.left = leftPct + "%";
-				sp.style.animationDuration = dur.toFixed(2) + "s";
-				sp.style.animationDelay = delay.toFixed(2) + "s";
-				frag.appendChild(sp);
-			}
-			particlesEl.appendChild(frag);
-		}
-	}
-}
-
 function updateLondonClock() {
 	var now = new Date();
-	var clockEl = document.getElementById("server_time");
+	var clockEl = document.getElementById('server_time');
 	try {
-		var londonFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+		var londonFormatter = new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Europe/London',
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit',
+			hour12: false
+		});
 		if (clockEl) clockEl.textContent = londonFormatter.format(now);
 	} catch (e) {
-		var pad = function(n) { return n < 10 ? "0" + n : n; };
-		if (clockEl) clockEl.textContent = pad(now.getUTCHours()) + ":" + pad(now.getUTCMinutes()) + ":" + pad(now.getUTCSeconds());
+		var pad = function(n) { return n < 10 ? '0' + n : n; };
+		if (clockEl) clockEl.textContent = pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds());
 	}
-	updateMapEnvironment(now);
 }
 setInterval(updateLondonClock, 1000);
 updateLondonClock();
 
-document.getElementById("btn-manual-refresh").addEventListener("click", function() { window.location.reload(); });
+document.getElementById('btn-manual-refresh').addEventListener('click', function() {
+	window.location.reload();
+});
 
+// Tap/click toggle for floating topnav dropdowns (closed by default)
 (function setupTopnavTapToggle() {
-	var navItems = document.querySelectorAll(".foe-hud-top .topnav-nav > li");
+	var navItems = document.querySelectorAll('.foe-hud-top .topnav-nav > li');
 	for (var i = 0; i < navItems.length; i++) {
 		(function(li) {
-			var trigger = li.querySelector(":scope > a");
-			var menu = li.querySelector(":scope > .dropdown-menu");
+			var trigger = li.querySelector(':scope > a');
+			var menu = li.querySelector(':scope > .dropdown-menu');
 			if (!trigger || !menu) return;
-			trigger.addEventListener("click", function(e) {
-				if (!trigger.getAttribute("href")) {
-					e.preventDefault(); e.stopPropagation();
-					var wasOpen = li.classList.contains("is-open");
-					for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove("is-open");
-					if (!wasOpen) li.classList.add("is-open");
+			trigger.addEventListener('click', function(e) {
+				if (!trigger.getAttribute('href')) {
+					e.preventDefault();
+					e.stopPropagation();
+					var wasOpen = li.classList.contains('is-open');
+					for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove('is-open');
+					if (!wasOpen) li.classList.add('is-open');
 				}
 			});
 		})(navItems[i]);
 	}
-	document.addEventListener("click", function() {
-		for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove("is-open");
+	document.addEventListener('click', function() {
+		for (var j = 0; j < navItems.length; j++) navItems[j].classList.remove('is-open');
 	});
 })();
 </script>
 
+<!-- FIREBASE AUTH + SUPABASE ATTACK WEAPONS FACTORY ENGINE -->
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, getDocs, limit } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-import {
-	PRODUCTION_CONSTANTS,
-	round2,
-	fmtId
-} from "/js/production-engine.js?v=2026-12-27-supabase-30";
 import {
 	syncSidebarPlayerState,
 	renderSidebarPlayerState,
@@ -1091,6 +1495,16 @@ import {
 	executeSupabaseAttackWeaponsProductionShift
 } from "/js/supabase-attack-weapons-factory.js?v=2026-12-27-supabase-30";
 
+const PAGE_MODE = "multi";
+const SUBFIELD_NAME = "Attack Weapons Factory";
+const SUBFIELD_ICON = "fa-crosshairs";
+const SQL_FILE = "supabase/attack-weapons-factory.sql";
+const IN1_KEY = "steel";
+const OUT_KEY = "attack_weapons_std";
+const OUT_LABEL = "Attack Weapons";
+const MULTI_PRODUCTS = [{"key":"std","label":"Standard Weapons","invKey":"attack_weapons_std","in1Key":"steel","storage":25},{"key":"heavy","label":"Heavy Weapons","invKey":"attack_weapons_heavy","in1Key":"steel","storage":25}];
+const MATCH_TERMS = ["attack weapons","attack_weapons","weapon factory","bazuka","rpg"];
+
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
 	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
@@ -1098,81 +1512,437 @@ const firebaseConfig = {
 	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
 	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
 	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
-	messagingSenderId: "16121083015"
+	messagingSenderId: "16121083015",
+	measurementId: "",
+	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
 };
 
-let db = null, auth = null, currentUser = null, currentUserProfile = null;
-let legacyBootstrapInitial = null;
-let prodSnapshot = null;
-let supabasePlayerEconomy = null;
-let supabaseEconLoadFailed = false;
-
-const PRODUCT_KEYS = ["std", "heavy"];
-const awfState = {
-	mode: "capital",
-	productKey: "std",
-	txInFlight: false,
-	steelStock: null,
-	woodStock: null,
-	inv: { std: null, heavy: null },
-	quotaRem: { std: null, heavy: null },
-	quotaTotal: { std: 500, heavy: 500 },
-	companyName: "Nusantara Attack Weapons Factory Co.",
-	companyBalance: null,
-	shiftsTodayCount: null,
-	statsLoaded: false,
-	stats: { energy: 0, eco: 0, skill: 0, bonusCountry: 0, bonusOrg: 0 }
+function svgDataUri(svg) {
+	return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+const MAT_ICONS = {
+	output: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#fee2e2\"/><path d=\"M12 48L44 16l8-4-4 8-32 32z\" fill=\"#475569\" stroke=\"#1e293b\" stroke-width=\"2.5\"/><path d=\"M16 38l10 10\" stroke=\"#b91c1c\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"50\" r=\"3\" fill=\"#b91c1c\"/></svg>"),
+	in1: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#f1f5f9\"/><rect x=\"14\" y=\"20\" width=\"36\" height=\"30\" rx=\"5\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"2.5\"/><path d=\"M22 20v-4a10 10 0 0120 0v4\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/><circle cx=\"32\" cy=\"35\" r=\"5\" fill=\"#475569\"/></svg>"),
+	elec: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#fef3c7\"/><path d=\"M36 10L16 36h14l-4 18 22-28H34z\" fill=\"#f59e0b\" stroke=\"#b45309\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></svg>"),
+	water: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#e0f2fe\"/><path d=\"M32 10C22 24 16 32 16 40a16 16 0 0032 0c0-8-6-16-16-30z\" fill=\"#0ea5e9\" stroke=\"#0369a1\" stroke-width=\"2.5\"/><path d=\"M24 41a8 8 0 008 7\" fill=\"none\" stroke=\"#bae6fd\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"),
+	hours: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#f1f5f9\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#fff\" stroke=\"#334155\" stroke-width=\"2.5\"/><path d=\"M32 18v14l9 6\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"),
+	license: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#fef9c3\"/><rect x=\"14\" y=\"10\" width=\"36\" height=\"44\" rx=\"4\" fill=\"#fffbeb\" stroke=\"#b45309\" stroke-width=\"2.5\"/><line x1=\"22\" y1=\"22\" x2=\"42\" y2=\"22\" stroke=\"#ca8a04\" stroke-width=\"2.5\"/><line x1=\"22\" y1=\"30\" x2=\"42\" y2=\"30\" stroke=\"#ca8a04\" stroke-width=\"2.5\"/><circle cx=\"32\" cy=\"43\" r=\"6\" fill=\"#f59e0b\" stroke=\"#b45309\" stroke-width=\"2\"/></svg>"),
+	gold: svgDataUri("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"10\" fill=\"#fef3c7\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#fbbf24\" stroke=\"#b45309\" stroke-width=\"2.5\"/><circle cx=\"32\" cy=\"32\" r=\"13\" fill=\"none\" stroke=\"#fef08a\" stroke-width=\"2\"/><text x=\"32\" y=\"39\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\" fill=\"#78350f\" font-family=\"serif\">G</text></svg>")
 };
+function bindIcon(id, src) {
+	const el = document.getElementById(id);
+	if (el) el.src = src;
+}
+bindIcon("eng-output-img", MAT_ICONS.output);
+bindIcon("icon-mat-in1", MAT_ICONS.in1);
+bindIcon("icon-mat-elec", MAT_ICONS.elec);
+bindIcon("icon-mat-water", MAT_ICONS.water);
+bindIcon("icon-mat-hours", MAT_ICONS.hours);
+bindIcon("icon-mat-lic", MAT_ICONS.license);
+bindIcon("kpi-img-in1", MAT_ICONS.in1);
+bindIcon("kpi-img-out", MAT_ICONS.output);
+bindIcon("kpi-img-lic", MAT_ICONS.license);
+bindIcon("kpi-img-gold", MAT_ICONS.gold);
 
+const COUNTRY_NAME_TO_CODE = {
+	indonesia: "id", malaysia: "my", singapore: "sg", singapura: "sg",
+	thailand: "th", philippines: "ph", filipina: "ph", vietnam: "vn",
+	japan: "jp", jepang: "jp", korea: "kr", china: "cn", usa: "us",
+	"united states": "us", uk: "gb", "united kingdom": "gb", germany: "de",
+	france: "fr", russia: "ru", brazil: "br", india: "in", australia: "au"
+};
+function normalizeCountryCode(code, name) {
+	if (code && String(code).trim().length === 2) return String(code).trim().toLowerCase();
+	return COUNTRY_NAME_TO_CODE[String(name || "").trim().toLowerCase()] || "id";
+}
+function normalizeRegionName(region) {
+	const r = String(region || "").trim().toLowerCase();
+	if (!r) return "";
+	if (r === "capital" || r === "reg_id_capital" || r.startsWith("jakarta")) return "jakarta";
+	if (r === "reg_id_bandung" || r.startsWith("bandung")) return "bandung";
+	return r.replace(/\s*\([^)]*\)\s*/g, "").trim();
+}
+function resolveRegionSlot(regionName) {
+	const norm = normalizeRegionName(regionName);
+	if (norm === "bandung") return "region";
+	if (norm === "jakarta") return "capital";
+	return null;
+}
+function flagUrl(code) {
+	return "https://flagcdn.com/w40/" + normalizeCountryCode(code) + ".png";
+}
 function escapeHtml(str) {
 	if (str === null || str === undefined) return "";
 	return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-
-function showTxAlert(type, html) {
-	const el = document.getElementById("awf-tx-alert");
+function fmt2(n) {
+	const v = Number(n);
+	if (!Number.isFinite(v)) return "0";
+	return v.toLocaleString("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+function setTxt(id, val) {
+	const el = document.getElementById(id);
+	if (el) el.textContent = val;
+}
+function showAlert(type, html) {
+	const el = document.getElementById("bank-alert");
 	if (!el) return;
-	el.style.display = "block";
-	if (type === "success") {
-		el.style.background = "#f0fdf4";
-		el.style.borderColor = "#86efac";
-		el.style.color = "#14532d";
-	} else if (type === "error") {
-		el.style.background = "#fef2f2";
-		el.style.borderColor = "#fca5a5";
-		el.style.color = "#7f1d1d";
-	} else {
-		el.style.background = "#eff6ff";
-		el.style.borderColor = "#93c5fd";
-		el.style.color = "#1e3a8a";
-	}
+	el.className = "bank-alert is-show is-" + (type === "error" ? "danger" : type);
 	el.innerHTML = html;
 }
+function clearAlert() {
+	const el = document.getElementById("bank-alert");
+	if (!el) return;
+	el.className = "bank-alert";
+	el.innerHTML = "";
+}
 
-function renderPlayerProfile(p, user) {
-	const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+const APPLIED_KEY = "gv_applied_eng_" + SUBFIELD_NAME.toLowerCase().replace(/\s+/g, "_");
+function getAppliedSet() {
+	try { return new Set(JSON.parse(localStorage.getItem(APPLIED_KEY) || "[]")); }
+	catch { return new Set(); }
+}
+function saveAppliedSet(set) {
+	try { localStorage.setItem(APPLIED_KEY, JSON.stringify([...set])); } catch {}
+}
+
+const state = {
+	db: null,
+	user: null,
+	profile: null,
+	legacyInitial: null,
+	econ: null,
+	supa: null,
+	firestoreJobs: [],
+	regionName: "Jakarta",
+	rulingCountryName: "Indonesia",
+	rulingCountryCode: "id",
+	citizenshipName: "Indonesia",
+	citizenshipCode: "id",
+	skill: 0,
+	filter: "all",
+	selectedProduct: MULTI_PRODUCTS[0]?.key || null,
+	busyWork: false
+};
+
+function getActiveProductObj() {
+	if (PAGE_MODE !== "multi" || !state.supa?.products) return null;
+	return state.supa.products[state.selectedProduct] || Object.values(state.supa.products)[0] || null;
+}
+
+function getCurrentShiftCount() {
+	const e = state.econ?.player || state.econ || {};
+	const todayUtc = new Date().toISOString().slice(0, 10);
+	if (e.last_shift_utc_date && e.last_shift_utc_date !== todayUtc) return 0;
+	const n = Number(e.shifts_worked_today ?? 0);
+	return Number.isFinite(n) ? n : 0;
+}
+
+function updateHeaderAndStats() {
+	setTxt("bank-region-title", state.regionName || "Jakarta");
+	setTxt("bank-list-region", state.regionName || "Jakarta");
+	setTxt("bank-ruling-country", state.rulingCountryName || "Indonesia");
+	setTxt("bank-citizen-name", state.citizenshipName || "Indonesia");
+	const rf = document.getElementById("bank-ruling-flag");
+	if (rf) rf.src = flagUrl(state.rulingCountryCode);
+	const cf = document.getElementById("bank-citizen-flag");
+	if (cf) cf.src = flagUrl(state.citizenshipCode);
+
+	const p = state.econ?.player || state.econ || {};
+	const energy = Number(p.energy ?? (state.user ? 100 : 0));
+	const eco = Number(p.economic_score ?? 0);
+	const skill = Number(p.hand_working_skill ?? state.skill ?? 0);
+	state.skill = skill;
+
+	setTxt("skill-val-eng", `${fmt2(skill)} / 100`);
+	const bar = document.getElementById("skill-bar-eng");
+	if (bar) bar.style.width = Math.min(100, Math.max(0, skill)) + "%";
+
+	const shiftBadge = document.getElementById("bank-shift-badge");
+	if (shiftBadge) {
+		if (!state.user) shiftBadge.innerHTML = '<i class="fa-solid fa-user-clock"></i> Shift Hari Ini: Login';
+		else shiftBadge.innerHTML = `<i class="fa-solid fa-user-clock"></i> Shift Hari Ini: ${getCurrentShiftCount()} / 2 UTC`;
+	}
+
+	if (state.user) {
+		const prod = Math.max(0, (energy * 0.45) + (eco * 0.30) + (skill * 0.25));
+		setTxt("user-calculated-prod", fmt2(prod) + "%");
+	} else {
+		setTxt("user-calculated-prod", "-");
+	}
+
+	if (state.supa && state.supa.seeded) {
+		const comp = state.supa.company;
+		const invs = state.supa.inventories || {};
+		if (PAGE_MODE === "multi") {
+			const prMeta = MULTI_PRODUCTS.find(x => x.key === state.selectedProduct) || MULTI_PRODUCTS[0];
+			const prodObj = getActiveProductObj();
+			const in1Obj = prMeta ? invs[prMeta.in1Key] : invs[IN1_KEY];
+			const outObj = prMeta ? invs[prMeta.invKey] : null;
+			const lic = prodObj?.license;
+			setTxt("kpi-in1-label", `Stok ${prMeta ? prMeta.in1Key.replace(/_/g, " ") : "Bahan"}`);
+			setTxt("eng-kpi-in1", in1Obj ? fmt2(in1Obj.quantity) : "-");
+			setTxt("kpi-out-label", `Inventaris ${prMeta ? prMeta.label : OUT_LABEL}`);
+			setTxt("eng-kpi-out", outObj ? `${fmt2(outObj.quantity)} / ${prMeta.storage}` : "-");
+			setTxt("eng-kpi-lic", lic ? `${fmt2(lic.quotaRemaining)} / ${fmt2(lic.quotaTotal)}` : "-");
+			setTxt("eng-kpi-gold", comp ? `${fmt2(comp.balanceGold)} Gold` : "-");
+		} else {
+			const in1Obj = invs[IN1_KEY];
+			const outObj = invs[OUT_KEY];
+			const lic = state.supa.license;
+			setTxt("eng-kpi-in1", in1Obj ? fmt2(in1Obj.quantity) : "-");
+			setTxt("kpi-out-label", `Inventaris ${OUT_LABEL}`);
+			setTxt("eng-kpi-out", outObj ? fmt2(outObj.quantity) : "-");
+			setTxt("eng-kpi-lic", lic ? `${fmt2(lic.quotaRemaining)} / ${fmt2(lic.quotaTotal)}` : "-");
+			setTxt("eng-kpi-gold", comp ? `${fmt2(comp.balanceGold)} Gold` : "-");
+		}
+	} else {
+		setTxt("eng-kpi-in1", "-");
+		setTxt("eng-kpi-out", "-");
+		setTxt("eng-kpi-lic", "-");
+		setTxt("eng-kpi-gold", "-");
+	}
+}
+
+function buildBranchesList() {
+	const list = [];
+	const targetRegionNorm = normalizeRegionName(state.regionName);
+	const ruling = normalizeCountryCode(state.rulingCountryCode, state.rulingCountryName);
+
+	if (state.supa && state.supa.seeded && state.supa.company) {
+		const comp = state.supa.company;
+		const slot = resolveRegionSlot(state.regionName);
+		const prodObj = PAGE_MODE === "multi" ? getActiveProductObj() : null;
+		const prMeta = PAGE_MODE === "multi" ? (MULTI_PRODUCTS.find(x => x.key === state.selectedProduct) || MULTI_PRODUCTS[0]) : null;
+		const regContainer = PAGE_MODE === "multi" ? prodObj?.regions : state.supa.regions;
+		const regObj = slot && regContainer ? regContainer[slot] : null;
+		const wp = regObj?.workplace;
+		const lic = PAGE_MODE === "multi" ? prodObj?.license : state.supa.license;
+		if (wp && wp.active) {
+			const regName = regObj.region?.name || (slot === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
+			const entRegionNorm = normalizeRegionName(regObj.region?.id || regName);
+			if (!entRegionNorm || entRegionNorm === targetRegionNorm) {
+				const active = comp.active === true && (!lic || lic.active !== false);
+				list.push({
+					id: wp.id,
+					source: "supabase",
+					workplaceId: wp.id,
+					workplaceType: PAGE_MODE === "multi" ? (prodObj?.workplaceType || "") : "",
+					name: `${comp.name} — ${regName}`,
+					owner: "Pemerintah Nusantara",
+					ownerCountryCode: "id",
+					ownerCountryName: "Indonesia",
+					regionLabel: regName,
+					isActive: active && ruling === "id",
+					freezeReason: ruling !== "id" ? "Kewarganegaraan pemilik berbeda dengan negara penguasa region." : (!active ? "Perusahaan atau lisensi nonaktif." : ""),
+					vacancies: "1 / 5",
+					wage: `${fmt2(wp.hourlyWageGold ?? 1.0)} Gold / jam`,
+					outputText: prMeta ? prMeta.label : OUT_LABEL,
+					licenseText: lic ? `${fmt2(lic.quotaRemaining)} / ${fmt2(lic.quotaTotal)}` : "-"
+				});
+			}
+		}
+	}
+
+	for (const job of state.firestoreJobs) {
+		const jobRegionNorm = normalizeRegionName(job.region_id || job.region || job.region_name || "");
+		if (jobRegionNorm && jobRegionNorm !== targetRegionNorm) continue;
+		const ownerCode = normalizeCountryCode(job.owner_country_code || job.country_code, job.owner_country || job.country_name);
+		const sameCountry = ownerCode === ruling;
+		const isActive = sameCountry && job.active !== false;
+		list.push({
+			id: job.id,
+			source: "firestore",
+			workplaceId: job.workplace_id || job.id,
+			workplaceType: "",
+			name: job.company_name || job.title || (SUBFIELD_NAME + " Branch"),
+			owner: job.owner_name || job.owner || "Pengusaha Lokal",
+			ownerCountryCode: ownerCode,
+			ownerCountryName: job.owner_country || job.country_name || "Indonesia",
+			regionLabel: job.region_name || job.region || state.regionName,
+			isActive,
+			freezeReason: !sameCountry ? "Kewarganegaraan pemilik berbeda dengan negara penguasa region." : (job.active === false ? "Perusahaan sedang nonaktif." : ""),
+			vacancies: `${job.vacancies ?? 1}`,
+			wage: job.wage_gold != null ? `${fmt2(job.wage_gold)} Gold / jam` : (job.wage || "-"),
+			outputText: OUT_LABEL,
+			licenseText: job.license_remaining != null ? fmt2(job.license_remaining) : "-"
+		});
+	}
+	return list;
+}
+
+function renderBranches() {
+	const listEl = document.getElementById("bank-company-list");
+	if (!listEl) return;
+	const all = buildBranchesList();
+	setTxt("bank-branch-count", `${all.length} Cabang`);
+	const filtered = all.filter(b => {
+		if (state.filter === "active") return b.isActive;
+		if (state.filter === "frozen") return !b.isActive;
+		return true;
+	});
+
+	if (!filtered.length) {
+		listEl.innerHTML = `
+			<div class="bank-empty-card">
+				<div class="bank-empty-body">
+					<i class="fa-solid ${SUBFIELD_ICON}" style="font-size:28px; color:#94a3b8;"></i>
+					<div>
+						<h4 style="margin:0 0 4px; color:#0f172a;">Belum Ada ${escapeHtml(SUBFIELD_NAME)} Sesuai Filter</h4>
+						<p style="margin:0; font-size:12px; color:#475569;">Tidak ada cabang ${escapeHtml(SUBFIELD_NAME)} di region <b>${escapeHtml(state.regionName)}</b> untuk filter ini.</p>
+					</div>
+				</div>
+				<div class="bank-empty-actions">
+					<a href="/work-engineering.html" class="btn btn-default btn-sm"><i class="fa-solid fa-arrow-left"></i> Kembali ke Engineering</a>
+					<a href="/company_create.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-plus"></i> Dirikan / Kelola ${escapeHtml(SUBFIELD_NAME)}</a>
+				</div>
+			</div>
+		`;
+		return;
+	}
+
+	const applied = getAppliedSet();
+	const shiftsToday = getCurrentShiftCount();
+	const energyNow = Number((state.econ?.player || state.econ || {}).energy ?? 100);
+	const canWorkNow = !!state.user && !state.busyWork && shiftsToday < 2 && energyNow >= 40;
+
+	listEl.innerHTML = filtered.map(b => {
+		const isApplied = applied.has(b.id);
+		const badge = b.isActive
+			? '<span class="label label-success" style="font-size:10px; padding:3px 7px;">AKTIF</span>'
+			: '<span class="label label-default" style="font-size:10px; padding:3px 7px; background:#64748b;">BEKU</span>';
+		const actionBtns = b.isActive
+			? (b.source === "supabase"
+				? `
+					${isApplied
+						? `<button type="button" class="btn btn-default btn-xs js-leave-eng" data-id="${escapeHtml(b.id)}"><i class="fa-solid fa-door-open"></i> Keluar</button>`
+						: `<button type="button" class="bank-btn-apply js-apply-eng" data-id="${escapeHtml(b.id)}"><i class="fa-solid fa-file-signature"></i> Lamar Kerja</button>`}
+					<button type="button" class="btn btn-success btn-xs js-work-eng" data-wp="${escapeHtml(b.workplaceId)}" data-wpt="${escapeHtml(b.workplaceType || "")}" ${canWorkNow ? "" : "disabled"}>
+						<i class="fa-solid ${state.busyWork ? "fa-spinner fa-spin" : "fa-hammer"}"></i> ${state.busyWork ? "Memproses..." : "Kerja Shift"}
+					</button>
+				`
+				: (isApplied
+					? `<button type="button" class="btn btn-default btn-xs js-leave-eng" data-id="${escapeHtml(b.id)}"><i class="fa-solid fa-door-open"></i> Keluar</button>`
+					: `<button type="button" class="bank-btn-apply js-apply-eng" data-id="${escapeHtml(b.id)}"><i class="fa-solid fa-file-signature"></i> Lamar Kerja</button>`))
+			: `<button type="button" class="bank-btn-apply" disabled style="opacity:0.5; cursor:not-allowed;" title="${escapeHtml(b.freezeReason)}"><i class="fa-solid fa-snowflake"></i> Dibekukan</button>`;
+
+		return `
+			<div class="bank-company-card ${b.isActive ? "" : "is-frozen"}">
+				<div class="bank-comp-left">
+					<img src="${MAT_ICONS.output}" alt="${escapeHtml(b.outputText)}" style="width:46px; height:46px; border-radius:8px; border:1px solid #d5dbe3; object-fit:cover; flex-shrink:0;">
+					<div>
+						<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:3px;">
+							<b style="font-size:13.5px; color:#0f172a;">${escapeHtml(b.name)}</b>
+							${badge}
+							${b.source === "supabase" ? '<span class="label label-info" style="font-size:9.5px;">LIVE</span>' : ""}
+						</div>
+						<div style="font-size:11.5px; color:#475569; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+							<span><img src="${flagUrl(b.ownerCountryCode)}" style="width:16px; height:11px; vertical-align:middle; margin-right:3px; border-radius:2px;">Pemilik: <b>${escapeHtml(b.owner)}</b></span>
+							<span>&bull; Region: <b>${escapeHtml(b.regionLabel)}</b></span>
+							<span>&bull; Lisensi: <b>${escapeHtml(b.licenseText)}</b></span>
+						</div>
+						<div style="font-size:11.5px; color:#334155; margin-top:3px;">
+							Lowongan: <b>${escapeHtml(b.vacancies)}</b> &bull; Upah: <b>${escapeHtml(b.wage)}</b> &bull; Output: <b>${escapeHtml(b.outputText)}</b>
+							${b.freezeReason ? `<br><span style="color:#b91c1c;"><i class="fa-solid fa-lock"></i> ${escapeHtml(b.freezeReason)}</span>` : ""}
+						</div>
+					</div>
+				</div>
+				<div class="bank-comp-actions" style="display:flex; flex-direction:column; gap:6px; align-items:flex-end; justify-content:center;">
+					${actionBtns}
+				</div>
+			</div>
+		`;
+	}).join("");
+
+	listEl.querySelectorAll(".js-apply-eng").forEach(btn => {
+		btn.addEventListener("click", () => {
+			if (!state.user) {
+				showAlert("warning", '<i class="fa-solid fa-right-to-bracket"></i> Silakan login terlebih dahulu untuk melamar kerja.');
+				return;
+			}
+			const s = getAppliedSet();
+			s.add(btn.getAttribute("data-id"));
+			saveAppliedSet(s);
+			showAlert("success", `<i class="fa-solid fa-circle-check"></i> Anda berhasil melamar di cabang <b>${escapeHtml(SUBFIELD_NAME)}</b> ini.`);
+			renderBranches();
+		});
+	});
+	listEl.querySelectorAll(".js-leave-eng").forEach(btn => {
+		btn.addEventListener("click", () => {
+			const s = getAppliedSet();
+			s.delete(btn.getAttribute("data-id"));
+			saveAppliedSet(s);
+			showAlert("info", `<i class="fa-solid fa-circle-info"></i> Lamaran Anda di cabang ${escapeHtml(SUBFIELD_NAME)} telah dilepas.`);
+			renderBranches();
+		});
+	});
+	listEl.querySelectorAll(".js-work-eng").forEach(btn => {
+		btn.addEventListener("click", async () => {
+			const wpId = btn.getAttribute("data-wp");
+			const wpType = btn.getAttribute("data-wpt");
+			if (!state.user || !wpId || state.busyWork) return;
+			state.busyWork = true;
+			clearAlert();
+			renderBranches();
+			try {
+				const res = PAGE_MODE === "multi"
+					? await executeSupabaseAttackWeaponsProductionShift(state.user, wpId, wpType, state.legacyInitial)
+					: await executeSupabaseAttackWeaponsProductionShift(state.user, wpId, state.legacyInitial);
+				if (res && res.userAfter) {
+					state.econ = {
+						...(state.econ || {}),
+						player: {
+							...(state.econ?.player || {}),
+							energy: res.userAfter.energy,
+							gold: res.userAfter.gold,
+							economic_score: res.userAfter.economic_score,
+							hand_working_skill: res.userAfter.hand_working_skill,
+							shifts_worked_today: res.userAfter.shifts_worked_today ?? res.shiftSlot,
+							last_shift_utc_date: res.userAfter.last_shift_utc_date ?? res.utcDate
+						},
+						energy: res.userAfter.energy,
+						gold: res.userAfter.gold,
+						economic_score: res.userAfter.economic_score,
+						hand_working_skill: res.userAfter.hand_working_skill,
+						shifts_worked_today: res.userAfter.shifts_worked_today ?? res.shiftSlot,
+						last_shift_utc_date: res.userAfter.last_shift_utc_date ?? res.utcDate
+					};
+					renderSidebarPlayerState(state.econ.player, true);
+				}
+				state.supa = await loadSupabasePublicAttackWeaponsState();
+				showAlert("success", `<i class="fa-solid fa-circle-check"></i> Shift ${escapeHtml(SUBFIELD_NAME)} selesai! Hasil <b>${fmt2(res.actualOutput ?? 0)} ${escapeHtml(res.outputResource || OUT_LABEL)}</b>, upah <b>+${fmt2(res.wagePaidGold ?? 0)} Gold</b>, energi menjadi <b>${fmt2(res.userAfter?.energy ?? state.econ?.player?.energy ?? 0)}%</b>.`);
+			} catch (err) {
+				showAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> Shift ${escapeHtml(SUBFIELD_NAME)} gagal: <b>${escapeHtml(err.message || String(err))}</b>`);
+			} finally {
+				state.busyWork = false;
+				updateHeaderAndStats();
+				renderBranches();
+			}
+		});
+	});
+}
+
+function renderPlayerSidebar(p, user) {
 	setTxt("player-username", p.username || "Pemain");
 	const avatarEl = document.getElementById("player-avatar");
 	if (avatarEl && user && user.photoURL) avatarEl.src = user.photoURL;
-	setTxt("player-country", p.country_name || "Indonesia");
-	setTxt("player-region", p.region_name || "Jakarta");
-
+	state.regionName = p.region_name || p.region || "Jakarta";
+	state.rulingCountryName = p.country_name || "Indonesia";
+	state.rulingCountryCode = normalizeCountryCode(p.country_code, state.rulingCountryName);
+	state.citizenshipCode = normalizeCountryCode(p.citizenship_code || p.country_code, p.country_name);
+	state.citizenshipName = p.citizenship_name || p.country_name || "Indonesia";
+	setTxt("player-country", state.rulingCountryName);
+	setTxt("player-region", state.regionName);
 	const health = Number(p.health !== undefined ? p.health : 100);
 	const level = Number(p.level || 1);
 	const xp = Number(p.xp || 0);
-
-	if (supabasePlayerEconomy) {
-		renderSidebarPlayerState({
-			player: { energy: supabasePlayerEconomy.energy, gold: supabasePlayerEconomy.gold },
-			shiftsWorkedToday: supabasePlayerEconomy.shifts_worked_today
-		}, false);
-	} else {
-		renderSidebarPlayerState(null, supabaseEconLoadFailed);
-	}
 	setTxt("stat-health-val", health + "%");
-	const hb = document.getElementById("stat-health-bar"); if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
+	const healthBar = document.getElementById("stat-health-bar");
+	if (healthBar) healthBar.style.width = Math.min(100, Math.max(0, health)) + "%";
 	setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
-	const xb = document.getElementById("stat-xp-bar"); if (xb) xb.style.width = Math.min(100, (xp % 100)) + "%";
+	const xpBar = document.getElementById("stat-xp-bar");
+	if (xpBar) xpBar.style.width = Math.min(100, xp % 100) + "%";
 	setTxt("stat-svct", Number(p.svct || 0).toFixed(3));
 	setTxt("stat-euro", Number(p.euro || 0).toFixed(2));
 	setTxt("stat-currency", Number(p.currency || 0).toFixed(2));
@@ -1181,482 +1951,146 @@ function renderPlayerProfile(p, user) {
 	setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
 }
 
-function renderGuestState() {
-	const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+function renderGuestSidebar() {
 	setTxt("player-username", "Tamu (Belum Login)");
 	setTxt("player-country", "Indonesia");
 	setTxt("player-region", "Jakarta");
 	setTxt("stat-svct", "0.00");
 	setTxt("stat-euro", "0.00");
 	setTxt("stat-currency", "0.00");
-	supabasePlayerEconomy = null;
-	supabaseEconLoadFailed = false;
-	awfState.statsLoaded = false;
-	awfState.shiftsTodayCount = null;
-	awfState.stats = { energy: 0, eco: 0, skill: 0, bonusCountry: 0, bonusOrg: 0 };
+	state.regionName = "Jakarta";
+	state.rulingCountryCode = "id";
+	state.rulingCountryName = "Indonesia";
+	state.citizenshipCode = "id";
+	state.citizenshipName = "Indonesia";
+	state.skill = 0;
+	state.econ = null;
 	renderSidebarGuestState();
 }
 
-function calcProductMetrics(productKey, modeKey) {
-	const cfg = AWF_SUPABASE_IDS.products[productKey];
-	const pData = prodSnapshot?.products?.[productKey] || null;
-	const wp = pData?.regions?.[modeKey]?.workplace || null;
-	const rec = pData?.recipe || null;
-	const wagePerHour = Number(wp?.hourlyWageGold ?? 1.5);
-	const shiftHours = Number(wp?.shiftHours ?? 4);
-	const quota = awfState.quotaRem[productKey] !== null ? awfState.quotaRem[productKey] : 500;
-	const outRatio = Number(rec?.outputRatio ?? 1);
-	const steelRatio = Number(rec?.ratios?.steel ?? cfg.defaultRatios.steel);
-	const woodRatio = Number(rec?.ratios?.wood ?? cfg.defaultRatios.wood);
-	const steelStock = awfState.steelStock !== null ? awfState.steelStock : 0;
-	const woodStock = awfState.woodStock !== null ? awfState.woodStock : 0;
-
-	const prodRaw = (awfState.stats.energy * 0.45)
-		+ (awfState.stats.eco * 0.30)
-		+ (awfState.stats.skill * 0.25)
-		+ awfState.stats.bonusCountry
-		+ awfState.stats.bonusOrg;
-	const prodPct = round2(Math.max(0, prodRaw));
-	const formulaOutput = round2(Math.max(0, prodPct * outRatio));
-	const actualOutput = round2(Math.max(0, Math.min(formulaOutput, quota)));
-	const steelUsed = round2(Math.max(0, actualOutput * (steelRatio / outRatio)));
-	const woodUsed = round2(Math.max(0, actualOutput * (woodRatio / outRatio)));
-	const steelAfter = round2(steelStock - steelUsed);
-	const woodAfter = round2(woodStock - woodUsed);
-	const quotaAfter = round2(Math.max(0, quota - actualOutput));
-	const energyAfter = round2(Math.max(0, awfState.stats.energy - PRODUCTION_CONSTANTS.ENERGY_COST_PER_SHIFT));
-
-	let wage = round2(Math.max(0, wagePerHour * shiftHours * (prodPct / 100)));
-	if (formulaOutput > 0 && actualOutput < formulaOutput) {
-		wage = round2(Math.max(0, wage * (actualOutput / formulaOutput)));
-	}
-
-	return {
-		productKey, label: cfg.label, outRatio, steelRatio, woodRatio,
-		prodPct, formulaOutput, actualOutput,
-		steelStock, steelUsed, steelAfter, steelEnough: steelStock >= steelUsed,
-		woodStock, woodUsed, woodAfter, woodEnough: woodStock >= woodUsed,
-		quota, quotaAfter, wage, wagePerHour, shiftHours, energyAfter
-	};
-}
-
-function awfUpdateUI() {
-	const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-	const mStd = calcProductMetrics("std", awfState.mode);
-	const mHeavy = calcProductMetrics("heavy", awfState.mode);
-	const mCur = awfState.productKey === "heavy" ? mHeavy : mStd;
-
-	setTxt("awf-formula-std", `${mStd.steelRatio} Steel + ${mStd.woodRatio} Wood → ${mStd.outRatio} unit`);
-	setTxt("awf-formula-heavy", `${mHeavy.steelRatio} Steel + ${mHeavy.woodRatio} Wood → ${mHeavy.outRatio} unit`);
-	setTxt("awf-calc-prod-badge", awfState.statsLoaded ? `PROD: ${fmtId(mCur.prodPct)}%` : "PROD: -");
-	setTxt("awf-m-energy", awfState.statsLoaded ? `${fmtId(awfState.stats.energy)}%` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
-	setTxt("awf-m-eco", awfState.statsLoaded ? `${awfState.stats.eco}` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
-	setTxt("awf-m-skill", awfState.statsLoaded ? `${awfState.stats.skill}` : (supabaseEconLoadFailed ? "-" : (currentUser ? "..." : "-")));
-	setTxt("awf-m-bcountry", `${awfState.stats.bonusCountry}%`);
-	setTxt("awf-m-borg", `${awfState.stats.bonusOrg}%`);
-
-	setTxt("awf-comp-steel", awfState.steelStock !== null ? fmtId(awfState.steelStock) : "-");
-	setTxt("awf-comp-wood", awfState.woodStock !== null ? fmtId(awfState.woodStock) : "-");
-	setTxt("awf-comp-std", awfState.inv.std !== null ? fmtId(awfState.inv.std) : "-");
-	setTxt("awf-comp-heavy", awfState.inv.heavy !== null ? fmtId(awfState.inv.heavy) : "-");
-	setTxt("awf-comp-name", awfState.companyName);
-	setTxt("awf-comp-bal", awfState.companyBalance !== null ? fmtId(awfState.companyBalance) : "-");
-	setTxt("awf-utc-shifts", awfState.shiftsTodayCount !== null ? `${awfState.shiftsTodayCount}/${PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY}` : "-");
-
-	setTxt("awf-calc-mode-label", `Lokasi: ${awfState.mode === "capital" ? "Jakarta (Capital)" : "Bandung"}`);
-
-	[["std", mStd], ["heavy", mHeavy]].forEach(([k, m]) => {
-		const box = document.getElementById(`awf-box-${k}`);
-		if (box) box.classList.toggle("is-active", awfState.productKey === k);
-		setTxt(`awf-prev-${k}-yield`, awfState.statsLoaded ? `+${fmtId(m.actualOutput)} unit` : "-");
-		setTxt(`awf-prev-${k}-steel`, awfState.statsLoaded ? `-${fmtId(m.steelUsed)} (sisa ${fmtId(m.steelAfter)})` : "-");
-		setTxt(`awf-prev-${k}-wood`, awfState.statsLoaded ? `-${fmtId(m.woodUsed)} (sisa ${fmtId(m.woodAfter)})` : "-");
-		const sr = document.getElementById(`awf-prev-${k}-steel-row`);
-		const wr = document.getElementById(`awf-prev-${k}-wood-row`);
-		if (sr) sr.classList.toggle("is-empty", awfState.statsLoaded && awfState.steelStock !== null && !m.steelEnough);
-		if (wr) wr.classList.toggle("is-empty", awfState.statsLoaded && awfState.woodStock !== null && !m.woodEnough);
-		setTxt(`awf-prev-${k}-quota`, awfState.statsLoaded && awfState.quotaRem[k] !== null ? fmtId(m.quotaAfter) : "-");
-		setTxt(`awf-prev-${k}-wage`, awfState.statsLoaded ? `+${fmtId(m.wage)} Gold` : "-");
-	});
-
-	setTxt("awf-prev-energy-after", awfState.statsLoaded ? `Energy sesudah: ${fmtId(mCur.energyAfter)}%` : "Energy sesudah: -");
-	setTxt("awf-prev-inv", `Std ${awfState.inv.std !== null ? fmtId(awfState.inv.std) : "-"} / Heavy ${awfState.inv.heavy !== null ? fmtId(awfState.inv.heavy) : "-"}`);
-	setTxt("awf-prev-bal", awfState.companyBalance !== null ? `${fmtId(awfState.companyBalance)} Gold` : "-");
-
-	const btnCap = document.getElementById("awf-mode-capital");
-	const btnReg = document.getElementById("awf-mode-region");
-	if (btnCap) btnCap.classList.toggle("is-active", awfState.mode === "capital");
-	if (btnReg) btnReg.classList.toggle("is-active", awfState.mode === "region");
-
-	const sel = document.getElementById("awf-product-select");
-	if (sel && sel.value !== awfState.productKey) sel.value = awfState.productKey;
-
-	setTxt("awf-hud-steel", awfState.steelStock !== null ? fmtId(awfState.steelStock) : "-");
-	setTxt("awf-hud-wood", awfState.woodStock !== null ? fmtId(awfState.woodStock) : "-");
-	const minStock = Math.min(awfState.steelStock ?? 0, awfState.woodStock ?? 0);
-	const pct = (awfState.steelStock !== null && awfState.woodStock !== null) ? Math.min(100, Math.max(0, minStock)) : 0;
-	const bar = document.getElementById("awf-hud-progress");
-	if (bar) {
-		bar.style.width = pct.toFixed(1) + "%";
-		bar.classList.toggle("is-mid", pct > 15 && pct <= 45);
-		bar.classList.toggle("is-low", pct <= 15);
-	}
-
-	const isSeeded = !!(prodSnapshot && prodSnapshot.seeded);
-	const lowEnergy = awfState.statsLoaded && awfState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
-	const maxShiftReached = awfState.shiftsTodayCount !== null && awfState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
-	const curQuotaEmpty = awfState.quotaRem[awfState.productKey] !== null && awfState.quotaRem[awfState.productKey] <= 0;
-
-	const statusEl = document.getElementById("awf-hud-status");
-	if (statusEl) {
-		if (awfState.txInFlight) statusEl.textContent = "Memproses produksi...";
-		else if (!isSeeded) statusEl.textContent = "Belum ada data di Supabase";
-		else if (awfState.statsLoaded) statusEl.textContent = `+${fmtId(mCur.actualOutput)} ${mCur.label}`;
-		else statusEl.textContent = "Siap produksi";
-	}
-
-	const btnWork = document.getElementById("awf-btn-work");
-	if (btnWork) {
-		const hasWp = !!prodSnapshot?.products?.[awfState.productKey]?.regions?.[awfState.mode]?.workplace?.id;
-		btnWork.disabled = awfState.txInFlight || !isSeeded || !hasWp || curQuotaEmpty || lowEnergy || maxShiftReached;
-		btnWork.innerHTML = awfState.txInFlight
-			? `<i class="fa-solid fa-spinner fa-spin"></i> Proses...`
-			: `<i class="fa-solid fa-gun"></i> Kerja`;
-	}
-
-	const hint = document.getElementById("awf-energy-hint");
-	if (hint) {
-		if (!isSeeded) { hint.textContent = "Jalankan supabase/attack-weapons-factory.sql dulu"; hint.classList.add("is-low"); }
-		else if (maxShiftReached) { hint.textContent = "Batas 2 shift/hari UTC"; hint.classList.add("is-low"); }
-		else if (lowEnergy) { hint.textContent = "Energy di bawah 40% (nonaktif)"; hint.classList.add("is-low"); }
-		else { hint.textContent = `Min. Energy 40% • Kuota ${mCur.label}: ${awfState.quotaRem[awfState.productKey] !== null ? fmtId(awfState.quotaRem[awfState.productKey]) : "-"}`; hint.classList.remove("is-low"); }
-	}
-
-	renderAttackWeaponsTable();
-}
-
-function renderAttackWeaponsTable() {
-	const tbody = document.getElementById("subfield-jobs-body");
-	const countBadge = document.getElementById("jobs-count-badge");
-	if (!tbody) return;
-
-	const rows = [];
-	const comp = prodSnapshot?.company || null;
-	if (prodSnapshot && prodSnapshot.seeded) {
-		PRODUCT_KEYS.forEach((pKey) => {
-			const cfg = AWF_SUPABASE_IDS.products[pKey];
-			const pData = prodSnapshot.products?.[pKey];
-			if (!pData) return;
-
-			["capital", "region"].forEach((modeKey) => {
-				const slot = pData.regions?.[modeKey];
-				const wp = slot?.workplace;
-				const reg = slot?.region;
-				if (!wp) return;
-
-				const m = calcProductMetrics(pKey, modeKey);
-				const compName = comp?.name || "Nusantara Attack Weapons Factory Co.";
-				const regionLabel = reg?.name || (modeKey === "capital" ? "Jakarta (Capital)" : "Bandung (Region Biasa)");
-				const isOutOfQuota = (awfState.quotaRem[pKey] ?? 0) <= 0;
-				const isWpOff = wp.active !== true || (comp && comp.active !== true);
-				const lowEnergy = awfState.statsLoaded && awfState.stats.energy < PRODUCTION_CONSTANTS.MIN_ENERGY_TO_WORK;
-				const maxReached = awfState.shiftsTodayCount !== null && awfState.shiftsTodayCount >= PRODUCTION_CONSTANTS.MAX_REGULAR_SHIFTS_PER_UTC_DAY;
-
-				let btnHtml = `<button class="btn btn-warning-bvl btn-sm btn-work-awf" data-product="${pKey}" data-workplace-id="${escapeHtml(wp.id)}" data-workplace-type="${escapeHtml(cfg.workplaceType)}" data-mode="${modeKey}" ${(awfState.txInFlight || isOutOfQuota || isWpOff || lowEnergy || maxReached) ? "disabled" : ""}>Kerja ${pKey === "heavy" ? "Heavy" : "Standard"}</button>`;
-				if (isOutOfQuota) btnHtml = `<button class="btn btn-default btn-sm" disabled>Kuota Habis</button>`;
-				else if (isWpOff) btnHtml = `<button class="btn btn-default btn-sm" disabled>Nonaktif</button>`;
-
-				rows.push(`
-					<tr>
-						<td>
-							<div class="job-employer-cell">
-								<img src="/img/logo-site.png" class="job-employer-avatar" onerror="this.src=/img/logo-site.png">
-								<div>
-									<b>${escapeHtml(compName)}</b>
-									<span class="label ${pKey === "heavy" ? "label-danger" : "label-success"}" style="padding:1px 5px; font-size:9.5px; margin-left:4px;">${escapeHtml(cfg.label.toUpperCase())}</span>
-									<span class="label ${modeKey === "capital" ? "label-default" : "label-primary"}" style="padding:1px 5px; font-size:9.5px; margin-left:3px;">${modeKey === "capital" ? "CAPITAL" : "REGION"}</span><br>
-									<span class="small" style="color: var(--muted);">
-										${escapeHtml(regionLabel)} &bull; Kuota: <b>${fmtId(awfState.quotaRem[pKey] ?? 0)}</b>/${awfState.quotaTotal[pKey]}<br>
-										<span style="font-size:10.5px;">${escapeHtml(cfg.fullList)}</span>
-									</span>
-								</div>
-							</div>
-						</td>
-						<td class="text-center" style="vertical-align: middle;">
-							<b style="color:${(awfState.statsLoaded && (!m.steelEnough || !m.woodEnough)) ? "#b91c1c" : "#0f172a"};">${fmtId(m.steelStock)} / ${fmtId(m.woodStock)}</b><br>
-							<span class="small" style="color:var(--muted);">${awfState.statsLoaded ? `-${fmtId(m.steelUsed)} St / -${fmtId(m.woodUsed)} Wd` : "Steel / Wood"}</span>
-						</td>
-						<td class="text-center" style="vertical-align: middle;">
-							${awfState.statsLoaded ? `<b style="color:${pKey === "heavy" ? "#991b1b" : "#166534"};">${fmtId(m.actualOutput)}</b><br><span class="small" style="color:var(--muted);">${escapeHtml(cfg.label)}</span>` : "-"}
-						</td>
-						<td class="text-center" style="vertical-align: middle;">
-							<b style="font-size:13px; color:var(--gold-dark);">${fmtId(m.wagePerHour)}</b><br>
-							<span class="small" style="color:var(--muted);">Gold / Jam</span>
-						</td>
-						<td class="text-center" style="vertical-align: middle;">
-							${awfState.statsLoaded ? `<b style="font-size:13px; color:#0f766e;">${fmtId(m.wage)}</b><br><span class="small" style="color:var(--muted);">Gold (${m.shiftHours}j)</span>` : "-"}
-						</td>
-						<td class="text-center" style="vertical-align: middle;">${m.shiftHours} jam</td>
-						<td class="text-center" style="vertical-align: middle;">${btnHtml}</td>
-					</tr>
-				`);
-			});
-		});
-	}
-
-	if (countBadge) countBadge.textContent = `${rows.length} Lowongan Aktif`;
-	if (rows.length === 0) {
-		tbody.innerHTML = `
-			<tr>
-				<td colspan="7" class="text-center" style="padding: 36px 14px; color: #88898b;">
-					<i class="fa-solid fa-gun" style="font-size: 26px; display: block; margin-bottom: 8px; opacity: 0.4; color: var(--accent);"></i>
-					Belum ada workplace aktif untuk <b>Attack Weapons Factory</b> di Supabase.<br>
-					<small style="color: var(--accent);">Jalankan file <code>supabase/attack-weapons-factory.sql</code> di SQL Editor Supabase.</small>
-				</td>
-			</tr>
-		`;
-		return;
-	}
-
-	tbody.innerHTML = rows.join("");
-	document.querySelectorAll(".btn-work-awf").forEach((btn) => {
-		btn.addEventListener("click", () => {
-			const pKey = btn.getAttribute("data-product");
-			const wpId = btn.getAttribute("data-workplace-id");
-			const wpType = btn.getAttribute("data-workplace-type");
-			const mode = btn.getAttribute("data-mode");
-			if (pKey) awfState.productKey = pKey;
-			if (mode && mode !== awfState.mode) awfState.mode = mode;
-			awfExecuteProduction(pKey, wpId, wpType);
-		});
-	});
-}
-
-function applyPublicSnapshot(state) {
-	prodSnapshot = state;
-	if (!state || !state.seeded) return;
-	awfState.steelStock = state.inventories?.steel ? Number(state.inventories.steel.quantity ?? 0) : 0;
-	awfState.woodStock = state.inventories?.wood ? Number(state.inventories.wood.quantity ?? 0) : 0;
-	awfState.companyName = state.company?.name || "Nusantara Attack Weapons Factory Co.";
-	awfState.companyBalance = state.company ? Number(state.company.balanceGold ?? 0) : null;
-	PRODUCT_KEYS.forEach((k) => {
-		const cfg = AWF_SUPABASE_IDS.products[k];
-		const pData = state.products?.[k];
-		awfState.inv[k] = state.inventories?.[cfg.outputResource] ? Number(state.inventories[cfg.outputResource].quantity ?? 0) : 0;
-		awfState.quotaRem[k] = pData?.license ? Number(pData.license.quotaRemaining ?? 0) : 0;
-		awfState.quotaTotal[k] = pData?.license ? Number(pData.license.quotaTotal ?? 500) : 500;
-	});
-}
-
-async function refreshAttackWeaponsState() {
-	const state = await loadSupabasePublicAttackWeaponsState();
-	applyPublicSnapshot(state);
-
-	const errorLines = [];
-	if (Array.isArray(state.readErrors) && state.readErrors.length > 0) {
-		state.readErrors.forEach((e) => {
-			errorLines.push(`Gagal membaca <code>${escapeHtml(e.path)}</code>: <b>${escapeHtml(e.message)}</b>`);
-		});
-	}
-	if (!state.seeded && errorLines.length === 0) {
-		errorLines.push(`Data Attack Weapons Factory belum ada di Supabase. Jalankan file <code>supabase/attack-weapons-factory.sql</code> di SQL Editor Supabase (Edge Function <code>smooth-service</code> tidak perlu di-deploy ulang).`);
-	}
-
-	if (currentUser) {
-		try {
-			const econ = await syncSidebarPlayerState(currentUser, { initial: legacyBootstrapInitial, swallowError: false });
-			supabaseEconLoadFailed = false;
-			const hwSkill = Number(econ.player.hand_working_skill ?? currentUserProfile?.hand_working_skill ?? 0);
-			supabasePlayerEconomy = {
-				energy: econ.player.energy,
-				gold: econ.player.gold,
-				economic_score: econ.player.economic_score,
-				hand_working_skill: hwSkill,
-				country_bonus: econ.player.country_bonus,
-				org_bonus: econ.player.org_bonus,
-				shifts_worked_today: econ.shiftsToday.length
-			};
-			awfState.statsLoaded = true;
-			awfState.stats.energy = econ.player.energy;
-			awfState.stats.eco = econ.player.economic_score;
-			awfState.stats.skill = hwSkill;
-			awfState.stats.bonusCountry = econ.player.country_bonus;
-			awfState.stats.bonusOrg = econ.player.org_bonus;
-			awfState.shiftsTodayCount = econ.shiftsToday.length;
-			renderPlayerProfile(currentUserProfile || {}, currentUser);
-		} catch (err) {
-			supabasePlayerEconomy = null;
-			supabaseEconLoadFailed = true;
-			awfState.statsLoaded = false;
-			awfState.shiftsTodayCount = null;
-			renderPlayerProfile(currentUserProfile || {}, currentUser);
-			const msg = err instanceof Error ? err.message : String(err);
-			errorLines.push(`Supabase <code>smooth-service</code> (state): <b>${escapeHtml(msg)}</b>`);
-		}
-	}
-
-	if (errorLines.length > 0) {
-		showTxAlert("error", `<i class="fa-solid fa-triangle-exclamation"></i> ${errorLines.join("<br>")}`);
-	}
-	awfUpdateUI();
-}
-
-async function awfExecuteProduction(explicitProductKey, explicitWorkplaceId, explicitWorkplaceType) {
-	if (awfState.txInFlight) return;
-	if (!currentUser) {
-		showTxAlert("error", `<i class="fa-solid fa-right-to-bracket"></i> Silakan <b>Login</b> Google terlebih dahulu sebelum bekerja.`);
-		return;
-	}
-	if (!prodSnapshot || !prodSnapshot.seeded) {
-		showTxAlert("error", `<i class="fa-solid fa-database"></i> Data Attack Weapons Factory belum siap di Supabase. Jalankan <code>supabase/attack-weapons-factory.sql</code> dulu.`);
-		return;
-	}
-
-	const pKey = explicitProductKey || awfState.productKey;
-	const cfg = AWF_SUPABASE_IDS.products[pKey];
-	const workplaceId = explicitWorkplaceId || prodSnapshot?.products?.[pKey]?.regions?.[awfState.mode]?.workplace?.id;
-	const workplaceType = explicitWorkplaceType || cfg.workplaceType;
-	if (!workplaceId) {
-		showTxAlert("error", `<i class="fa-solid fa-circle-xmark"></i> Workplace Attack Weapons Factory tidak ditemukan.`);
-		return;
-	}
-
-	awfState.txInFlight = true;
-	awfUpdateUI();
-
+async function fetchFirestoreJobs(db) {
 	try {
-		const res = await executeSupabaseAttackWeaponsProductionShift(
-			currentUser,
-			workplaceId,
-			workplaceType,
-			legacyBootstrapInitial
-		);
-
-		supabaseEconLoadFailed = false;
-		supabasePlayerEconomy = {
-			...(supabasePlayerEconomy || {}),
-			energy: res.userAfter.energy,
-			gold: res.userAfter.gold,
-			economic_score: res.userAfter.economic_score,
-			hand_working_skill: res.userAfter.hand_working_skill ?? awfState.stats.skill,
-			shifts_worked_today: res.shiftSlot
-		};
-		renderPlayerProfile(currentUserProfile || {}, currentUser);
-
-		awfState.statsLoaded = true;
-		awfState.stats.energy = res.userAfter.energy;
-		awfState.stats.eco = res.userAfter.economic_score;
-		awfState.stats.skill = res.userAfter.hand_working_skill ?? awfState.stats.skill;
-		awfState.inv[pKey] = res.outputInventoryAfter;
-		awfState.quotaRem[pKey] = res.quotaAfter;
-		awfState.companyBalance = res.companyBalanceAfter;
-		awfState.shiftsTodayCount = res.shiftSlot;
-
-		const matParts = [];
-		res.inputsSummary.forEach((it) => {
-			if (it.resource === "steel") awfState.steelStock = it.remaining;
-			if (it.resource === "wood") awfState.woodStock = it.remaining;
-			const label = it.resource === "steel" ? "Steel" : (it.resource === "wood" ? "Wood" : it.resource);
-			matParts.push(`${label}: <b>-${fmtId(it.used)}</b> (sisa <b>${fmtId(it.remaining)}</b>)`);
+		const q = query(collection(db, "jobs"), limit(50));
+		const snap = await getDocs(q);
+		const out = [];
+		snap.forEach(d => {
+			const data = d.data() || {};
+			const hay = [data.type, data.workplace_type, data.company_type, data.company_name, data.title, data.category, data.resource_type].map(x => String(x || "").toLowerCase()).join(" ");
+			if (MATCH_TERMS.some(t => hay.includes(t))) out.push({ id: d.id, ...data });
 		});
-
-		const shiftShort = res.shiftId ? res.shiftId.replace(/shift_[^_]+/, "shift_***") : "-";
-		showTxAlert(
-			"success",
-			`<i class="fa-solid fa-circle-check"></i> <b>Produksi ${escapeHtml(cfg.label)} Shift ${res.shiftSlot} berhasil!</b> (<code>${escapeHtml(shiftShort)}</code>)<br>` +
-			`Hasil: <b>${fmtId(res.actualOutput)} ${escapeHtml(cfg.label)}</b> &bull; ${matParts.join(" &bull; ")}<br>` +
-			`Sisa kuota: <b>${fmtId(res.quotaAfter)}</b> &bull; Saldo company: <b>${fmtId(res.companyBalanceAfter)} Gold</b> &bull; ` +
-			`Inventaris ${escapeHtml(cfg.label)}: <b>${fmtId(res.outputInventoryAfter)}</b> &bull; Energy sesudah: <b>${fmtId(res.userAfter.energy)}%</b> &bull; ` +
-			`Upah: <b>+${fmtId(res.wagePaidGold)} Gold</b>.`
-		);
-
-		loadSupabasePublicAttackWeaponsState().then((fresh) => {
-			if (fresh && fresh.seeded) { applyPublicSnapshot(fresh); awfUpdateUI(); }
-		}).catch(() => {});
+		return out;
 	} catch (err) {
-		console.warn("Supabase Attack Weapons production rejected:", err);
-		const msg = err instanceof Error ? err.message : String(err);
-		showTxAlert("error", `<i class="fa-solid fa-ban"></i> Produksi Attack Weapons Factory ditolak: <b>${escapeHtml(msg)}</b>`);
-	} finally {
-		awfState.txInFlight = false;
-		awfUpdateUI();
+		console.warn("Firestore jobs read skipped:", err);
+		return [];
 	}
 }
 
-function awfSetupController() {
-	const btnCap = document.getElementById("awf-mode-capital");
-	const btnReg = document.getElementById("awf-mode-region");
-	if (btnCap) btnCap.addEventListener("click", () => { awfState.mode = "capital"; awfUpdateUI(); });
-	if (btnReg) btnReg.addEventListener("click", () => { awfState.mode = "region"; awfUpdateUI(); });
-	const sel = document.getElementById("awf-product-select");
-	if (sel) sel.addEventListener("change", () => { awfState.productKey = sel.value === "heavy" ? "heavy" : "std"; awfUpdateUI(); });
-	const btnWork = document.getElementById("awf-btn-work");
-	if (btnWork) btnWork.addEventListener("click", () => awfExecuteProduction());
-}
-
-async function initAuthAndData() {
-	const statusEl = document.getElementById("firebase-connection-status");
-	const app = initializeApp(firebaseConfig);
-	db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-	auth = getAuth(app);
-	if (statusEl) { statusEl.className = "label label-success"; statusEl.textContent = "Firebase Terhubung"; }
-
-	const headerAuthContainer = document.getElementById("header-auth-container");
-	const authPromptSidebar = document.getElementById("auth-prompt-sidebar");
-
-	awfSetupController();
-
-	onAuthStateChanged(auth, async (user) => {
-		currentUser = user;
-		if (user) {
-			try {
-				const snap = await getDoc(doc(db, "users", user.uid));
-				const raw = snap.exists() ? snap.data() : { username: user.displayName || "Pemain" };
-				legacyBootstrapInitial = extractBootstrapInitial(raw);
-				currentUserProfile = stripFirestoreEconomyFields(raw);
-			} catch (err) {
-				console.warn("Gagal memuat profil Firestore:", err);
-				legacyBootstrapInitial = null;
-				currentUserProfile = { username: user.displayName || "Pemain" };
-			}
-			renderPlayerProfile(currentUserProfile, user);
-			if (headerAuthContainer) {
-				headerAuthContainer.innerHTML = `
-					<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUserProfile.username || "Pemain")}</a>
-					<button id="btn-logout" class="btn btn-default btn-sm" style="padding:2px 8px; margin-left:4px;"><i class="fa-solid fa-right-from-bracket"></i></button>
-				`;
-				document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
-			}
-			if (authPromptSidebar) {
-				authPromptSidebar.innerHTML = `<div class="alert alert-success alert-sm" style="text-align:center; margin:0;"><i class="fa-solid fa-circle-check"></i> Masuk: <b>${escapeHtml(currentUserProfile.username || "Pemain")}</b></div>`;
-			}
-		} else {
-			currentUserProfile = null;
-			legacyBootstrapInitial = null;
-			renderGuestState();
-			if (headerAuthContainer) {
-				headerAuthContainer.innerHTML = `<a href="/authys.html" class="btn btn-warning-bvl btn-sm" style="font-size:11px; padding:4px 10px;"><i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar</a>`;
-			}
-			if (authPromptSidebar) {
-				authPromptSidebar.innerHTML = `
-					<div class="well well-sm text-center" style="margin:0; background:#fdf5df; border-color:#f0ad4e;">
-						<small style="color:#875508; display:block; margin-bottom:6px;">Masuk untuk mulai bekerja:</small>
-						<a href="/authys.html" class="btn btn-warning-bvl btn-sm btn-block"><i class="fa-solid fa-right-to-bracket"></i> Masuk Akun</a>
-					</div>
-				`;
-			}
-		}
-		try {
-			await refreshAttackWeaponsState();
-		} catch (err) {
-			console.error("Gagal memuat Attack Weapons Factory:", err);
-			showTxAlert("error", `Gagal memuat data Attack Weapons Factory: <b>${escapeHtml(err?.message || err)}</b>`);
-		}
+document.querySelectorAll(".bank-filter-btn[data-filter]").forEach(btn => {
+	btn.addEventListener("click", () => {
+		document.querySelectorAll(".bank-filter-btn[data-filter]").forEach(b => b.classList.remove("is-active"));
+		btn.classList.add("is-active");
+		state.filter = btn.getAttribute("data-filter") || "all";
+		renderBranches();
 	});
+});
+document.querySelectorAll("#sub-prod-switcher [data-prod]").forEach(btn => {
+	btn.addEventListener("click", () => {
+		document.querySelectorAll("#sub-prod-switcher [data-prod]").forEach(b => b.classList.remove("is-active"));
+		btn.classList.add("is-active");
+		state.selectedProduct = btn.getAttribute("data-prod");
+		updateHeaderAndStats();
+		renderBranches();
+	});
+});
+
+async function initPage() {
+	const statusEl = document.getElementById("firebase-connection-status");
+	const supaPromise = loadSupabasePublicAttackWeaponsState().catch(err => {
+		console.warn("Supabase " + SUBFIELD_NAME + " read failed:", err);
+		return { seeded: false, readErrors: [err], company: null, inventories: {}, regions: {}, products: {} };
+	});
+	try {
+		const app = initializeApp(firebaseConfig);
+		const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+		const auth = getAuth(app);
+		state.db = db;
+		if (statusEl) {
+			statusEl.className = "label label-success";
+			statusEl.textContent = "Firebase Terhubung";
+		}
+		const headerAuthContainer = document.getElementById("header-auth-container");
+		const authPromptSidebar = document.getElementById("auth-prompt-sidebar");
+		onAuthStateChanged(auth, async user => {
+			state.user = user || null;
+			state.supa = await supaPromise;
+			if (user) {
+				try {
+					const userSnap = await getDoc(doc(db, "users", user.uid));
+					const rawProfile = userSnap.exists() ? (userSnap.data() || {}) : {};
+					state.legacyInitial = extractBootstrapInitial(rawProfile);
+					const profile = stripFirestoreEconomyFields(rawProfile);
+					state.profile = profile;
+					renderPlayerSidebar(profile, user);
+					renderSidebarPlayerState(null, false);
+					const [econ, fsJobs] = await Promise.all([
+						syncSidebarPlayerState(user, { initial: state.legacyInitial, swallowError: true }),
+						fetchFirestoreJobs(db)
+					]);
+					state.econ = econ || null;
+					state.firestoreJobs = fsJobs;
+					if (headerAuthContainer) {
+						headerAuthContainer.innerHTML = `
+							<a href="/my_profile.html" class="label label-info" style="cursor:pointer; text-decoration:none;" title="Profil Pemain">
+								<i class="fa-solid fa-user"></i> ${escapeHtml(profile.username || "Pemain")}
+							</a>
+							<button id="btn-logout" class="btn btn-default btn-sm" style="padding: 2px 8px; margin-left: 4px;" title="Keluar">
+								<i class="fa-solid fa-right-from-bracket"></i>
+							</button>
+						`;
+						document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+					}
+					if (authPromptSidebar) {
+						authPromptSidebar.innerHTML = `<div class="alert alert-success alert-sm" style="text-align:center; margin:0;"><i class="fa-solid fa-circle-check"></i> Masuk: <b>${escapeHtml(profile.username || "Pemain")}</b></div>`;
+					}
+				} catch (err) {
+					console.warn("Error loading " + SUBFIELD_NAME + " user state:", err);
+					showAlert("warning", `<i class="fa-solid fa-triangle-exclamation"></i> Sebagian data profil gagal dimuat: ${escapeHtml(err.message || String(err))}`);
+				}
+			} else {
+				state.firestoreJobs = [];
+				renderGuestSidebar();
+				if (headerAuthContainer) {
+					headerAuthContainer.innerHTML = '<a href="/authys.html" class="btn btn-warning-bvl btn-sm" style="font-size: 11px; padding: 4px 10px;"><i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar</a>';
+				}
+				if (authPromptSidebar) {
+					authPromptSidebar.innerHTML = `
+						<div class="well well-sm text-center" style="margin:0; background:#fdf5df; border-color:#f0ad4e;">
+							<small style="color:#875508; display:block; margin-bottom:6px;">Masuk untuk melamar &amp; bekerja di ${escapeHtml(SUBFIELD_NAME)}:</small>
+							<a href="/authys.html" class="btn btn-warning-bvl btn-sm btn-block"><i class="fa-solid fa-right-to-bracket"></i> Masuk Akun</a>
+						</div>
+					`;
+				}
+			}
+			if (state.supa && !state.supa.seeded) {
+				showAlert("warning", `<i class="fa-solid fa-database"></i> Data ${escapeHtml(SUBFIELD_NAME)} belum ada di Supabase. Jalankan <code>${escapeHtml(SQL_FILE)}</code> di SQL Editor Supabase (tanpa mengubah RPC <code>production_shift</code> atau <code>smooth-service</code>).`);
+			}
+			updateHeaderAndStats();
+			renderBranches();
+		});
+	} catch (err) {
+		console.error("Firebase init error:", err);
+		if (statusEl) {
+			statusEl.className = "label label-danger";
+			statusEl.textContent = "Koneksi Gagal";
+		}
+		state.supa = await supaPromise;
+		updateHeaderAndStats();
+		renderBranches();
+	}
 }
 
-initAuthAndData();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPage);
+else initPage();
 </script>
-
 </body>
 </html>
