@@ -1467,10 +1467,10 @@
 </div><!-- end .viewport -->
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-import { syncSidebarPlayerState, renderSidebarGuestState } from "/js/player-state.js";
+import { syncSidebarPlayerState, renderSidebarGuestState, extractBootstrapInitial } from "/js/player-state.js";
 import {
   getRegionImageUrl,
   fetchRegionMarketData,
@@ -1491,8 +1491,8 @@ const firebaseConfig = {
 	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
 	recaptchaSiteKey: ""
 };
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 const auth = getAuth(app);
 
 const state = {
@@ -1879,38 +1879,160 @@ function renderMarket() {
 
 el("pm-btn-refresh").addEventListener("click", loadMarket);
 
-const logoutBtn = el("btn-logout");
-if (logoutBtn) logoutBtn.addEventListener("click", () => signOut(auth));
+function setTxt(id, val) {
+  const node = el(id);
+  if (node) node.textContent = val;
+}
+
+function renderLoggedInChrome(displayName) {
+  const headerAuthContainer = el("header-auth-container");
+  if (headerAuthContainer) {
+    headerAuthContainer.textContent = "";
+    const profLink = document.createElement("a");
+    profLink.href = "/my_profile.html";
+    profLink.className = "label label-info";
+    profLink.style.cursor = "pointer";
+    profLink.style.textDecoration = "none";
+    profLink.title = "Profil Pemain";
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-user";
+    profLink.append(icon, document.createTextNode(" " + displayName));
+
+    const btnOut = document.createElement("button");
+    btnOut.id = "btn-logout";
+    btnOut.type = "button";
+    btnOut.className = "btn btn-default btn-sm";
+    btnOut.style.padding = "2px 8px";
+    btnOut.style.marginLeft = "4px";
+    btnOut.title = "Keluar";
+    const outIcon = document.createElement("i");
+    outIcon.className = "fa-solid fa-right-from-bracket";
+    btnOut.appendChild(outIcon);
+    btnOut.addEventListener("click", () => signOut(auth));
+
+    headerAuthContainer.append(profLink, btnOut);
+  }
+  const authPromptSidebar = el("auth-prompt-sidebar");
+  if (authPromptSidebar) {
+    authPromptSidebar.textContent = "";
+    const alertBox = document.createElement("div");
+    alertBox.className = "alert alert-success alert-sm";
+    alertBox.style.textAlign = "center";
+    alertBox.style.margin = "0";
+    const okIcon = document.createElement("i");
+    okIcon.className = "fa-solid fa-circle-check";
+    const boldName = document.createElement("b");
+    boldName.textContent = displayName;
+    alertBox.append(okIcon, document.createTextNode(" Masuk: "), boldName);
+    authPromptSidebar.appendChild(alertBox);
+  }
+}
+
+function renderGuestChrome() {
+  setTxt("player-username", "Tamu (Belum Login)");
+  setTxt("player-country", "Indonesia");
+  setTxt("player-region", "Jakarta");
+  setTxt("stat-svct", "0.00");
+  setTxt("stat-euro", "0.00");
+  setTxt("stat-currency", "0.00");
+  const headerAuthContainer = el("header-auth-container");
+  if (headerAuthContainer) {
+    headerAuthContainer.textContent = "";
+    const loginLink = document.createElement("a");
+    loginLink.href = "/authys.html";
+    loginLink.className = "btn btn-warning-bvl btn-sm";
+    const inIcon = document.createElement("i");
+    inIcon.className = "fa-solid fa-right-to-bracket";
+    loginLink.append(inIcon, document.createTextNode(" Login"));
+    headerAuthContainer.appendChild(loginLink);
+  }
+  const authPromptSidebar = el("auth-prompt-sidebar");
+  if (authPromptSidebar) {
+    authPromptSidebar.textContent = "";
+    const well = document.createElement("div");
+    well.className = "well well-sm text-center";
+    well.style.margin = "0";
+    well.style.background = "#fdf5df";
+    well.style.borderColor = "#f0ad4e";
+    const small = document.createElement("small");
+    small.style.color = "#875508";
+    small.style.display = "block";
+    small.style.marginBottom = "6px";
+    small.textContent = "Masuk untuk membeli atau menjual region:";
+    const btn = document.createElement("a");
+    btn.href = "/authys.html";
+    btn.className = "btn btn-warning-bvl btn-sm btn-block";
+    const ic = document.createElement("i");
+    ic.className = "fa-solid fa-right-to-bracket";
+    btn.append(ic, document.createTextNode(" Masuk Akun"));
+    well.append(small, btn);
+    authPromptSidebar.appendChild(well);
+  }
+}
+
+const fbStatusEl = el("firebase-connection-status");
+if (fbStatusEl) {
+  fbStatusEl.className = "label label-success";
+  fbStatusEl.textContent = "Firebase Terhubung";
+}
 
 onAuthStateChanged(auth, async (user) => {
   state.user = user || null;
   if (!user) {
     el("pm-gold-balance").textContent = "-";
     el("pm-login-status").textContent = "Login untuk membeli/menjual";
+    renderGuestChrome();
     renderSidebarGuestState();
     await loadMarket();
     return;
   }
-  state.playerName = user.displayName || user.email || "Player";
-  el("pm-login-status").textContent = state.playerName;
+  state.playerName = user.displayName || user.email || "Pemain";
+  setTxt("player-username", state.playerName);
+  setTxt("pm-login-status", state.playerName);
+  const avatarEl = el("player-avatar");
+  if (avatarEl && user.photoURL) avatarEl.src = user.photoURL;
+  renderLoggedInChrome(state.playerName);
+
+  let legacyInitial = undefined;
   try {
-    const snap = await getDoc(doc(db, "players", user.uid));
+    const snap = await getDoc(doc(db, "users", user.uid));
     if (snap.exists()) {
-      const p = snap.data();
+      const p = snap.data() || {};
+      legacyInitial = extractBootstrapInitial(p);
       state.playerName = p.username || p.name || state.playerName;
       state.countryCode = String(p.country_code || "ID").toUpperCase();
       state.countryName = p.country_name || "Indonesia";
       state.regionName = p.region_name || p.region || "Jakarta";
-      el("pm-player-country").textContent = state.countryName;
-      el("pm-player-flag").src = flagUrl(state.countryCode);
-      const pc = el("player-country"); if (pc) pc.textContent = state.countryName;
-      const pr = el("player-region"); if (pr) pr.textContent = state.regionName;
-      const pn = el("player-name"); if (pn) pn.textContent = state.playerName;
-      el("pm-login-status").textContent = state.playerName;
+      setTxt("pm-player-country", state.countryName);
+      const pf = el("pm-player-flag");
+      if (pf) pf.src = flagUrl(state.countryCode);
+      setTxt("player-country", state.countryName);
+      setTxt("player-region", state.regionName);
+      setTxt("player-username", state.playerName);
+      setTxt("pm-login-status", state.playerName);
+
+      const health = Number(p.health !== undefined ? p.health : 100);
+      const level = Number(p.level || 1);
+      const xp = Number(p.xp || 0);
+      setTxt("stat-health-val", health + "%");
+      const hb = el("stat-health-bar");
+      if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
+      setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
+      const xb = el("stat-xp-bar");
+      if (xb) xb.style.width = Math.min(100, xp % 100) + "%";
+      setTxt("stat-svct", Number(p.svct || 0).toFixed(3));
+      setTxt("stat-euro", Number(p.euro || 0).toFixed(2));
+      setTxt("stat-currency", Number(p.currency || 0).toFixed(2));
+      setTxt("player-income-badge", `Income (${p.income || 0})`);
+      setTxt("player-alerts-badge", `Alerts (${p.alerts || 0})`);
+      setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
+      renderLoggedInChrome(state.playerName);
     }
-  } catch {}
+  } catch (err) {
+    console.warn("Gagal membaca profil user dari Firestore:", err);
+  }
   try {
-    const st = await syncSidebarPlayerState(user, { force: true });
+    const st = await syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true });
     if (st?.player) {
       state.gold = Number(st.player.gold ?? 0);
       el("pm-gold-balance").textContent = fmtGold(state.gold);
