@@ -18,6 +18,21 @@ export const DEFAULT_REGION_IMAGES = Object.freeze({
   reg_ph_iloilo: "/assets/region-iloilo.jpg",
 });
 
+export const WAR_SAFE_SHIELD_URL = "/assets/war-safe-shield.jpg";
+
+export function isWarSafeActive(warSafe, nowMs = Date.now()) {
+  if (!warSafe || !warSafe.active_until) return false;
+  const endMs = Date.parse(warSafe.active_until);
+  return Number.isFinite(endMs) && endMs > nowMs;
+}
+
+export function formatWarSafeUtc(iso) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+}
+
 export function getRegionImageUrl(region) {
   const raw = String(region?.image_url || "").trim();
   if (raw && (raw.startsWith("/assets/") || /^https?:\/\//i.test(raw))) {
@@ -89,6 +104,26 @@ export async function fetchRegionMarketData() {
   };
 }
 
+/**
+ * Ambil data War Safe publik dari public.region_war_safe.
+ * Mengembalikan map { [region_id]: row }. Bila tabel belum dibuat di Supabase,
+ * kembalikan { available: false, map: {}, error } tanpa mengganggu Pasar Region.
+ */
+export async function fetchWarSafeMap() {
+  try {
+    const rows = await fetchPublicTable("region_war_safe?select=*");
+    const map = {};
+    if (Array.isArray(rows)) {
+      rows.forEach((row) => {
+        if (row && row.region_id) map[row.region_id] = row;
+      });
+    }
+    return { available: true, map, error: null };
+  } catch (err) {
+    return { available: false, map: {}, error: err?.message || String(err) };
+  }
+}
+
 async function callRegionEdge(firebaseUser, payload) {
   if (!firebaseUser) {
     throw new Error("Silakan login Google terlebih dahulu.");
@@ -142,6 +177,18 @@ export async function buyRegionListing(firebaseUser, regionId, buyerProfile) {
     buyerName: buyerProfile?.name || firebaseUser.displayName || "Player",
     buyerCountryCode: buyerProfile?.countryCode || "ID",
     buyerCountryName: buyerProfile?.countryName || "Indonesia",
+  });
+}
+
+export async function activateRegionWarSafe(firebaseUser, regionId, durationDays) {
+  const days = Number(durationDays);
+  if (!Number.isInteger(days) || days < 1 || days > 15) {
+    throw new Error("Durasi War Safe harus bilangan bulat 1 sampai 15 hari.");
+  }
+  return callRegionEdge(firebaseUser, {
+    action: "region_war_safe",
+    regionId,
+    durationDays: days,
   });
 }
 
@@ -309,15 +356,94 @@ export function initWorkPageRegionMaster() {
     }
   };
 
+  let expireTimer = null;
+
+  const ensureWarSafeBadge = (masterWrap) => {
+    let badge = document.getElementById("gv-work-war-safe-badge");
+    if (badge) return badge;
+    if (!masterWrap || !masterWrap.parentElement) return null;
+    badge = document.createElement("span");
+    badge.id = "gv-work-war-safe-badge";
+    badge.style.display = "none";
+    badge.style.alignItems = "center";
+    badge.style.gap = "5px";
+    badge.style.marginLeft = "8px";
+    badge.style.padding = "2px 8px 2px 3px";
+    badge.style.borderRadius = "6px";
+    badge.style.background = "linear-gradient(180deg, #eff6ff, #ecfdf5)";
+    badge.style.border = "1px solid #38bdf8";
+    badge.style.color = "#0c4a6e";
+    badge.style.fontSize = "11px";
+    badge.style.fontWeight = "700";
+    badge.style.whiteSpace = "nowrap";
+    badge.style.verticalAlign = "middle";
+
+    const shieldImg = document.createElement("img");
+    shieldImg.src = WAR_SAFE_SHIELD_URL;
+    shieldImg.alt = "Perisai War Safe";
+    shieldImg.referrerPolicy = "no-referrer";
+    shieldImg.width = 18;
+    shieldImg.height = 18;
+    shieldImg.style.width = "18px";
+    shieldImg.style.height = "18px";
+    shieldImg.style.borderRadius = "4px";
+    shieldImg.style.objectFit = "cover";
+    shieldImg.style.border = "1px solid #d4a838";
+    shieldImg.style.flexShrink = "0";
+
+    const textSpan = document.createElement("span");
+    textSpan.id = "gv-work-war-safe-text";
+
+    badge.append(shieldImg, textSpan);
+    if (masterWrap.nextSibling) {
+      masterWrap.parentElement.insertBefore(badge, masterWrap.nextSibling);
+    } else {
+      masterWrap.parentElement.appendChild(badge);
+    }
+    return badge;
+  };
+
+  const renderWarSafeForRegion = (masterWrap, isCapital, warSafeRow) => {
+    if (expireTimer) {
+      clearTimeout(expireTimer);
+      expireTimer = null;
+    }
+    const badge = ensureWarSafeBadge(masterWrap);
+    if (!badge) return;
+    if (isCapital || !isWarSafeActive(warSafeRow)) {
+      badge.style.display = "none";
+      return;
+    }
+    const textSpan = document.getElementById("gv-work-war-safe-text");
+    if (textSpan) {
+      textSpan.textContent = "War Safe sampai " + formatWarSafeUtc(warSafeRow.active_until);
+    }
+    badge.style.display = "inline-flex";
+
+    const remainingMs = Date.parse(warSafeRow.active_until) - Date.now();
+    if (Number.isFinite(remainingMs) && remainingMs > 0) {
+      expireTimer = setTimeout(() => {
+        if (!isWarSafeActive(warSafeRow)) {
+          badge.style.display = "none";
+        }
+      }, Math.min(remainingMs + 250, 2147483000));
+    }
+  };
+
   const refresh = async (force = false) => {
     const regionId = normalizeRegionIdForMaster(extractRegionNameFromWorkPage());
     if (!force && regionId === lastId) return;
     lastId = regionId;
 
     let row = null;
+    let warSafeRow = null;
     try {
-      const rows = await fetchPublicTable(`region_masters?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`);
+      const [rows, wsRows] = await Promise.all([
+        fetchPublicTable(`region_masters?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`),
+        fetchPublicTable(`region_war_safe?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`).catch(() => []),
+      ]);
       if (Array.isArray(rows) && rows[0]) row = rows[0];
+      if (Array.isArray(wsRows) && wsRows[0]) warSafeRow = wsRows[0];
     } catch (err) {
       console.warn("Gagal membaca region_masters dari Supabase:", err);
       row = null;
@@ -325,6 +451,8 @@ export function initWorkPageRegionMaster() {
 
     if (normalizeRegionIdForMaster(extractRegionNameFromWorkPage()) === regionId) {
       renderForRegion(row, regionId);
+      const isCapital = row ? row.is_capital === true : regionId === "reg_id_capital";
+      renderWarSafeForRegion(ensureSpan(), isCapital, warSafeRow);
     }
   };
 

@@ -292,6 +292,27 @@ Deno.serve(async (req: Request) => {
       return jsonRes(req, 200, { ok: true, result });
     }
 
+    // 3c) Mode pasang War Safe (hanya Region Master, durasi 1-15 hari, sekali per masa penguasaan perang)
+    if (action === "region_war_safe") {
+      const regionId = typeof body.regionId === "string" ? body.regionId.trim().toLowerCase() : "";
+      const rawDays = Number(body.durationDays);
+      if (!regionId || !/^[a-z0-9_-]{1,64}$/.test(regionId)) {
+        return jsonRes(req, 400, { ok: false, error: "regionId tidak valid." });
+      }
+      if (!Number.isInteger(rawDays) || rawDays < 1 || rawDays > 15) {
+        return jsonRes(req, 400, { ok: false, error: "Durasi War Safe harus bilangan bulat 1 sampai 15 hari." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("activate_region_war_safe", {
+        p_firebase_uid: uid,
+        p_region_id: regionId,
+        p_duration_days: rawDays,
+      });
+      if (rpcErr) {
+        return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal memasang War Safe." });
+      }
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
     // 4) Mode eksekusi Kerja Gathering (memanggil RPC work_shift via service_role)
     const workplaceId = typeof body.workplaceId === "string"
       ? body.workplaceId.trim()

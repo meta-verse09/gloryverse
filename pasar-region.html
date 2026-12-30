@@ -1174,6 +1174,53 @@
 		}
 		.pm-flag { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; border: 1px solid #cbd5e1; }
 		.pm-refresh-hidden { display: none !important; }
+		.pm-warsafe-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 3px 9px 3px 4px;
+			border-radius: 7px;
+			background: linear-gradient(180deg, #eff6ff, #ecfdf5);
+			border: 1px solid #38bdf8;
+			color: #0c4a6e;
+			font-size: 11.5px;
+			font-weight: 700;
+			width: fit-content;
+			margin-top: 2px;
+		}
+		.pm-warsafe-shield {
+			width: 24px;
+			height: 24px;
+			max-width: 24px;
+			max-height: 24px;
+			border-radius: 5px;
+			object-fit: cover;
+			border: 1px solid #d4a838;
+			flex-shrink: 0;
+			display: block;
+		}
+		.pm-warsafe-used {
+			font-size: 11px;
+			color: #64748b;
+			font-style: italic;
+			margin-top: 2px;
+		}
+		.pm-btn-safe {
+			background: linear-gradient(180deg, #0d9488, #0f766e);
+			border-color: #115e59;
+			color: #ffffff;
+		}
+		.pm-btn-safe:hover { filter: brightness(1.08); }
+		.pm-select {
+			width: 100%;
+			padding: 8px 10px;
+			border: 1px solid #cbd5e1;
+			border-radius: 6px;
+			font-size: 13px;
+			margin-bottom: 12px;
+			background: #ffffff;
+			color: #0f172a;
+		}
 	</style>
 </head>
 <body class="foe-desktop">
@@ -1443,6 +1490,7 @@
 		<h4 id="pm-modal-title">Konfirmasi</h4>
 		<p id="pm-modal-desc"></p>
 		<input type="number" id="pm-modal-price" class="pm-input" min="0.01" step="0.01" placeholder="Harga dalam Gold (mis. 50)" style="display:none;">
+		<select id="pm-modal-duration" class="pm-select" style="display:none;" aria-label="Durasi War Safe (1 sampai 15 hari)"></select>
 		<div style="display:flex; justify-content:flex-end; gap:8px;">
 			<button type="button" class="pm-btn pm-btn-sec" id="pm-modal-close">Batal</button>
 			<button type="button" class="pm-btn pm-btn-buy" id="pm-modal-confirm">Konfirmasi</button>
@@ -1477,7 +1525,12 @@ import {
   listRegionForSale,
   cancelRegionListing,
   buyRegionListing,
-} from "/js/region-market.js?v=2026-12-30-pm-2";
+  WAR_SAFE_SHIELD_URL,
+  isWarSafeActive,
+  formatWarSafeUtc,
+  fetchWarSafeMap,
+  activateRegionWarSafe,
+} from "/js/region-market.js?v=2026-12-30-ws-1";
 
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
@@ -1503,6 +1556,8 @@ const state = {
   regionName: "Jakarta",
   gold: 0,
   market: { source: "loading", regions: [], listings: [], transactions: [] },
+  warSafe: { available: false, map: {}, error: null },
+  warSafeExpireTimer: null,
   modalAction: null,
 };
 
@@ -1545,12 +1600,65 @@ function makeBtn(label, iconCls, btnCls, onClick) {
   return b;
 }
 
-function openModal({ title, desc, showPrice, defaultPrice, confirmLabel, confirmCls, onConfirm }) {
+const durationSelectEl = el("pm-modal-duration");
+if (durationSelectEl) {
+  for (let d = 1; d <= 15; d += 1) {
+    const opt = document.createElement("option");
+    opt.value = String(d);
+    opt.textContent = d + " hari" + (d === 15 ? " (Maksimal)" : "");
+    if (d === 7) opt.selected = true;
+    durationSelectEl.appendChild(opt);
+  }
+}
+
+function buildWarSafeBadge(warSafe) {
+  const badge = document.createElement("div");
+  badge.className = "pm-warsafe-badge";
+  const img = document.createElement("img");
+  img.src = WAR_SAFE_SHIELD_URL;
+  img.alt = "Perisai War Safe";
+  img.className = "pm-warsafe-shield";
+  img.referrerPolicy = "no-referrer";
+  img.width = 24;
+  img.height = 24;
+  const txt = document.createElement("span");
+  txt.textContent = "War Safe sampai " + formatWarSafeUtc(warSafe.active_until);
+  badge.append(img, txt);
+  return badge;
+}
+
+function scheduleWarSafeExpiryRefresh() {
+  if (state.warSafeExpireTimer) {
+    clearTimeout(state.warSafeExpireTimer);
+    state.warSafeExpireTimer = null;
+  }
+  const nowMs = Date.now();
+  let soonestMs = Infinity;
+  Object.values(state.warSafe.map || {}).forEach((ws) => {
+    if (!ws || !ws.active_until) return;
+    const endMs = Date.parse(ws.active_until);
+    if (Number.isFinite(endMs) && endMs > nowMs) {
+      soonestMs = Math.min(soonestMs, endMs - nowMs);
+    }
+  });
+  if (Number.isFinite(soonestMs)) {
+    state.warSafeExpireTimer = setTimeout(() => {
+      renderMarket();
+    }, Math.min(soonestMs + 300, 2147483000));
+  }
+}
+
+function openModal({ title, desc, showPrice, defaultPrice, showDurationSelect, confirmLabel, confirmCls, onConfirm }) {
   el("pm-modal-title").textContent = title;
   el("pm-modal-desc").textContent = desc;
   const priceInput = el("pm-modal-price");
   priceInput.style.display = showPrice ? "block" : "none";
   priceInput.value = showPrice && defaultPrice ? String(defaultPrice) : "";
+  const durSel = el("pm-modal-duration");
+  if (durSel) {
+    durSel.style.display = showDurationSelect ? "block" : "none";
+    if (showDurationSelect) durSel.value = "7";
+  }
   const confirmBtn = el("pm-modal-confirm");
   confirmBtn.textContent = confirmLabel || "Konfirmasi";
   confirmBtn.className = "pm-btn " + (confirmCls || "pm-btn-buy");
@@ -1567,7 +1675,8 @@ el("pm-modal-close").addEventListener("click", closeModal);
 el("pm-modal-confirm").addEventListener("click", async () => {
   if (!state.modalAction) return;
   const fn = state.modalAction;
-  const val = el("pm-modal-price").value;
+  const durSel = el("pm-modal-duration");
+  const val = durSel && durSel.style.display !== "none" ? durSel.value : el("pm-modal-price").value;
   closeModal();
   await fn(val);
 });
@@ -1575,13 +1684,19 @@ el("pm-modal-confirm").addEventListener("click", async () => {
 async function loadMarket() {
   const notice = el("pm-sql-notice");
   try {
-    state.market = await fetchRegionMarketData();
+    const [marketData, warSafeData] = await Promise.all([
+      fetchRegionMarketData(),
+      fetchWarSafeMap(),
+    ]);
+    state.market = marketData;
+    state.warSafe = warSafeData;
     notice.style.display = "none";
     notice.textContent = "";
     notice.className = "pm-feedback";
     renderMarket();
   } catch (err) {
     state.market = { source: "error", regions: [], listings: [], transactions: [] };
+    state.warSafe = { available: false, map: {}, error: null };
     notice.style.display = "block";
     notice.className = "pm-feedback is-err";
     notice.textContent = "Gagal memuat data asli Pasar Region dari Supabase: " + (err?.message || String(err));
@@ -1714,7 +1829,12 @@ function renderListings() {
       }));
     }
 
-    body.append(title, countryMeta, sellerMeta, priceEl, actions);
+    body.append(title, countryMeta, sellerMeta, priceEl);
+    const listingWs = state.warSafe.map[reg.region_id];
+    if (listingWs && isWarSafeActive(listingWs)) {
+      body.appendChild(buildWarSafeBadge(listingWs));
+    }
+    body.appendChild(actions);
     card.appendChild(body);
     wrap.appendChild(card);
   });
@@ -1769,7 +1889,16 @@ function renderRegions() {
 
     body.append(title, countryMeta, masterMeta);
 
-    // Ibu kota TIDAK pernah menampilkan tombol jual/beli sama sekali
+    const regWs = !reg.is_capital ? state.warSafe.map[reg.region_id] : null;
+    const wsActive = Boolean(regWs && isWarSafeActive(regWs));
+    const wsUsed = Boolean(regWs && regWs.used_in_reign === true);
+
+    // Ibu kota TIDAK pernah menampilkan badge maupun tombol War Safe
+    if (!reg.is_capital && wsActive) {
+      body.appendChild(buildWarSafeBadge(regWs));
+    }
+
+    // Ibu kota TIDAK pernah menampilkan tombol jual/beli maupun War Safe sama sekali
     if (!reg.is_capital && isOwner) {
       const actions = document.createElement("div");
       actions.className = "pm-actions";
@@ -1832,7 +1961,38 @@ function renderRegions() {
           });
         }));
       }
+
+      if (!wsUsed) {
+        actions.appendChild(makeBtn("Pasang War Safe", "fa-solid fa-shield-halved", "pm-btn-safe", () => {
+          openModal({
+            title: "Pasang War Safe — " + reg.region_name,
+            desc: "Pilih durasi perlindungan perang (1 sampai 15 hari, waktu UTC). Hanya bisa dipasang SATU KALI per masa penguasaan perang: tidak dapat diperpanjang atau dipasang ulang walau region dijual.",
+            showPrice: false,
+            showDurationSelect: true,
+            confirmLabel: "Aktifkan War Safe",
+            confirmCls: "pm-btn-safe",
+            onConfirm: async (val) => {
+              try {
+                const res = await activateRegionWarSafe(state.user, reg.region_id, Number(val));
+                showFeedback("War Safe aktif untuk " + res.region_name + " sampai " + formatWarSafeUtc(res.active_until) + ".", true);
+                await loadMarket();
+              } catch (err) {
+                showFeedback(err.message, false);
+              }
+            },
+          });
+        }));
+      }
       body.appendChild(actions);
+
+      if (wsUsed) {
+        const usedNote = document.createElement("div");
+        usedNote.className = "pm-warsafe-used";
+        usedNote.textContent = wsActive
+          ? "Jatah War Safe sudah dipakai (tidak dapat diperpanjang)."
+          : "Jatah War Safe masa penguasaan ini sudah terpakai (menunggu perpindahan lewat perang).";
+        body.appendChild(usedNote);
+      }
     }
 
     card.appendChild(body);
@@ -1875,6 +2035,7 @@ function renderMarket() {
   renderListings();
   renderRegions();
   renderTransactions();
+  scheduleWarSafeExpiryRefresh();
 }
 
 el("pm-btn-refresh").addEventListener("click", loadMarket);
