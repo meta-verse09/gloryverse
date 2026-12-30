@@ -753,6 +753,7 @@
 							</li>
 							<li><a>Markets <span class="caret"></span></a>
 								<ul class="dropdown-menu">
+									<li><a href="/pasar-region.html"><i class="fa-solid fa-landmark"></i>&nbsp;&nbsp;Pasar Region</a></li>
 									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
 									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
 									<li class="divider"></li>
@@ -1375,5 +1376,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else initExtractionFirebase();
 </script>
 
+
+<script type="module">
+import { initWorkPageRegionMaster } from "/js/region-market.js";
+initWorkPageRegionMaster();
+</script>
 </body>
 </html>

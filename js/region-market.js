@@ -250,6 +250,10 @@ export function simulateAtomicRegionPurchase({ region, listing, seller, buyer, u
 }
 
 function extractRegionNameFromWorkPage() {
+  const catEl = document.getElementById("work-region-name");
+  if (catEl && catEl.textContent && catEl.textContent.trim()) {
+    return catEl.textContent.trim();
+  }
   const el = document.getElementById("bank-page-title");
   if (!el || !el.textContent) return "Jakarta";
   const parts = el.textContent.split(" - ");
@@ -258,7 +262,7 @@ function extractRegionNameFromWorkPage() {
 
 /**
  * Inisialisasi otomatis tampilan info Region Master di dekat negara penguasa
- * pada halaman Work. Ibu kota tidak menampilkan master (hanya info terkunci).
+ * pada 45 halaman Work dan 6 halaman kategori Work. Ibu kota tidak menampilkan master.
  */
 export function initWorkPageRegionMaster() {
   if (typeof document === "undefined") return;
@@ -267,27 +271,50 @@ export function initWorkPageRegionMaster() {
   const ensureSpan = () => {
     let wrap = document.getElementById("gv-work-region-master");
     if (wrap) return wrap;
+
     const rulingEl = document.getElementById("bank-ruling-country") || document.getElementById("bank-ruling-name");
-    if (!rulingEl) return null;
-    const parent = rulingEl.closest(".bank-sub-row") || rulingEl.closest(".bank-subtitle") || rulingEl.parentElement;
-    if (!parent) return null;
-    const dot = document.createElement("span");
-    dot.id = "gv-work-region-master-dot";
-    dot.style.color = "#94a3b8";
-    dot.style.margin = "0 4px";
-    dot.textContent = "•";
-    wrap = document.createElement("span");
-    wrap.id = "gv-work-region-master";
-    wrap.style.whiteSpace = "nowrap";
-    const anchor = rulingEl.parentElement && rulingEl.parentElement !== parent ? rulingEl.parentElement : rulingEl;
-    if (anchor.nextSibling) {
-      parent.insertBefore(wrap, anchor.nextSibling);
-      parent.insertBefore(dot, wrap);
-    } else {
+    if (rulingEl) {
+      const parent = rulingEl.closest(".bank-sub-row") || rulingEl.closest(".bank-subtitle") || rulingEl.parentElement;
+      if (!parent) return null;
+      const dot = document.createElement("span");
+      dot.id = "gv-work-region-master-dot";
+      dot.style.color = "#94a3b8";
+      dot.style.margin = "0 4px";
+      dot.textContent = "•";
+      wrap = document.createElement("span");
+      wrap.id = "gv-work-region-master";
+      wrap.style.whiteSpace = "nowrap";
+      const anchor = rulingEl.parentElement && rulingEl.parentElement !== parent ? rulingEl.parentElement : rulingEl;
+      if (anchor.nextSibling) {
+        parent.insertBefore(wrap, anchor.nextSibling);
+        parent.insertBefore(dot, wrap);
+      } else {
+        parent.appendChild(dot);
+        parent.appendChild(wrap);
+      }
+      return wrap;
+    }
+
+    const catCountryEl = document.getElementById("work-country-name");
+    if (catCountryEl && catCountryEl.parentElement) {
+      const parent = catCountryEl.parentElement;
+      const dot = document.createElement("span");
+      dot.id = "gv-work-region-master-dot";
+      dot.style.color = "#94a3b8";
+      dot.style.margin = "0 6px";
+      dot.style.fontWeight = "400";
+      dot.textContent = "•";
+      wrap = document.createElement("span");
+      wrap.id = "gv-work-region-master";
+      wrap.style.fontSize = "12.5px";
+      wrap.style.fontWeight = "600";
+      wrap.style.color = "#475569";
+      wrap.style.whiteSpace = "nowrap";
       parent.appendChild(dot);
       parent.appendChild(wrap);
+      return wrap;
     }
-    return wrap;
+    return null;
   };
 
   const renderForRegion = (regionData, regionId) => {
@@ -312,7 +339,10 @@ export function initWorkPageRegionMaster() {
     wrap.appendChild(label);
     wrap.appendChild(bold);
     if (regionData && regionData.country_name) {
-      const rcEl = document.getElementById("bank-ruling-country") || document.getElementById("bank-ruling-name");
+      const rcEl =
+        document.getElementById("bank-ruling-country") ||
+        document.getElementById("bank-ruling-name") ||
+        document.getElementById("work-country-name");
       if (rcEl) rcEl.textContent = regionData.country_name;
       const rfEl = document.getElementById("bank-ruling-flag");
       if (rfEl && regionData.country_code) {
@@ -344,9 +374,9 @@ export function initWorkPageRegionMaster() {
 
   refresh(true);
 
-  const titleEl = document.getElementById("bank-page-title");
-  if (titleEl && typeof MutationObserver !== "undefined") {
+  const watchEl = document.getElementById("bank-page-title") || document.getElementById("work-region-name");
+  if (watchEl && typeof MutationObserver !== "undefined") {
     const obs = new MutationObserver(() => refresh(false));
-    obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
+    obs.observe(watchEl, { childList: true, characterData: true, subtree: true });
   }
 }
