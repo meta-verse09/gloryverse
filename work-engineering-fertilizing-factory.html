@@ -2085,5 +2085,10 @@ async function initPage() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPage);
 else initPage();
 </script>
+
+<script type="module">
+import { initWorkPageRegionMaster } from "/js/region-market.js";
+initWorkPageRegionMaster();
+</script>
 </body>
 </html>

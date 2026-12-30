@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=1280">
+	<title>Glory Verse - Pasar Region</title>
+	<meta name="description" content="Glory Verse - Sub-bidang Notary (Writing and Aesthetic): produksi Forms (Governmental, Licensing, Military Form) berbahan Paper & Ink sesuai documentation.html.">
+	<meta name="copyright" content="Glory Verse">
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
+	<link rel="apple-touch-icon" href="/img/favicon.png">
+	<meta name="theme-color" content="#0b1e3a">
+
+	<!-- Google Fonts: Roboto Slab & Roboto -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
+
+	<!-- Core Stylesheets -->
+	<link rel="stylesheet" href="/dashboard.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+	<!-- jQuery & Base Bootstrap helpers -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="/js/base.js"></script>
+
+	<style>
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
+		}
+
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
+		}
+
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+		}
+
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .row {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			margin: 0 -8px;
+		}
+		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
+		body.foe-desktop .col-sm-4 { flex: 0 0 33.333% !important; max-width: 33.333% !important; }
+		body.foe-desktop .col-sm-8 { flex: 0 0 66.666% !important; max-width: 66.666% !important; }
+		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
+
+		/* HERO IMAGE STAGE (FULL 1280px, UNCOVERED, NO OVERLAY) */
+		.foe-hero {
+			position: relative;
+			width: 1280px;
+			min-width: 1280px;
+			margin: 0;
+			padding: 0;
+			background: #0d1917;
+			overflow: visible;
+		}
+		.work-map-card {
+			position: relative;
+			width: 1280px;
+			margin: 0;
+			border: 0;
+			overflow: hidden;
+			background: #10211d;
+		}
+		.work-map-stage {
+			position: relative;
+			width: 1280px;
+			line-height: 0;
+		}
+		.work-map-img {
+			display: block;
+			width: 1280px;
+			height: auto;
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+
+		/* FLOATING HUD TOPBAR & MENU (identical to work-writing-aesthetic.html) */
+		.foe-hud-top {
+			position: absolute;
+			top: 10px;
+			left: 12px;
+			right: 12px;
+			z-index: 25;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			pointer-events: none;
+		}
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			display: flex !important;
+			flex-direction: row !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			flex-wrap: nowrap !important;
+			gap: 12px;
+			padding: 0 !important;
+		}
+		body.foe-desktop .foe-hud-top .brand img {
+			max-height: 36px;
+			width: auto;
+			filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+		}
+		body.foe-desktop .foe-hud-top .game-head .pull-right {
+			float: none !important;
+			flex-wrap: nowrap !important;
+			gap: 10px !important;
+		}
+		body.foe-desktop .foe-hud-top .game-head .label-light {
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			color: #fff6d9;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control {
+			background: rgba(7, 18, 15, 0.65);
+			border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec;
+			padding: 5px 10px;
+			font-size: 12px;
+			height: 30px;
+			border-radius: 6px;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder { color: rgba(235, 226, 200, 0.72); }
+		body.foe-desktop .foe-hud-top .game-head .form-control:focus {
+			border-color: var(--foe-gold);
+			box-shadow: 0 0 0 2px rgba(228, 190, 91, 0.25);
+		}
+
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto;
+			position: static !important;
+			background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 9px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+		}
+		body.foe-desktop .foe-hud-top .topnav .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			padding: 0 8px !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			align-items: center;
+			gap: 2px;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important;
+			padding: 8px 13px !important;
+			font-size: 11.5px !important;
+			font-weight: 700;
+			letter-spacing: 0.45px;
+			border-bottom: 2px solid transparent;
+			border-radius: 6px;
+			white-space: nowrap;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
+			color: var(--foe-gold) !important;
+			background: rgba(228, 190, 91, 0.14) !important;
+			border-bottom-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
+			background: rgba(10, 22, 19, 0.92);
+			border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover {
+			background: rgba(228, 190, 91, 0.18);
+			color: var(--foe-gold);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
+
+		/* FLOATING LEFT SIDEBAR (identical to work-writing-aesthetic.html) */
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute;
+			top: 108px;
+			left: 12px;
+			width: 222px !important;
+			z-index: 20;
+			float: none !important;
+			margin: 0 !important;
+			padding: 10px 10px !important;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
+			color: var(--foe-text) !important;
+			font-size: 11px;
+			line-height: 1.35;
+		}
+		body.foe-desktop .foe-hero .leftbar #player-username {
+			color: var(--foe-gold) !important;
+			font-size: 12.5px;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+		}
+		body.foe-desktop .foe-hero .leftbar #player-avatar {
+			border-color: var(--foe-gold-border) !important;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+		}
+		body.foe-desktop .foe-hero .leftbar .small,
+		body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
+		body.foe-desktop .foe-hero .leftbar .progress {
+			background: rgba(255, 255, 255, 0.16);
+			border-color: rgba(228, 190, 91, 0.35);
+			margin-bottom: 6px;
+			height: 5px;
+		}
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 7px 0 !important;
+			padding: 6px 8px !important;
+			background: rgba(6, 15, 13, 0.52) !important;
+			border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px;
+			color: #f8f5ec;
+		}
+		body.foe-desktop .foe-hero .leftbar .well > div {
+			border-bottom-color: rgba(228, 190, 91, 0.22) !important;
+			padding: 2px 0 !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .well b { color: var(--foe-gold); }
+		body.foe-desktop .foe-hero .leftbar .list-group { margin: 7px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item {
+			background: rgba(6, 15, 13, 0.48) !important;
+			border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px;
+			padding: 5px 8px !important;
+			margin-bottom: 3px;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f8f5ec !important; font-size: 11px; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active {
+			background: rgba(228, 190, 91, 0.22) !important;
+			border-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item.active a { color: var(--foe-gold) !important; font-weight: 700; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover {
+			background: rgba(228, 190, 91, 0.18) !important;
+			border-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a { color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar { margin-top: 7px !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar .well {
+			background: rgba(253, 245, 223, 0.94) !important;
+			color: #5c3a06 !important;
+			padding: 6px 8px !important;
+		}
+
+		/* BELOW-IMAGE LIGHT CONTENT PANEL (matching Writing & Aesthetic / Wood Cutter) */
+		.work-below-sections {
+			width: 1280px;
+			padding: 18px 18px 20px;
+			background: #f4f5f8;
+		}
+		body.foe-desktop .work-below-sections .main {
+			float: none !important;
+			width: 100% !important;
+			margin: 0 !important;
+			padding: 18px !important;
+			background: #ffffff;
+			border: 1px solid #dddedf;
+			border-radius: 8px;
+		}
+		.bank-stage-content {
+			position: relative;
+			padding: 0;
+		}
+		.bank-glass-panel {
+			background: transparent;
+			border: none;
+			border-radius: 0;
+			padding: 0;
+			color: #0f172a;
+			box-shadow: none;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		/* Shared crisp light card style matching parent page */
+		.bank-breadcrumb,
+		.bank-header-row,
+		.bank-subcard,
+		.bank-section-head,
+		.bank-company-card,
+		.bank-empty-card,
+		.bank-footnote-bar {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			box-shadow: none;
+		}
+
+		/* Breadcrumb bar */
+		.bank-breadcrumb {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+			color: #334155;
+			padding: 9px 14px;
+			margin: 0;
+		}
+		.bank-breadcrumb a {
+			color: #1d4ed8;
+			text-decoration: none;
+			font-weight: 700;
+		}
+		.bank-breadcrumb a:hover { text-decoration: underline; }
+		.bank-breadcrumb .sep { color: #94a3b8; font-size: 10px; }
+		.bank-breadcrumb .current { color: #0f172a; font-weight: 700; }
+
+		.bank-header-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			padding: 14px 16px;
+			margin: 0;
+		}
+		.bank-title-block h1 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 22px;
+			font-weight: 700;
+			color: #0f172a;
+			text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.bank-ruling-line {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12.5px;
+			color: #1e293b;
+			margin-bottom: 10px;
+		}
+		.flag-img {
+			width: 24px;
+			height: 16px;
+			object-fit: cover;
+			border-radius: 3px;
+			border: 1px solid rgba(15, 23, 42, 0.25);
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+			vertical-align: middle;
+			flex-shrink: 0;
+		}
+		.bank-rule-badges {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			flex-wrap: wrap;
+		}
+		.bank-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 4px 9px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid rgba(203, 213, 225, 0.95);
+			color: #0f172a;
+		}
+		.bank-pill i { color: #b45309; }
+		.bank-pill.is-energy { background: rgba(240, 253, 244, 0.9); border-color: #86efac; color: #166534; }
+		.bank-pill.is-energy i { color: #16a34a; }
+		.bank-pill.is-shift { background: rgba(224, 242, 254, 0.92); border-color: #7dd3fc; color: #075985; }
+		.bank-pill.is-shift i { color: #0284c7; }
+
+		/* Skill + Productivity mini card */
+		.bank-skill-card {
+			width: 295px;
+			flex-shrink: 0;
+			background: rgba(255, 255, 255, 0.82);
+			border: 1px solid rgba(212, 168, 56, 0.55);
+			border-radius: 9px;
+			padding: 11px 13px;
+		}
+		.bank-skill-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			font-weight: 700;
+			color: #92400e;
+			margin-bottom: 6px;
+		}
+		.bank-skill-bar-track {
+			height: 7px;
+			background: #e2e8f0;
+			border-radius: 4px;
+			overflow: hidden;
+			margin-bottom: 8px;
+			border: 1px solid #cbd5e1;
+		}
+		.bank-skill-bar-fill {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, #16a34a, #d97706);
+			transition: width 0.3s ease;
+		}
+		.bank-prod-line {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			color: #334155;
+			padding-top: 6px;
+			border-top: 1px dashed #cbd5e1;
+		}
+		.bank-prod-score {
+			font-size: 15px;
+			font-weight: 700;
+			color: #15803d;
+		}
+
+		/* Output & Recipe Showcase (2 floating cards with visible bg gap) */
+		.bank-output-grid {
+			display: grid;
+			grid-template-columns: 1.25fr 1fr;
+			gap: 14px;
+			margin: 0;
+		}
+		.bank-subcard {
+			padding: 13px 15px;
+		}
+		.bank-output-hero {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		.bank-receipt-img {
+			width: 76px;
+			height: 76px;
+			border-radius: 10px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+			flex-shrink: 0;
+		}
+		.bank-output-meta h2 {
+			margin: 0 0 3px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 15.5px;
+			color: #0f172a;
+		}
+		.bank-output-meta p {
+			margin: 0 0 6px;
+			font-size: 11.5px;
+			color: #334155;
+			line-height: 1.45;
+		}
+		.bank-output-meta code {
+			background: rgba(241, 245, 249, 0.92);
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
+		}
+		.bank-mat-row {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 7px;
+			margin-top: 9px;
+		}
+		.bank-mat-chip {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			padding: 6px 7px;
+			border-radius: 7px;
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid #cbd5e1;
+		}
+		.bank-mat-chip.is-ref {
+			opacity: 0.88;
+			border-style: dashed;
+			background: rgba(241, 245, 249, 0.78);
+		}
+		.bank-mat-chip img {
+			width: 28px;
+			height: 28px;
+			border-radius: 5px;
+			object-fit: cover;
+			flex-shrink: 0;
+			border: 1px solid rgba(15, 23, 42, 0.15);
+		}
+		.bank-mat-icon-pair {
+			display: flex;
+			align-items: center;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.bank-mat-icon-pair img {
+			width: 22px;
+			height: 22px;
+			object-fit: contain;
+		}
+		.bank-mat-chip b {
+			display: block;
+			font-size: 11px;
+			color: #0f172a;
+			line-height: 1.2;
+		}
+		.bank-mat-chip small {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+			line-height: 1.2;
+		}
+
+		/* Stats Bar for Supabase bank stock/license/balance */
+		.bank-kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 9px;
+			height: 100%;
+		}
+		.bank-kpi-box {
+			background: rgba(248, 250, 252, 0.88);
+			border: 1px solid rgba(212, 168, 56, 0.45);
+			border-radius: 8px;
+			padding: 8px 10px;
+			display: flex;
+			align-items: center;
+			gap: 9px;
+		}
+		.bank-kpi-box img {
+			width: 32px;
+			height: 32px;
+			border-radius: 6px;
+			object-fit: cover;
+			border: 1px solid rgba(212, 168, 56, 0.65);
+			flex-shrink: 0;
+		}
+		.bank-kpi-box span {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+			text-transform: uppercase;
+			letter-spacing: 0.3px;
+		}
+		.bank-kpi-box b {
+			display: block;
+			font-size: 13.5px;
+			color: #0f172a;
+		}
+
+		/* Alert Box */
+		.bank-alert {
+			display: none;
+			margin: 0;
+			padding: 10px 14px;
+			border-radius: 9px;
+			font-size: 12.5px;
+			line-height: 1.45;
+			backdrop-filter: blur(5px);
+			-webkit-backdrop-filter: blur(5px);
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+		}
+		.bank-alert.is-visible { display: flex; align-items: center; gap: 10px; }
+		.bank-alert.is-info { background: rgba(224, 242, 254, 0.92); border: 1px solid #38bdf8; color: #0c4a6e; }
+		.bank-alert.is-success { background: rgba(220, 252, 231, 0.94); border: 1px solid #4ade80; color: #14532d; }
+		.bank-alert.is-warning { background: rgba(254, 243, 199, 0.94); border: 1px solid #f59e0b; color: #78350f; }
+		.bank-alert.is-error { background: rgba(254, 226, 226, 0.94); border: 1px solid #f87171; color: #7f1d1d; }
+
+		/* Companies Header & Filter Tabs */
+		.bank-section-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin: 0;
+			padding: 10px 15px;
+		}
+		.bank-section-head h3 {
+			margin: 0;
+			font-family: 'Roboto Slab', serif;
+			font-size: 15px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.bank-filter-group {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.bank-filter-btn {
+			padding: 5px 11px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			background: rgba(255, 255, 255, 0.85);
+			border: 1px solid #cbd5e1;
+			color: #334155;
+			cursor: pointer;
+		}
+		.bank-filter-btn.is-active,
+		.bank-filter-btn:hover {
+			background: #fef3c7;
+			border-color: #d97706;
+			color: #78350f;
+		}
+
+		/* Company Branch Cards */
+		.bank-company-list {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+		.bank-company-card {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			padding: 13px 15px;
+			background: rgba(255, 255, 255, 0.82);
+		}
+		.bank-company-card.is-frozen {
+			background: rgba(235, 244, 252, 0.78);
+			border-color: rgba(100, 116, 139, 0.55);
+		}
+		.bank-comp-left {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			min-width: 0;
+			flex: 1;
+		}
+		.bank-comp-thumb {
+			width: 58px;
+			height: 58px;
+			border-radius: 9px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			flex-shrink: 0;
+		}
+		.bank-company-card.is-frozen .bank-comp-thumb {
+			filter: grayscale(0.55) brightness(0.95);
+			border-color: #94a3b8;
+		}
+		.bank-comp-info { min-width: 0; flex: 1; }
+		.bank-comp-title-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 4px;
+		}
+		.bank-comp-title-row b {
+			font-family: 'Roboto Slab', serif;
+			font-size: 14.5px;
+			color: #0f172a;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.bank-status-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 2px 8px;
+			border-radius: 5px;
+			font-size: 10px;
+			font-weight: 800;
+			letter-spacing: 0.4px;
+			text-transform: uppercase;
+		}
+		.bank-status-badge.is-active {
+			background: #dcfce7;
+			border: 1px solid #22c55e;
+			color: #166534;
+		}
+		.bank-status-badge.is-frozen {
+			background: #e0f2fe;
+			border: 1px solid #38bdf8;
+			color: #075985;
+		}
+		.bank-comp-owner {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 11.5px;
+			color: #334155;
+			margin-bottom: 5px;
+		}
+		.bank-comp-metrics {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex-wrap: wrap;
+			font-size: 11px;
+			color: #334155;
+		}
+		.bank-comp-metrics b { color: #0f172a; }
+		.bank-frozen-reason {
+			margin-top: 4px;
+			font-size: 10.5px;
+			color: #0369a1;
+			font-weight: 600;
+		}
+
+		.bank-comp-actions {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 6px;
+			flex-shrink: 0;
+			min-width: 190px;
+		}
+		.bank-wage-box {
+			text-align: right;
+		}
+		.bank-wage-box span {
+			display: block;
+			font-size: 10px;
+			color: #475569;
+		}
+		.bank-wage-box b {
+			font-size: 14px;
+			color: #15803d;
+		}
+		.bank-btn-apply,
+		.bank-btn-work {
+			width: 100%;
+			padding: 7px 14px;
+			border-radius: 7px;
+			font-size: 12px;
+			font-weight: 700;
+			border: 1px solid transparent;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			transition: transform 0.14s ease, filter 0.14s ease;
+		}
+		.bank-btn-apply {
+			background: linear-gradient(180deg, #f5d36d, #c99722);
+			border-color: #b45309;
+			color: #1f1402;
+		}
+		.bank-btn-work {
+			background: linear-gradient(180deg, #22c55e, #15803d);
+			border-color: #166534;
+			color: #ffffff;
+		}
+		.bank-btn-apply:hover:not(:disabled),
+		.bank-btn-work:hover:not(:disabled) {
+			transform: translateY(-1px);
+			filter: brightness(1.06);
+		}
+		.bank-btn-frozen,
+		.bank-btn-apply:disabled,
+		.bank-btn-work:disabled {
+			width: 100%;
+			padding: 7px 14px;
+			border-radius: 7px;
+			font-size: 11.5px;
+			font-weight: 700;
+			background: #e2e8f0;
+			border: 1px solid #94a3b8;
+			color: #475569;
+			cursor: not-allowed;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+		}
+		.bank-resign-link {
+			background: transparent;
+			border: none;
+			color: #b91c1c;
+			font-size: 10.5px;
+			cursor: pointer;
+			padding: 0;
+			text-decoration: underline;
+		}
+
+		/* Empty State with Generated Illustration */
+		.bank-empty-card {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+			padding: 16px 18px;
+			background: rgba(255, 255, 255, 0.80);
+			border-style: dashed;
+		}
+		.bank-empty-img {
+			width: 280px;
+			height: 160px;
+			border-radius: 9px;
+			object-fit: cover;
+			border: 2px solid #d4a838;
+			box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+			flex-shrink: 0;
+		}
+		.bank-empty-body h4 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 16px;
+			color: #92400e;
+		}
+		.bank-empty-body p {
+			margin: 0 0 12px;
+			font-size: 12.5px;
+			color: #334155;
+			line-height: 1.5;
+		}
+		.bank-empty-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.bank-footnote-bar {
+			padding: 8px 13px;
+			font-size: 11px;
+			color: #334155;
+			margin: 0;
+			line-height: 1.5;
+		}
+		.bank-footnote-bar code {
+			background: #f1f5f9;
+			color: #0f172a;
+			padding: 1px 4px;
+			border-radius: 3px;
+			border: 1px solid #cbd5e1;
+		}
+
+		/* Refresh Notice Bar (slim dark strip matching hub) */
+		body.foe-desktop .refresh-notice-bar {
+			width: 1280px;
+			background: #0f1f1c;
+			border-top: 2px solid var(--foe-gold-border);
+			border-bottom: 1px solid #1f3330;
+			padding: 7px 18px;
+			color: #e9e4d3;
+			font-size: 12px;
+			flex-wrap: nowrap;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		body.foe-desktop .refresh-notice-bar b { color: var(--foe-gold); }
+		body.foe-desktop .refresh-notice-bar .btn-default {
+			background: rgba(255, 255, 255, 0.12);
+			color: #f8f5ec;
+			border-color: rgba(228, 190, 91, 0.45);
+		}
+		body.foe-desktop .refresh-notice-bar .btn-default:hover {
+			background: rgba(228, 190, 91, 0.22);
+			border-color: var(--foe-gold);
+		}
+
+		/* Modal styling matching hub */
+		.modal {
+			display: none;
+			position: fixed;
+			top: 0; right: 0; bottom: 0; left: 0;
+			z-index: 1050;
+			overflow-x: hidden;
+			overflow-y: auto;
+			outline: 0;
+		}
+		.modal.fade { opacity: 0; transition: opacity 0.15s linear; }
+		.modal.in { opacity: 1; }
+		.modal-dialog { position: relative; width: 560px; max-width: calc(100% - 32px); margin: 60px auto; }
+		.modal-content {
+			position: relative;
+			background-color: #ffffff;
+			border: 1px solid rgba(15, 23, 42, 0.18);
+			border-radius: 8px;
+			box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+			overflow: hidden;
+		}
+		.modal-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+		.modal-header .close { order: 2; background: transparent; border: none; font-size: 22px; line-height: 1; color: #64748b; cursor: pointer; }
+		.modal-header .modal-title { margin: 0; font-size: 16px; }
+		.modal-body { padding: 16px 18px; }
+		.modal-footer { padding: 12px 18px; text-align: right; }
+		.modal-backdrop {
+			position: fixed;
+			top: 0; right: 0; bottom: 0; left: 0;
+			z-index: 1040;
+			background-color: #000;
+			opacity: 0;
+			transition: opacity 0.15s linear;
+		}
+		.modal-backdrop.in { opacity: 0.5; }
+		.modal-open { overflow: hidden; }
+
+		.ad-wrap {
+			width: 1280px;
+			padding: 0 18px;
+			background: #f4f5f8;
+			text-align: center;
+		}
+
+		body.foe-desktop .footer {
+			width: 1280px;
+			min-width: 1280px;
+			margin-top: 0 !important;
+			padding: 20px 18px;
+		}
+
+		/* Notary documentation recipe reference */
+		.cf-recipe-card {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 12px 14px;
+		}
+		.cf-recipe-card h4 {
+			margin: 0 0 8px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 13.5px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 7px;
+		}
+		.cf-recipe-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 11.5px;
+		}
+		.cf-recipe-table th,
+		.cf-recipe-table td {
+			padding: 6px 8px;
+			border-bottom: 1px solid #e2e8f0;
+			text-align: left;
+			vertical-align: top;
+			color: #334155;
+		}
+		.cf-recipe-table th {
+			background: #f1f5f9;
+			color: #0f172a;
+			font-weight: 700;
+			font-size: 10.5px;
+			text-transform: uppercase;
+			letter-spacing: 0.25px;
+		}
+		.cf-recipe-table tr.is-primary td {
+			background: #fefce8;
+			color: #0f172a;
+		}
+		.cf-recipe-table tr:last-child td { border-bottom: none; }
+		.cf-primary-tag {
+			display: inline-block;
+			margin-left: 5px;
+			padding: 1px 6px;
+			font-size: 9.5px;
+			font-weight: 700;
+			border-radius: 4px;
+			background: #dcfce7;
+			border: 1px solid #86efac;
+			color: #166534;
+		}
+	</style>
+
+		.pm-notice {
+			display: none;
+			background: #fffbeb;
+			border: 1px solid #fcd34d;
+			color: #92400e;
+			border-radius: 8px;
+			padding: 10px 14px;
+			font-size: 12px;
+		}
+		.pm-feedback {
+			display: none;
+			border-radius: 8px;
+			padding: 10px 14px;
+			font-size: 12.5px;
+			font-weight: 600;
+		}
+		.pm-feedback.is-ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+		.pm-feedback.is-err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+		.pm-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+		.pm-card {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+			background: #ffffff;
+			border: 1px solid #d5dbe3;
+			border-radius: 10px;
+			padding: 12px;
+			box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+		}
+		.pm-card.is-capital {
+			background: #f8fafc;
+			border-color: #cbd5e1;
+		}
+		.pm-region-img {
+			width: 84px;
+			height: 84px;
+			border-radius: 10px;
+			object-fit: cover;
+			border: 1px solid #cbd5e1;
+			flex-shrink: 0;
+			display: block;
+		}
+		.pm-card-body {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+		.pm-card-title {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		.pm-card-title b {
+			font-family: 'Roboto Slab', serif;
+			font-size: 15px;
+			color: #0f172a;
+		}
+		.pm-meta {
+			font-size: 12px;
+			color: #475569;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+		.pm-price {
+			font-size: 13.5px;
+			font-weight: 700;
+			color: #b45309;
+		}
+		.pm-actions {
+			display: flex;
+			gap: 6px;
+			margin-top: 6px;
+			flex-wrap: wrap;
+		}
+		.pm-btn {
+			border: 1px solid transparent;
+			border-radius: 6px;
+			padding: 5px 11px;
+			font-size: 11.5px;
+			font-weight: 700;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+		}
+		.pm-btn-buy { background: linear-gradient(180deg, #f5d36d, #e4b53c); border-color: #b4831c; color: #3a2600; }
+		.pm-btn-sell { background: #1d4ed8; border-color: #1e40af; color: #fff; }
+		.pm-btn-cancel { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+		.pm-btn-sec { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+		.pm-tag {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 2px 7px;
+			border-radius: 4px;
+			font-size: 10px;
+			font-weight: 700;
+		}
+		.pm-tag-cap { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+		.pm-tag-sale { background: #dcfce7; border: 1px solid #4ade80; color: #166534; }
+		.pm-tag-free { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; }
+		.pm-empty {
+			background: #f8fafc;
+			border: 1px dashed #cbd5e1;
+			border-radius: 8px;
+			padding: 18px;
+			text-align: center;
+			font-size: 12.5px;
+			color: #64748b;
+		}
+		.pm-modal-backdrop {
+			display: none;
+			position: fixed;
+			inset: 0;
+			background: rgba(15, 23, 42, 0.55);
+			z-index: 9999;
+			align-items: center;
+			justify-content: center;
+		}
+		.pm-modal-backdrop.is-open { display: flex; }
+		.pm-modal {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			border-radius: 10px;
+			width: 400px;
+			max-width: 92vw;
+			padding: 18px;
+			box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+		}
+		.pm-modal h4 { margin: 0 0 8px; font-family: 'Roboto Slab', serif; color: #0f172a; }
+		.pm-modal p { margin: 0 0 12px; font-size: 12.5px; color: #475569; }
+		.pm-input {
+			width: 100%;
+			padding: 8px 10px;
+			border: 1px solid #cbd5e1;
+			border-radius: 6px;
+			font-size: 13px;
+			margin-bottom: 12px;
+		}
+		.pm-flag { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; border: 1px solid #cbd5e1; }
+		.pm-refresh-hidden { display: none !important; }
+	</style>
+</head>
+<body class="foe-desktop">
+<div class="viewport">
+<div class="page">
+<div class="contents">
+<div class="foe-hero">
+		<div class="work-map-card">
+			<div class="work-map-stage">
+				<img class="work-map-img" src="/assets/pasar-region-hero.jpg" alt="Pasar Region Glory Verse">
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU -->
+		<div class="foe-hud-top">
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<div style="text-align: right;">
+							<span class="label label-light" title="Waktu Resmi Server (London / GMT)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+
+						<div style="min-width: 200px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
+							</form>
+						</div>
+
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+							<li class="active"><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li class="active"><a href="/pasar-region.html"><i class="fa-solid fa-landmark"></i>&nbsp;&nbsp;Pasar Region</a></li>
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+								</ul>
+							</li>
+							<li><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+								</ul>
+							</li>
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<!-- FLOATING LEFT SIDEBAR -->
+		<div class="leftbar">
+			<div style="position: relative; padding-left: 56px; min-height: 48px; margin-bottom: 8px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="46" height="46" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 12.5px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Energy:</b></span>
+				<span id="stat-energy-val" style="font-weight: 700;">...</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Health:</b></span>
+				<span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
+
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>XP Level:</b></span>
+				<span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
+
+			<div class="text-center" style="margin: 6px 0;">
+				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
+			</div>
+
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
+					<b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span>
+					<b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
+					<b><span id="stat-gold">...</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span>
+					<b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Dashboard</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
+				<li class="list-group-item"><a href="/work-gathering.html"><i class="fa-solid fa-wheat-awn" style="margin-right: 6px;"></i> Gathering</a></li>
+				<li class="list-group-item"><a href="/work-hand-working.html"><i class="fa-solid fa-hands" style="margin-right: 6px;"></i> Hand Working</a></li>
+				<li class="list-group-item"><a href="/work-extraction.html"><i class="fa-solid fa-gem" style="margin-right: 6px;"></i> Extraction</a></li>
+				<li class="list-group-item"><a href="/work-guest-service.html"><i class="fa-solid fa-bell-concierge" style="margin-right: 6px;"></i> Guest Service</a></li>
+				<li class="list-group-item"><a href="/work-engineering.html"><i class="fa-solid fa-gears" style="margin-right: 6px;"></i> Engineering</a></li>
+				<li class="list-group-item"><a href="/work-writing-aesthetic.html"><i class="fa-solid fa-feather-pointed" style="margin-right: 6px;"></i> Writing &amp; Aesthetic</a></li>
+				<li class="list-group-item"><a href="/my_companies.html"><i class="fa-solid fa-building" style="margin-right: 6px;"></i> Perusahaan Saya</a></li>
+				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-boxes-stacked" style="margin-right: 6px;"></i> Inventaris Barang</a></li>
+			</ul>
+
+			<div style="display: flex; gap: 5px; margin-bottom: 6px;">
+				<a class="btn btn-success btn-sm btn-block" href="/topup.html" style="padding: 4px 6px;"><i class="fa-solid fa-download"></i> Invest</a>
+				<a class="btn btn-danger btn-sm btn-block" href="/withdraw.html" style="padding: 4px 6px;"><i class="fa-solid fa-upload"></i> Withdraw</a>
+			</div>
+
+			<div id="auth-prompt-sidebar"></div>
+		</div>
+	</div>
+
+	<!-- REFRESH NOTICE BAR -->
+	<div class="refresh-notice-bar">
+		<div>
+			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
+			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Notary lewat <code>js/supabase-notary.js</code>.</span>
+		</div>
+		<div>
+			<button id="btn-manual-refresh" class="btn btn-default btn-sm" title="Muat ulang data dari database">
+				<i class="fa-solid fa-arrows-rotate"></i> Refresh Halaman (F5)
+			</button>
+			<span id="firebase-connection-status" class="label label-light" style="margin-left: 6px; background: #e2e8f0; color: #475569;">
+				Menghubungkan ke Firebase...
+			</span>
+		</div>
+	</div>
+
+	<!-- BELOW IMAGE: ALL BANK CONTENT ON STANDARD LIGHT PANEL -->
+	<div class="work-below-sections">
+		<div class="main">
+			<div class="bank-stage-content">
+				
+			<div class="bank-glass-panel">
+				<nav class="bank-breadcrumb" aria-label="Breadcrumb">
+					<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+					<span class="current">Pasar Region</span>
+				</nav>
+
+				<div class="bank-header-row">
+					<div class="bank-title-block">
+						<h1><i class="fa-solid fa-landmark" style="color:#b45309;"></i> <span>Pasar Region</span></h1>
+						<div class="bank-sub-row">
+							<span>Jual-beli kekuasaan region non-ibu kota secara atomik dalam Gold.</span>
+							<span style="color:#94a3b8;">&bull;</span>
+							<span>Kewarganegaraan Anda: <img id="pm-player-flag" class="pm-flag" src="https://flagcdn.com/w40/id.png" alt="Bendera"> <b id="pm-player-country">Indonesia</b></span>
+						</div>
+						<div class="bank-rule-badges">
+							<span class="bank-pill"><i class="fa-solid fa-shield-halved"></i> Ibu kota tidak bisa dijual</span>
+							<span class="bank-pill"><i class="fa-solid fa-right-left"></i> Transaksi atomik Gold</span>
+							<span class="bank-pill"><i class="fa-solid fa-flag"></i> Penguasa ikut pembeli</span>
+							<span class="bank-pill"><i class="fa-solid fa-building-lock"></i> Perusahaan asing tetap BEKU</span>
+						</div>
+					</div>
+					<div class="bank-skill-card">
+						<div class="bank-skill-top">
+							<span><i class="fa-solid fa-coins"></i> Saldo Gold Anda</span>
+						</div>
+						<div class="bank-skill-num" id="pm-gold-balance">-</div>
+						<div class="bank-skill-sub" id="pm-login-status">Belum login</div>
+					</div>
+				</div>
+
+				<div id="pm-sql-notice" class="pm-notice">
+					<i class="fa-solid fa-database"></i> Tabel Pasar Region belum tersedia di Supabase. Jalankan berurutan <code>supabase/region-master-1.sql</code>, <code>supabase/region-master-2.sql</code>, dan <code>supabase/region-master-3.sql</code> di SQL Editor Supabase. Data yang tampil saat ini adalah pratinjau awal.
+				</div>
+				<div id="pm-feedback" class="pm-feedback" role="status"></div>
+
+				<div class="bank-section-head">
+					<h3><i class="fa-solid fa-tags" style="color:#b45309;"></i> Region yang Sedang Dijual</h3>
+					<button type="button" class="pm-btn pm-btn-sec" id="pm-btn-refresh"><i class="fa-solid fa-rotate"></i> Muat Ulang</button>
+				</div>
+				<div id="pm-listings-container" class="pm-grid"></div>
+
+				<div class="bank-section-head" style="margin-top:6px;">
+					<h3><i class="fa-solid fa-map-location-dot" style="color:#1d4ed8;"></i> Daftar Region &amp; Status Master</h3>
+				</div>
+				<div id="pm-regions-container" class="pm-grid"></div>
+
+				<div class="cf-recipe-card" style="margin-top:6px;">
+					<h4><i class="fa-solid fa-clock-rotate-left" style="color:#0f766e;"></i> Riwayat Transaksi Region (UTC)</h4>
+					<table class="cf-recipe-table">
+						<thead>
+							<tr>
+								<th>Region</th>
+								<th>Penjual</th>
+								<th>Pembeli</th>
+								<th>Harga (Gold)</th>
+								<th>Waktu UTC</th>
+							</tr>
+						</thead>
+						<tbody id="pm-tx-tbody">
+							<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada transaksi region.</td></tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="bank-footnote-bar">
+					<i class="fa-solid fa-circle-info" style="color:#1d4ed8;"></i>
+					<span>Setiap region non-ibu kota memiliki satu <b>Region Master</b>. Ibu kota tidak memiliki master, tidak dapat diserang, dan tidak dapat dijual. Saat pembelian berhasil, saldo Gold berpindah secara atomik, master berganti ke pembeli, negara penguasa mengikuti kewarganegaraan pembeli, dan perusahaan asing di region tersebut otomatis tetap berstatus <b>BEKU</b>.</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="pm-modal-backdrop" id="pm-modal-backdrop">
+	<div class="pm-modal" role="dialog" aria-modal="true">
+		<h4 id="pm-modal-title">Konfirmasi</h4>
+		<p id="pm-modal-desc"></p>
+		<input type="number" id="pm-modal-price" class="pm-input" min="0.01" step="0.01" placeholder="Harga dalam Gold (mis. 50)" style="display:none;">
+		<div style="display:flex; justify-content:flex-end; gap:8px;">
+			<button type="button" class="pm-btn pm-btn-sec" id="pm-modal-close">Batal</button>
+			<button type="button" class="pm-btn pm-btn-buy" id="pm-modal-confirm">Konfirmasi</button>
+		</div>
+	</div>
+</div>
+
+</div><!-- end .contents -->
+<div class="footer">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="copyright">
+					Copyright &copy; 2026 Glory Verse. Seluruh hak cipta dilindungi.<br>
+					<a href="/privacy_policy.html">Kebijakan Privasi</a> | <a href="/tos.html">Syarat &amp; Ketentuan</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</div><!-- end .page -->
+</div><!-- end .viewport -->
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import { syncSidebarPlayerState, renderSidebarGuestState } from "/js/player-state.js";
+import {
+  getRegionImageUrl,
+  fetchRegionMarketData,
+  listRegionForSale,
+  cancelRegionListing,
+  buyRegionListing,
+} from "/js/region-market.js";
+
+const firebaseConfig = {
+	projectId: "gen-lang-client-0514427323",
+	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
+	apiKey: "AIzaSyAt3OUy0y-K_oNC2KDtIBcXPSujqubxzIc",
+	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
+	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
+	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
+	messagingSenderId: "16121083015",
+	measurementId: "",
+	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const state = {
+  user: null,
+  playerName: "Player",
+  countryCode: "ID",
+  countryName: "Indonesia",
+  regionName: "Jakarta",
+  gold: 0,
+  market: { source: "loading", regions: [], listings: [], transactions: [] },
+  modalAction: null,
+};
+
+const flagUrl = (cc) => {
+  const c = String(cc || "id").trim().toLowerCase();
+  const map = { ph: "ph", sg: "sg", my: "my", us: "us", jp: "jp", id: "id" };
+  return "https://flagcdn.com/w40/" + (map[c] || c.slice(0, 2) || "id") + ".png";
+};
+const el = (id) => document.getElementById(id);
+const fmtGold = (n) => Number(n || 0).toFixed(2) + " Gold";
+const fmtUtc = (iso) => iso ? new Date(iso).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "-";
+
+function showFeedback(msg, isOk) {
+  const box = el("pm-feedback");
+  if (!box) return;
+  box.textContent = msg;
+  box.className = "pm-feedback " + (isOk ? "is-ok" : "is-err");
+}
+
+function makeImg(src, alt, cls) {
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = alt;
+  img.className = cls;
+  return img;
+}
+
+function makeBtn(label, iconCls, btnCls, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pm-btn " + btnCls;
+  if (iconCls) {
+    const ic = document.createElement("i");
+    ic.className = iconCls;
+    b.appendChild(ic);
+  }
+  b.appendChild(document.createTextNode(" " + label));
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function openModal({ title, desc, showPrice, defaultPrice, confirmLabel, confirmCls, onConfirm }) {
+  el("pm-modal-title").textContent = title;
+  el("pm-modal-desc").textContent = desc;
+  const priceInput = el("pm-modal-price");
+  priceInput.style.display = showPrice ? "block" : "none";
+  priceInput.value = showPrice && defaultPrice ? String(defaultPrice) : "";
+  const confirmBtn = el("pm-modal-confirm");
+  confirmBtn.textContent = confirmLabel || "Konfirmasi";
+  confirmBtn.className = "pm-btn " + (confirmCls || "pm-btn-buy");
+  state.modalAction = onConfirm;
+  el("pm-modal-backdrop").classList.add("is-open");
+}
+
+function closeModal() {
+  el("pm-modal-backdrop").classList.remove("is-open");
+  state.modalAction = null;
+}
+
+el("pm-modal-close").addEventListener("click", closeModal);
+el("pm-modal-confirm").addEventListener("click", async () => {
+  if (!state.modalAction) return;
+  const fn = state.modalAction;
+  const val = el("pm-modal-price").value;
+  closeModal();
+  await fn(val);
+});
+
+async function loadMarket() {
+  state.market = await fetchRegionMarketData();
+  el("pm-sql-notice").style.display = state.market.source === "pending-sql" ? "block" : "none";
+  renderMarket();
+}
+
+function renderListings() {
+  const wrap = el("pm-listings-container");
+  wrap.textContent = "";
+  const regionMap = new Map(state.market.regions.map((r) => [r.region_id, r]));
+  const visible = state.market.listings.filter((l) => {
+    const reg = regionMap.get(l.region_id);
+    return reg && reg.is_capital !== true;
+  });
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "pm-empty";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = "Saat ini belum ada region yang dipasang untuk dijual di Pasar Region.";
+    wrap.appendChild(empty);
+    return;
+  }
+  visible.forEach((l) => {
+    const reg = regionMap.get(l.region_id);
+    const isOwner = state.user && (l.seller_firebase_uid === state.user.uid || reg.master_firebase_uid === state.user.uid);
+    const card = document.createElement("div");
+    card.className = "pm-card";
+    card.appendChild(makeImg(getRegionImageUrl(reg), reg.region_name, "pm-region-img"));
+
+    const body = document.createElement("div");
+    body.className = "pm-card-body";
+    const title = document.createElement("div");
+    title.className = "pm-card-title";
+    const nameB = document.createElement("b");
+    nameB.textContent = reg.region_name;
+    const tag = document.createElement("span");
+    tag.className = "pm-tag pm-tag-sale";
+    tag.textContent = "DIJUAL";
+    title.append(nameB, tag);
+
+    const countryMeta = document.createElement("div");
+    countryMeta.className = "pm-meta";
+    countryMeta.appendChild(document.createTextNode("Negara penguasa: "));
+    countryMeta.appendChild(makeImg(flagUrl(reg.country_code), reg.country_name, "pm-flag"));
+    const cB = document.createElement("b");
+    cB.textContent = reg.country_name;
+    countryMeta.appendChild(cB);
+
+    const sellerMeta = document.createElement("div");
+    sellerMeta.className = "pm-meta";
+    sellerMeta.textContent = "Master penjual: " + (l.seller_name || "-");
+
+    const priceEl = document.createElement("div");
+    priceEl.className = "pm-price";
+    priceEl.textContent = fmtGold(l.price_gold);
+
+    const actions = document.createElement("div");
+    actions.className = "pm-actions";
+    if (isOwner) {
+      actions.appendChild(makeBtn("Ubah Harga", "fa-solid fa-pen", "pm-btn-sell", () => {
+        openModal({
+          title: "Ubah Harga — " + reg.region_name,
+          desc: "Masukkan harga jual baru dalam Gold untuk region ini.",
+          showPrice: true,
+          defaultPrice: l.price_gold,
+          confirmLabel: "Simpan Harga",
+          confirmCls: "pm-btn-sell",
+          onConfirm: async (val) => {
+            try {
+              await listRegionForSale(state.user, reg.region_id, val);
+              showFeedback("Harga listing " + reg.region_name + " berhasil diperbarui.", true);
+              await loadMarket();
+            } catch (err) {
+              showFeedback(err.message, false);
+            }
+          },
+        });
+      }));
+      actions.appendChild(makeBtn("Batalkan", "fa-solid fa-xmark", "pm-btn-cancel", () => {
+        openModal({
+          title: "Batalkan Listing — " + reg.region_name,
+          desc: "Hapus region ini dari daftar jual Pasar Region?",
+          showPrice: false,
+          confirmLabel: "Batalkan Listing",
+          confirmCls: "pm-btn-cancel",
+          onConfirm: async () => {
+            try {
+              await cancelRegionListing(state.user, reg.region_id);
+              showFeedback("Listing " + reg.region_name + " berhasil dibatalkan.", true);
+              await loadMarket();
+            } catch (err) {
+              showFeedback(err.message, false);
+            }
+          },
+        });
+      }));
+    } else {
+      actions.appendChild(makeBtn("Beli", "fa-solid fa-cart-shopping", "pm-btn-buy", () => {
+        if (!state.user) {
+          showFeedback("Silakan login Google terlebih dahulu untuk membeli region.", false);
+          return;
+        }
+        openModal({
+          title: "Konfirmasi Beli — " + reg.region_name,
+          desc: "Beli " + reg.region_name + " seharga " + fmtGold(l.price_gold) + "? Negara penguasa akan pindah menjadi " + state.countryName + " jika transaksi berhasil.",
+          showPrice: false,
+          confirmLabel: "Beli " + fmtGold(l.price_gold),
+          confirmCls: "pm-btn-buy",
+          onConfirm: async () => {
+            try {
+              const res = await buyRegionListing(state.user, reg.region_id, {
+                name: state.playerName,
+                countryCode: state.countryCode,
+                countryName: state.countryName,
+              });
+              showFeedback("Berhasil membeli " + res.region_name + " seharga " + fmtGold(res.price_gold) + "! Negara penguasa kini " + res.new_country_name + ".", true);
+              await syncSidebarPlayerState(state.user, { force: true }).then((st) => {
+                if (st?.player) {
+                  state.gold = Number(st.player.gold ?? state.gold);
+                  el("pm-gold-balance").textContent = fmtGold(state.gold);
+                }
+              });
+              await loadMarket();
+            } catch (err) {
+              showFeedback(err.message, false);
+            }
+          },
+        });
+      }));
+    }
+
+    body.append(title, countryMeta, sellerMeta, priceEl, actions);
+    card.appendChild(body);
+    wrap.appendChild(card);
+  });
+}
+
+function renderRegions() {
+  const wrap = el("pm-regions-container");
+  wrap.textContent = "";
+  const listingMap = new Map(state.market.listings.map((l) => [l.region_id, l]));
+  state.market.regions.forEach((reg) => {
+    const listing = listingMap.get(reg.region_id);
+    const isOwner = state.user && !reg.is_capital && reg.master_firebase_uid === state.user.uid;
+    const card = document.createElement("div");
+    card.className = "pm-card" + (reg.is_capital ? " is-capital" : "");
+    card.appendChild(makeImg(getRegionImageUrl(reg), reg.region_name, "pm-region-img"));
+
+    const body = document.createElement("div");
+    body.className = "pm-card-body";
+    const title = document.createElement("div");
+    title.className = "pm-card-title";
+    const nameB = document.createElement("b");
+    nameB.textContent = reg.region_name;
+    title.appendChild(nameB);
+    const tag = document.createElement("span");
+    if (reg.is_capital) {
+      tag.className = "pm-tag pm-tag-cap";
+      tag.textContent = "IBU KOTA (TERKUNCI)";
+    } else if (listing) {
+      tag.className = "pm-tag pm-tag-sale";
+      tag.textContent = "DIJUAL " + fmtGold(listing.price_gold);
+    } else {
+      tag.className = "pm-tag pm-tag-free";
+      tag.textContent = "NON-IBU KOTA";
+    }
+    title.appendChild(tag);
+
+    const countryMeta = document.createElement("div");
+    countryMeta.className = "pm-meta";
+    countryMeta.appendChild(document.createTextNode("Negara penguasa: "));
+    countryMeta.appendChild(makeImg(flagUrl(reg.country_code), reg.country_name, "pm-flag"));
+    const cB = document.createElement("b");
+    cB.textContent = reg.country_name;
+    countryMeta.appendChild(cB);
+
+    const masterMeta = document.createElement("div");
+    masterMeta.className = "pm-meta";
+    if (reg.is_capital) {
+      masterMeta.textContent = "Ibu kota tidak memiliki Region Master dan tidak dapat dijual atau diserang.";
+    } else {
+      masterMeta.textContent = "Region Master: " + (reg.master_name || "Belum ada master");
+    }
+
+    body.append(title, countryMeta, masterMeta);
+
+    // Ibu kota TIDAK pernah menampilkan tombol jual/beli sama sekali
+    if (!reg.is_capital && isOwner) {
+      const actions = document.createElement("div");
+      actions.className = "pm-actions";
+      if (!listing) {
+        actions.appendChild(makeBtn("Pasang Dijual", "fa-solid fa-tag", "pm-btn-sell", () => {
+          openModal({
+            title: "Pasang Dijual — " + reg.region_name,
+            desc: "Tentukan harga jual dalam Gold. Negara penguasa akan berpindah mengikuti kewarganegaraan pembeli.",
+            showPrice: true,
+            defaultPrice: 50,
+            confirmLabel: "Pasang di Pasar",
+            confirmCls: "pm-btn-sell",
+            onConfirm: async (val) => {
+              try {
+                await listRegionForSale(state.user, reg.region_id, val);
+                showFeedback(reg.region_name + " berhasil dipasang di Pasar Region.", true);
+                await loadMarket();
+              } catch (err) {
+                showFeedback(err.message, false);
+              }
+            },
+          });
+        }));
+      } else {
+        actions.appendChild(makeBtn("Ubah Harga", "fa-solid fa-pen", "pm-btn-sell", () => {
+          openModal({
+            title: "Ubah Harga — " + reg.region_name,
+            desc: "Masukkan harga jual baru dalam Gold.",
+            showPrice: true,
+            defaultPrice: listing.price_gold,
+            confirmLabel: "Simpan Harga",
+            confirmCls: "pm-btn-sell",
+            onConfirm: async (val) => {
+              try {
+                await listRegionForSale(state.user, reg.region_id, val);
+                showFeedback("Harga " + reg.region_name + " berhasil diperbarui.", true);
+                await loadMarket();
+              } catch (err) {
+                showFeedback(err.message, false);
+              }
+            },
+          });
+        }));
+        actions.appendChild(makeBtn("Batalkan", "fa-solid fa-xmark", "pm-btn-cancel", () => {
+          openModal({
+            title: "Batalkan Listing — " + reg.region_name,
+            desc: "Hapus region ini dari daftar jual?",
+            showPrice: false,
+            confirmLabel: "Batalkan Listing",
+            confirmCls: "pm-btn-cancel",
+            onConfirm: async () => {
+              try {
+                await cancelRegionListing(state.user, reg.region_id);
+                showFeedback("Listing " + reg.region_name + " dibatalkan.", true);
+                await loadMarket();
+              } catch (err) {
+                showFeedback(err.message, false);
+              }
+            },
+          });
+        }));
+      }
+      body.appendChild(actions);
+    }
+
+    card.appendChild(body);
+    wrap.appendChild(card);
+  });
+}
+
+function renderTransactions() {
+  const tbody = el("pm-tx-tbody");
+  tbody.textContent = "";
+  if (!state.market.transactions.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.style.textAlign = "center";
+    td.style.color = "#64748b";
+    td.textContent = "Belum ada riwayat transaksi region.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+  state.market.transactions.forEach((tx) => {
+    const tr = document.createElement("tr");
+    [
+      tx.region_name,
+      tx.seller_name + " (" + (tx.seller_country_name || tx.seller_country_code) + ")",
+      tx.buyer_name + " (" + (tx.buyer_country_name || tx.buyer_country_code) + ")",
+      fmtGold(tx.price_gold),
+      fmtUtc(tx.created_at),
+    ].forEach((text) => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderMarket() {
+  renderListings();
+  renderRegions();
+  renderTransactions();
+}
+
+el("pm-btn-refresh").addEventListener("click", loadMarket);
+
+const logoutBtn = el("btn-logout");
+if (logoutBtn) logoutBtn.addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  state.user = user || null;
+  if (!user) {
+    el("pm-gold-balance").textContent = "-";
+    el("pm-login-status").textContent = "Login untuk membeli/menjual";
+    renderSidebarGuestState();
+    await loadMarket();
+    return;
+  }
+  state.playerName = user.displayName || user.email || "Player";
+  el("pm-login-status").textContent = state.playerName;
+  try {
+    const snap = await getDoc(doc(db, "players", user.uid));
+    if (snap.exists()) {
+      const p = snap.data();
+      state.playerName = p.username || p.name || state.playerName;
+      state.countryCode = String(p.country_code || "ID").toUpperCase();
+      state.countryName = p.country_name || "Indonesia";
+      state.regionName = p.region_name || p.region || "Jakarta";
+      el("pm-player-country").textContent = state.countryName;
+      el("pm-player-flag").src = flagUrl(state.countryCode);
+      const pc = el("player-country"); if (pc) pc.textContent = state.countryName;
+      const pr = el("player-region"); if (pr) pr.textContent = state.regionName;
+      const pn = el("player-name"); if (pn) pn.textContent = state.playerName;
+      el("pm-login-status").textContent = state.playerName;
+    }
+  } catch {}
+  try {
+    const st = await syncSidebarPlayerState(user, { force: true });
+    if (st?.player) {
+      state.gold = Number(st.player.gold ?? 0);
+      el("pm-gold-balance").textContent = fmtGold(state.gold);
+    }
+  } catch {}
+  await loadMarket();
+});
+</script>
+</body>
+</html>

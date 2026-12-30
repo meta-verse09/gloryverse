@@ -228,6 +228,70 @@ Deno.serve(async (req: Request) => {
       return jsonRes(req, 200, { ok: true, result });
     }
 
+    // 3b) Mode Pasar Region (service_role RPC — UID selalu dari token Firebase terverifikasi)
+    if (action === "region_list") {
+      const regionId = typeof body.regionId === "string" ? body.regionId.trim().toLowerCase() : "";
+      const priceGold = Number(body.priceGold);
+      if (!regionId || !/^[a-z0-9_-]{1,64}$/.test(regionId)) {
+        return jsonRes(req, 400, { ok: false, error: "regionId tidak valid." });
+      }
+      if (!Number.isFinite(priceGold) || priceGold <= 0 || priceGold > 10000000) {
+        return jsonRes(req, 400, { ok: false, error: "Harga listing tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("list_region_for_sale", {
+        p_firebase_uid: uid,
+        p_region_id: regionId,
+        p_price_gold: Math.round(priceGold * 100) / 100,
+      });
+      if (rpcErr) {
+        return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal memasang listing region." });
+      }
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "region_cancel") {
+      const regionId = typeof body.regionId === "string" ? body.regionId.trim().toLowerCase() : "";
+      if (!regionId || !/^[a-z0-9_-]{1,64}$/.test(regionId)) {
+        return jsonRes(req, 400, { ok: false, error: "regionId tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("cancel_region_listing", {
+        p_firebase_uid: uid,
+        p_region_id: regionId,
+      });
+      if (rpcErr) {
+        return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal membatalkan listing region." });
+      }
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "region_buy") {
+      const regionId = typeof body.regionId === "string" ? body.regionId.trim().toLowerCase() : "";
+      const buyerName = typeof body.buyerName === "string" ? body.buyerName.trim().slice(0, 64) : "Player";
+      const buyerCountryCode = typeof body.buyerCountryCode === "string"
+        ? body.buyerCountryCode.trim().toUpperCase()
+        : "";
+      const buyerCountryName = typeof body.buyerCountryName === "string"
+        ? body.buyerCountryName.trim().slice(0, 64)
+        : buyerCountryCode;
+      if (!regionId || !/^[a-z0-9_-]{1,64}$/.test(regionId)) {
+        return jsonRes(req, 400, { ok: false, error: "regionId tidak valid." });
+      }
+      if (!/^[A-Z]{2,3}$/.test(buyerCountryCode)) {
+        return jsonRes(req, 400, { ok: false, error: "Kode negara pembeli tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("buy_region_listing", {
+        p_buyer_firebase_uid: uid,
+        p_buyer_name: buyerName || "Player",
+        p_buyer_country_code: buyerCountryCode,
+        p_buyer_country_name: buyerCountryName || buyerCountryCode,
+        p_region_id: regionId,
+      });
+      if (rpcErr) {
+        return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Pembelian region dibatalkan." });
+      }
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
     // 4) Mode eksekusi Kerja Gathering (memanggil RPC work_shift via service_role)
     const workplaceId = typeof body.workplaceId === "string"
       ? body.workplaceId.trim()

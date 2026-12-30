@@ -1,0 +1,341 @@
+/**
+ * Glory Verse — Region Master & Pasar Region Client Helper
+ *
+ * - Pembacaan publik (regions, region_listings, region_transactions) lewat
+ *   Supabase REST API (SELECT-only).
+ * - Perubahan data (pasang dijual, ubah harga, batalkan listing, beli region)
+ *   selalu melewati Edge Function `smooth-service` dengan Firebase ID token
+ *   di header `x-firebase-token` (RPC dikunci khusus service_role).
+ * - Semua operasi waktu memakai UTC.
+ * - Ibu kota tidak pernah memiliki master, tidak dapat dijual, dan tidak dapat dibeli.
+ */
+
+import { SUPABASE_STATE_CONFIG } from "./player-state.js";
+
+export const DEFAULT_REGION_IMAGES = Object.freeze({
+  reg_id_capital: "/assets/region-jakarta.jpg",
+  reg_id_bandung: "/assets/region-bandung.jpg",
+  reg_ph_iloilo: "/assets/region-iloilo.jpg",
+});
+
+export function getRegionImageUrl(region) {
+  const raw = String(region?.image_url || "").trim();
+  if (raw && (raw.startsWith("/assets/") || /^https?:\/\//i.test(raw))) {
+    return raw;
+  }
+  const id = String(region?.region_id || "").trim().toLowerCase();
+  return DEFAULT_REGION_IMAGES[id] || "/assets/region-bandung.jpg";
+}
+
+export function normalizeRegionIdForMaster(regionName) {
+  const raw = String(regionName || "").trim().toLowerCase();
+  if (!raw) return "reg_id_capital";
+  const cleaned = raw.replace(/\s*\([^)]*\)\s*/g, "").trim();
+  if (cleaned === "capital" || cleaned === "reg_id_capital" || cleaned.startsWith("jakarta")) {
+    return "reg_id_capital";
+  }
+  if (cleaned === "reg_id_bandung" || cleaned.startsWith("bandung")) {
+    return "reg_id_bandung";
+  }
+  if (cleaned === "reg_ph_iloilo" || cleaned.startsWith("iloilo")) {
+    return "reg_ph_iloilo";
+  }
+  if (/^reg_[a-z0-9_-]+$/.test(cleaned)) {
+    return cleaned;
+  }
+  const slug = cleaned.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return slug ? `reg_id_${slug}` : "reg_id_capital";
+}
+
+function restHeaders() {
+  return {
+    apikey: SUPABASE_STATE_CONFIG.PUBLISHABLE_KEY,
+    Accept: "application/json",
+  };
+}
+
+async function fetchPublicTable(path) {
+  const res = await fetch(`${SUPABASE_STATE_CONFIG.URL}/rest/v1/${path}`, {
+    method: "GET",
+    headers: restHeaders(),
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+const FALLBACK_SEED_REGIONS = Object.freeze([
+  Object.freeze({
+    region_id: "reg_id_capital",
+    region_name: "Jakarta",
+    country_code: "ID",
+    country_name: "Indonesia",
+    is_capital: true,
+    master_firebase_uid: null,
+    master_name: null,
+    master_country_code: null,
+    master_country_name: null,
+    master_source: "none",
+    image_url: "/assets/region-jakarta.jpg",
+  }),
+  Object.freeze({
+    region_id: "reg_id_bandung",
+    region_name: "Bandung",
+    country_code: "ID",
+    country_name: "Indonesia",
+    is_capital: false,
+    master_firebase_uid: null,
+    master_name: null,
+    master_country_code: null,
+    master_country_name: null,
+    master_source: "none",
+    image_url: "/assets/region-bandung.jpg",
+  }),
+  Object.freeze({
+    region_id: "reg_ph_iloilo",
+    region_name: "Iloilo",
+    country_code: "PH",
+    country_name: "Filipina",
+    is_capital: false,
+    master_firebase_uid: null,
+    master_name: null,
+    master_country_code: null,
+    master_country_name: null,
+    master_source: "none",
+    image_url: "/assets/region-iloilo.jpg",
+  }),
+]);
+
+/**
+ * Ambil seluruh data regions, listings aktif, dan riwayat transaksi dari Supabase.
+ * Fail-soft bila SQL supabase/region-master-1.sql belum dijalankan.
+ */
+export async function fetchRegionMarketData() {
+  try {
+    const [regions, listings, transactions] = await Promise.all([
+      fetchPublicTable("regions?select=*&order=is_capital.desc,region_name.asc"),
+      fetchPublicTable("region_listings?select=*&order=updated_at.desc"),
+      fetchPublicTable("region_transactions?select=*&order=created_at.desc&limit=50"),
+    ]);
+    return {
+      source: "supabase",
+      regions: Array.isArray(regions) ? regions : [],
+      listings: Array.isArray(listings) ? listings : [],
+      transactions: Array.isArray(transactions) ? transactions : [],
+    };
+  } catch {
+    return {
+      source: "pending-sql",
+      regions: FALLBACK_SEED_REGIONS.map((r) => ({ ...r })),
+      listings: [],
+      transactions: [],
+    };
+  }
+}
+
+async function callRegionEdge(firebaseUser, payload) {
+  if (!firebaseUser) {
+    throw new Error("Silakan login Google terlebih dahulu.");
+  }
+  const idToken = await firebaseUser.getIdToken();
+  const res = await fetch(SUPABASE_STATE_CONFIG.EDGE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_STATE_CONFIG.PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_STATE_CONFIG.PUBLISHABLE_KEY}`,
+      "x-firebase-token": idToken,
+    },
+    body: JSON.stringify(payload),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(`Respons server tidak valid (HTTP ${res.status}).`);
+  }
+  if (!res.ok || !data || data.ok !== true) {
+    throw new Error(data?.error || `Permintaan ditolak (HTTP ${res.status}).`);
+  }
+  return data.result;
+}
+
+export async function listRegionForSale(firebaseUser, regionId, priceGold) {
+  const numPrice = Math.round(Number(priceGold) * 100) / 100;
+  if (!Number.isFinite(numPrice) || numPrice <= 0) {
+    throw new Error("Harga listing harus lebih dari 0 Gold.");
+  }
+  return callRegionEdge(firebaseUser, {
+    action: "region_list",
+    regionId,
+    priceGold: numPrice,
+  });
+}
+
+export async function cancelRegionListing(firebaseUser, regionId) {
+  return callRegionEdge(firebaseUser, {
+    action: "region_cancel",
+    regionId,
+  });
+}
+
+export async function buyRegionListing(firebaseUser, regionId, buyerProfile) {
+  return callRegionEdge(firebaseUser, {
+    action: "region_buy",
+    regionId,
+    buyerName: buyerProfile?.name || firebaseUser.displayName || "Player",
+    buyerCountryCode: buyerProfile?.countryCode || "ID",
+    buyerCountryName: buyerProfile?.countryName || "Indonesia",
+  });
+}
+
+/**
+ * Simulator murni transaksi atomik beli region (sama persis dengan RPC SQL
+ * `public.buy_region_listing`) untuk validasi aturan bisnis & pengujian.
+ */
+export function simulateAtomicRegionPurchase({ region, listing, seller, buyer, utcTime }) {
+  const r2 = (n) => Math.round(Number(n) * 100) / 100;
+  if (!region || !listing) {
+    return { ok: false, error: "Listing region tidak tersedia." };
+  }
+  if (region.is_capital) {
+    return { ok: false, error: "Ibu kota tidak dapat dibeli atau dijual." };
+  }
+  if (buyer.uid === listing.seller_firebase_uid || buyer.uid === region.master_firebase_uid) {
+    return { ok: false, error: "Anda tidak boleh membeli region milik Anda sendiri." };
+  }
+  const price = r2(listing.price_gold);
+  const buyerGold = r2(buyer.gold);
+  const sellerGold = r2(seller.gold);
+  if (buyerGold < price) {
+    return {
+      ok: false,
+      error: `Saldo Gold tidak cukup (${buyerGold} tersedia, harga ${price}). Transaksi dibatalkan.`,
+      unchanged: true,
+      buyerGoldAfter: buyerGold,
+      sellerGoldAfter: sellerGold,
+      masterAfter: region.master_name,
+      countryAfter: region.country_name,
+      listingStillActive: true,
+    };
+  }
+  const buyerAfter = r2(buyerGold - price);
+  const sellerAfter = r2(sellerGold + price);
+  return {
+    ok: true,
+    region: {
+      ...region,
+      master_firebase_uid: buyer.uid,
+      master_name: buyer.name,
+      master_country_code: buyer.country_code,
+      master_country_name: buyer.country_name,
+      country_code: buyer.country_code,
+      country_name: buyer.country_name,
+      master_source: "market_purchase",
+    },
+    buyerGoldAfter: buyerAfter,
+    sellerGoldAfter: sellerAfter,
+    sellerDelta: price,
+    listingStillActive: false,
+    transaction: {
+      region_id: region.region_id,
+      region_name: region.region_name,
+      seller_name: listing.seller_name,
+      buyer_name: buyer.name,
+      price_gold: price,
+      created_at: utcTime || new Date().toISOString(),
+    },
+  };
+}
+
+function extractRegionNameFromWorkPage() {
+  const el = document.getElementById("bank-page-title");
+  if (!el || !el.textContent) return "Jakarta";
+  const parts = el.textContent.split(" - ");
+  return parts.length >= 2 ? parts[parts.length - 1].trim() : "Jakarta";
+}
+
+/**
+ * Inisialisasi otomatis tampilan info Region Master di dekat negara penguasa
+ * pada halaman Work. Ibu kota tidak menampilkan master (hanya info terkunci).
+ */
+export function initWorkPageRegionMaster() {
+  if (typeof document === "undefined") return;
+  let lastId = null;
+
+  const ensureSpan = () => {
+    let wrap = document.getElementById("gv-work-region-master");
+    if (wrap) return wrap;
+    const rulingEl = document.getElementById("bank-ruling-country") || document.getElementById("bank-ruling-name");
+    if (!rulingEl) return null;
+    const parent = rulingEl.closest(".bank-sub-row") || rulingEl.closest(".bank-subtitle") || rulingEl.parentElement;
+    if (!parent) return null;
+    const dot = document.createElement("span");
+    dot.id = "gv-work-region-master-dot";
+    dot.style.color = "#94a3b8";
+    dot.style.margin = "0 4px";
+    dot.textContent = "•";
+    wrap = document.createElement("span");
+    wrap.id = "gv-work-region-master";
+    wrap.style.whiteSpace = "nowrap";
+    const anchor = rulingEl.parentElement && rulingEl.parentElement !== parent ? rulingEl.parentElement : rulingEl;
+    if (anchor.nextSibling) {
+      parent.insertBefore(wrap, anchor.nextSibling);
+      parent.insertBefore(dot, wrap);
+    } else {
+      parent.appendChild(dot);
+      parent.appendChild(wrap);
+    }
+    return wrap;
+  };
+
+  const renderForRegion = (regionData, regionId) => {
+    const wrap = ensureSpan();
+    const dot = document.getElementById("gv-work-region-master-dot");
+    if (!wrap) return;
+
+    const isCapital = regionData ? regionData.is_capital === true : regionId === "reg_id_capital";
+    if (isCapital) {
+      wrap.style.display = "none";
+      if (dot) dot.style.display = "none";
+      return;
+    }
+
+    wrap.style.display = "";
+    if (dot) dot.style.display = "";
+    wrap.textContent = "";
+    const label = document.createTextNode("Region Master: ");
+    const bold = document.createElement("b");
+    bold.style.color = "#1e3a8a";
+    bold.textContent = regionData?.master_name ? regionData.master_name : "Belum ada master";
+    wrap.appendChild(label);
+    wrap.appendChild(bold);
+  };
+
+  const refresh = async (force = false) => {
+    const regionId = normalizeRegionIdForMaster(extractRegionNameFromWorkPage());
+    if (!force && regionId === lastId) return;
+    lastId = regionId;
+
+    let row = null;
+    try {
+      const rows = await fetchPublicTable(`regions?region_id=eq.${encodeURIComponent(regionId)}&select=*&limit=1`);
+      if (Array.isArray(rows) && rows[0]) row = rows[0];
+    } catch {
+      row = FALLBACK_SEED_REGIONS.find((r) => r.region_id === regionId) || null;
+    }
+
+    if (normalizeRegionIdForMaster(extractRegionNameFromWorkPage()) === regionId) {
+      renderForRegion(row, regionId);
+    }
+  };
+
+  refresh(true);
+
+  const titleEl = document.getElementById("bank-page-title");
+  if (titleEl && typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(() => refresh(false));
+    obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
+  }
+}
