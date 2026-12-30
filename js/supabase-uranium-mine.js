@@ -17,6 +17,11 @@ import {
   SUPABASE_STATE_CONFIG,
   setCachedPlayerState,
 } from "./player-state.js?v=2026-12-27-supabase-18";
+import {
+  evaluateLazyRefill,
+  getNextResourceRefillSlotUtc,
+  triggerLazyRefillRpc,
+} from "./resource-refill.js";
 
 export const UM_SUPABASE_CONFIG = Object.freeze({
   URL: SUPABASE_STATE_CONFIG.URL,
@@ -70,6 +75,10 @@ export async function loadSupabasePublicUraniumMineState() {
     }
   };
 
+  // Picu lazy refill server-side (fail-soft bila migrasi SQL belum dijalankan)
+  const refillInfo = await triggerLazyRefillRpc(UM_SUPABASE_CONFIG.URL, UM_SUPABASE_CONFIG.PUBLISHABLE_KEY, UM_SUPABASE_IDS.resourceType);
+  const nextRefillUtc = refillInfo?.next_refill_utc || getNextResourceRefillSlotUtc().toISOString();
+
   const [resources, companies, licenses, inventories, workplaces] = await Promise.all([
     safeFetch(
       "region_resources",
@@ -94,12 +103,14 @@ export async function loadSupabasePublicUraniumMineState() {
   const license = licenses[0] || null;
   const inventory = inventories[0] || null;
   const regRes = resources.find((r) => r.region_id === UM_SUPABASE_IDS.regularRegionId) || null;
+  const regRefill = regRes && regRes.last_refill_at ? evaluateLazyRefill(regRes) : null;
   const regWp = workplaces.find((r) => r.region_id === UM_SUPABASE_IDS.regularRegionId) || null;
 
   const seeded = !!(company && license && regRes && regWp);
 
   return {
     seeded,
+    nextRefillUtc,
     readErrors,
     company: company
       ? {
@@ -135,7 +146,10 @@ export async function loadSupabasePublicUraniumMineState() {
               regionId: regRes.region_id,
               resourceType: regRes.resource_type,
               maxStock: Number(regRes.max_stock ?? 15),
-              stockRemaining: Number(regRes.stock_remaining ?? 0),
+              stockRemaining: regRefill ? regRefill.stockRemaining : Number(regRes.stock_remaining ?? 0),
+              lastRefillAt: regRefill ? regRefill.lastRefillAt : (regRes.last_refill_at ?? null),
+              nextRefillAt: nextRefillUtc,
+              refillApplied: Boolean(regRefill?.refilled || (refillInfo?.refilled || []).some((x) => x.region_id === regRes.region_id)),
             }
           : null,
         workplace: regWp

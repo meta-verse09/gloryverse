@@ -13,6 +13,11 @@ import {
   fetchPlayerStateFromSupabase,
   setCachedPlayerState,
 } from "./player-state.js";
+import {
+  evaluateLazyRefill,
+  getNextResourceRefillSlotUtc,
+  triggerLazyRefillRpc,
+} from "./resource-refill.js";
 
 export const SUPABASE_CONFIG = Object.freeze({
   URL: SUPABASE_STATE_CONFIG.URL,
@@ -67,6 +72,10 @@ export async function loadSupabasePublicWoodState() {
     }
   };
 
+  // Picu lazy refill server-side (fail-soft bila migrasi SQL belum dijalankan)
+  const refillInfo = await triggerLazyRefillRpc(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.PUBLISHABLE_KEY, WC_SUPABASE_IDS.resourceType);
+  const nextRefillUtc = refillInfo?.next_refill_utc || getNextResourceRefillSlotUtc().toISOString();
+
   const [resources, companies, licenses, inventories, workplaces] = await Promise.all([
     safeFetch("region_resources", `region_resources?resource_type=eq.${WC_SUPABASE_IDS.resourceType}&select=*`),
     safeFetch("companies", `companies?id=eq.${WC_SUPABASE_IDS.companyId}&select=*`),
@@ -81,6 +90,8 @@ export async function loadSupabasePublicWoodState() {
   const inventory = inventories[0] || null;
   const capRes = byRegion(resources, WC_SUPABASE_IDS.capitalRegionId);
   const regRes = byRegion(resources, WC_SUPABASE_IDS.regularRegionId);
+  const capRefill = capRes && capRes.last_refill_at ? evaluateLazyRefill(capRes) : null;
+  const regRefill = regRes && regRes.last_refill_at ? evaluateLazyRefill(regRes) : null;
   const capWp = byRegion(workplaces, WC_SUPABASE_IDS.capitalRegionId);
   const regWp = byRegion(workplaces, WC_SUPABASE_IDS.regularRegionId);
 
@@ -88,6 +99,7 @@ export async function loadSupabasePublicWoodState() {
 
   return {
     seeded,
+    nextRefillUtc,
     readErrors,
     company: company
       ? {
@@ -123,7 +135,10 @@ export async function loadSupabasePublicWoodState() {
               regionId: capRes.region_id,
               resourceType: capRes.resource_type,
               maxStock: Number(capRes.max_stock ?? 50),
-              stockRemaining: Number(capRes.stock_remaining ?? 0),
+              stockRemaining: capRefill ? capRefill.stockRemaining : Number(capRes.stock_remaining ?? 0),
+              lastRefillAt: capRefill ? capRefill.lastRefillAt : (capRes.last_refill_at ?? null),
+              nextRefillAt: nextRefillUtc,
+              refillApplied: Boolean(capRefill?.refilled || (refillInfo?.refilled || []).some((x) => x.region_id === capRes.region_id)),
             }
           : null,
         workplace: capWp
@@ -148,7 +163,10 @@ export async function loadSupabasePublicWoodState() {
               regionId: regRes.region_id,
               resourceType: regRes.resource_type,
               maxStock: Number(regRes.max_stock ?? 15),
-              stockRemaining: Number(regRes.stock_remaining ?? 0),
+              stockRemaining: regRefill ? regRefill.stockRemaining : Number(regRes.stock_remaining ?? 0),
+              lastRefillAt: regRefill ? regRefill.lastRefillAt : (regRes.last_refill_at ?? null),
+              nextRefillAt: nextRefillUtc,
+              refillApplied: Boolean(regRefill?.refilled || (refillInfo?.refilled || []).some((x) => x.region_id === regRes.region_id)),
             }
           : null,
         workplace: regWp

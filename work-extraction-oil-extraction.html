@@ -1024,6 +1024,8 @@
 			/* Hide internal architecture/debug strip from player view */
 		body.foe-desktop .refresh-notice-bar { display: none !important; }
 		.bank-footnote-bar { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 14px; font-size: 11.5px; color: #334155; }
+		.bank-pill.is-refill { background: rgba(239, 246, 255, 0.92); border-color: #93c5fd; color: #1e40af; }
+		.bank-pill.is-refill i { color: #2563eb; }
 	</style>
 	<!-- build 2026-12-28-std-extraction-1 -->
 </head>
@@ -1249,6 +1251,7 @@
 						<span class="bank-pill"><i class="fa-solid fa-repeat"></i> Maks. 2x / Hari UTC</span>
 						<span class="bank-pill is-energy"><i class="fa-solid fa-bolt"></i> Energi: -20% / Shift (Min. 40%)</span>
 						<span class="bank-pill is-shift" id="bank-shift-badge"><i class="fa-solid fa-user-clock"></i> Shift Hari Ini: Login</span>
+						<span class="bank-pill is-refill" id="bank-refill-badge" title="Jadwal refill otomatis: tanggal 1 jam 00:00 UTC dan tanggal 15 jam 12:00 UTC"><i class="fa-solid fa-arrows-rotate"></i> Refill berikutnya: <span id="bank-refill-next">—</span></span>
 					</div>
 				</div>
 				<div class="bank-skill-card">
@@ -2105,6 +2108,12 @@ async function initPage() {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPage);
 else initPage();
+</script>
+
+<script type="module">
+import { renderNextRefillBadge } from "/js/resource-refill.js";
+renderNextRefillBadge("bank-refill-next");
+setInterval(() => renderNextRefillBadge("bank-refill-next"), 60000);
 </script>
 </body>
 </html>

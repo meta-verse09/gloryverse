@@ -15,6 +15,11 @@ import {
   SUPABASE_STATE_CONFIG,
   setCachedPlayerState,
 } from "./player-state.js?v=2026-12-26-supabase-5";
+import {
+  evaluateLazyRefill,
+  getNextResourceRefillSlotUtc,
+  triggerLazyRefillRpc,
+} from "./resource-refill.js";
 
 export const HB_SUPABASE_CONFIG = Object.freeze({
   URL: SUPABASE_STATE_CONFIG.URL,
@@ -71,6 +76,10 @@ export async function loadSupabasePublicHerbsState() {
     }
   };
 
+  // Picu lazy refill server-side (fail-soft bila migrasi SQL belum dijalankan)
+  const refillInfo = await triggerLazyRefillRpc(HB_SUPABASE_CONFIG.URL, HB_SUPABASE_CONFIG.PUBLISHABLE_KEY, HB_SUPABASE_IDS.resourceType);
+  const nextRefillUtc = refillInfo?.next_refill_utc || getNextResourceRefillSlotUtc().toISOString();
+
   const [resources, companies, licenses, inventories, workplaces] = await Promise.all([
     safeFetch("region_resources", `region_resources?resource_type=eq.${HB_SUPABASE_IDS.resourceType}&select=*`),
     safeFetch("companies", `companies?id=eq.${HB_SUPABASE_IDS.companyId}&select=*`),
@@ -94,6 +103,8 @@ export async function loadSupabasePublicHerbsState() {
   const inventory = inventories[0] || null;
   const capRes = byRegion(resources, HB_SUPABASE_IDS.capitalRegionId);
   const regRes = byRegion(resources, HB_SUPABASE_IDS.regularRegionId);
+  const capRefill = capRes && capRes.last_refill_at ? evaluateLazyRefill(capRes) : null;
+  const regRefill = regRes && regRes.last_refill_at ? evaluateLazyRefill(regRes) : null;
   const capWp = byRegion(workplaces, HB_SUPABASE_IDS.capitalRegionId);
   const regWp = byRegion(workplaces, HB_SUPABASE_IDS.regularRegionId);
 
@@ -101,6 +112,7 @@ export async function loadSupabasePublicHerbsState() {
 
   return {
     seeded,
+    nextRefillUtc,
     readErrors,
     company: company
       ? {
@@ -136,7 +148,10 @@ export async function loadSupabasePublicHerbsState() {
               regionId: capRes.region_id,
               resourceType: capRes.resource_type,
               maxStock: Number(capRes.max_stock ?? 50),
-              stockRemaining: Number(capRes.stock_remaining ?? 0),
+              stockRemaining: capRefill ? capRefill.stockRemaining : Number(capRes.stock_remaining ?? 0),
+              lastRefillAt: capRefill ? capRefill.lastRefillAt : (capRes.last_refill_at ?? null),
+              nextRefillAt: nextRefillUtc,
+              refillApplied: Boolean(capRefill?.refilled || (refillInfo?.refilled || []).some((x) => x.region_id === capRes.region_id)),
             }
           : null,
         workplace: capWp
@@ -161,7 +176,10 @@ export async function loadSupabasePublicHerbsState() {
               regionId: regRes.region_id,
               resourceType: regRes.resource_type,
               maxStock: Number(regRes.max_stock ?? 15),
-              stockRemaining: Number(regRes.stock_remaining ?? 0),
+              stockRemaining: regRefill ? regRefill.stockRemaining : Number(regRes.stock_remaining ?? 0),
+              lastRefillAt: regRefill ? regRefill.lastRefillAt : (regRes.last_refill_at ?? null),
+              nextRefillAt: nextRefillUtc,
+              refillApplied: Boolean(regRefill?.refilled || (refillInfo?.refilled || []).some((x) => x.region_id === regRes.region_id)),
             }
           : null,
         workplace: regWp
