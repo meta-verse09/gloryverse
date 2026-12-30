@@ -313,6 +313,297 @@ Deno.serve(async (req: Request) => {
       return jsonRes(req, 200, { ok: true, result });
     }
 
+    // 3d) Mode Organisasi Tahap 1 (UID selalu dari token Firebase terverifikasi)
+    if (action === "org_state") {
+      const { data: myMembership, error: mmErr } = await supabaseAdmin
+        .from("organization_members")
+        .select("firebase_uid, org_id, role, display_name, avatar_url, country_code, country_name, joined_at")
+        .eq("firebase_uid", uid)
+        .maybeSingle();
+
+      if (mmErr) {
+        return jsonRes(req, 400, { ok: false, error: mmErr.message || "Gagal membaca keanggotaan organisasi." });
+      }
+
+      const [{ data: allOrgs, error: orgsErr }, { data: allMemberRefs, error: refsErr }] = await Promise.all([
+        supabaseAdmin
+          .from("organizations")
+          .select("id, name, org_type, recruitment, banner_url, gold_balance, country_code, country_name, leader_firebase_uid, created_at, updated_at")
+          .order("created_at", { ascending: false }),
+        supabaseAdmin
+          .from("organization_members")
+          .select("org_id"),
+      ]);
+      if (orgsErr) {
+        return jsonRes(req, 400, { ok: false, error: orgsErr.message || "Gagal membaca daftar organisasi." });
+      }
+      if (refsErr) {
+        return jsonRes(req, 400, { ok: false, error: refsErr.message || "Gagal menghitung jumlah anggota." });
+      }
+
+      const counts: Record<string, number> = {};
+      (allMemberRefs || []).forEach((m: { org_id: string }) => {
+        counts[m.org_id] = (counts[m.org_id] || 0) + 1;
+      });
+      const directory = (allOrgs || []).map((o: Record<string, unknown>) => ({
+        ...o,
+        member_count: counts[String(o.id)] || 0,
+      }));
+
+      if (!myMembership) {
+        const { data: myPending } = await supabaseAdmin
+          .from("organization_applicants")
+          .select("id, org_id, status, created_at")
+          .eq("firebase_uid", uid)
+          .eq("status", "pending");
+
+        return jsonRes(req, 200, {
+          ok: true,
+          my_membership: null,
+          my_org: null,
+          members: [],
+          applicants: [],
+          alerts: [],
+          wars: [],
+          regions: [],
+          my_pending_applications: myPending || [],
+          directory,
+        });
+      }
+
+      const myOrgId = String(myMembership.org_id);
+      const canManageApplicants = myMembership.role === "leader" || myMembership.role === "officer";
+
+      const [
+        { data: myOrg },
+        { data: rawMembers },
+        { data: alerts },
+        { data: wars },
+        { data: regions },
+        applicantsRes,
+      ] = await Promise.all([
+        supabaseAdmin
+          .from("organizations")
+          .select("id, name, org_type, recruitment, banner_url, gold_balance, country_code, country_name, leader_firebase_uid, created_at, updated_at")
+          .eq("id", myOrgId)
+          .single(),
+        supabaseAdmin
+          .from("organization_members")
+          .select("firebase_uid, org_id, role, display_name, avatar_url, country_code, country_name, joined_at")
+          .eq("org_id", myOrgId)
+          .order("joined_at", { ascending: true }),
+        supabaseAdmin
+          .from("organization_alerts")
+          .select("id, org_id, event_type, message, actor_name, target_name, created_at")
+          .eq("org_id", myOrgId)
+          .order("created_at", { ascending: false })
+          .limit(60),
+        supabaseAdmin
+          .from("organization_wars")
+          .select("id, org_id, target_region_id, target_region_name, status, started_at, ended_at, created_at")
+          .eq("org_id", myOrgId)
+          .order("created_at", { ascending: false }),
+        supabaseAdmin
+          .from("organization_regions")
+          .select("region_id, org_id, conquered_at")
+          .eq("org_id", myOrgId)
+          .order("conquered_at", { ascending: false }),
+        canManageApplicants
+          ? supabaseAdmin
+              .from("organization_applicants")
+              .select("id, org_id, firebase_uid, display_name, avatar_url, country_code, country_name, message, status, created_at")
+              .eq("org_id", myOrgId)
+              .eq("status", "pending")
+              .order("created_at", { ascending: true })
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+      // Ambil energy live tiap anggota dari public.player_economy (tanpa membocorkan saldo gold pribadi)
+      const memberUids = (rawMembers || []).map((m: { firebase_uid: string }) => m.firebase_uid);
+      const energyMap: Record<string, number> = {};
+      if (memberUids.length > 0) {
+        const { data: econRows } = await supabaseAdmin
+          .from("player_economy")
+          .select("firebase_uid, energy")
+          .in("firebase_uid", memberUids);
+        (econRows || []).forEach((r: { firebase_uid: string; energy: number }) => {
+          energyMap[r.firebase_uid] = Number(r.energy ?? 0);
+        });
+      }
+
+      const roleRank: Record<string, number> = { leader: 0, officer: 1, member: 2 };
+      const members = (rawMembers || [])
+        .map((m: Record<string, unknown>) => ({
+          ...m,
+          energy: energyMap[String(m.firebase_uid)] ?? 0,
+        }))
+        .sort((a: Record<string, unknown>, b: Record<string, unknown>) => {
+          return (roleRank[String(a.role)] ?? 9) - (roleRank[String(b.role)] ?? 9);
+        });
+
+      // Perkaya data region dengan nama & negara dari public.region_masters
+      const regionIds = (regions || []).map((r: { region_id: string }) => r.region_id);
+      let enrichedRegions: Record<string, unknown>[] = [];
+      if (regionIds.length > 0) {
+        const { data: regDetails } = await supabaseAdmin
+          .from("region_masters")
+          .select("region_id, region_name, country_code, country_name, image_url, is_capital")
+          .in("region_id", regionIds);
+        const rmMap: Record<string, Record<string, unknown>> = {};
+        (regDetails || []).forEach((rd: Record<string, unknown>) => {
+          rmMap[String(rd.region_id)] = rd;
+        });
+        enrichedRegions = (regions || []).map((r: Record<string, unknown>) => ({
+          ...r,
+          ...(rmMap[String(r.region_id)] || {}),
+        }));
+      }
+
+      return jsonRes(req, 200, {
+        ok: true,
+        my_membership: myMembership,
+        my_org: myOrg || null,
+        members,
+        applicants: applicantsRes.data || [],
+        alerts: alerts || [],
+        wars: wars || [],
+        regions: enrichedRegions,
+        my_pending_applications: [],
+        directory,
+      });
+    }
+
+    if (action === "org_create") {
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const orgType = typeof body.orgType === "string" ? body.orgType.trim().toLowerCase() : "";
+      const recruitment = typeof body.recruitment === "string" ? body.recruitment.trim().toLowerCase() : "open";
+      const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0, 64) : "Player";
+      const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 500) : "";
+      const countryCode = typeof body.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "ID";
+      const countryName = typeof body.countryName === "string" ? body.countryName.trim().slice(0, 64) : "Indonesia";
+      if (name.length < 3 || name.length > 64) {
+        return jsonRes(req, 400, { ok: false, error: "Nama organisasi harus 3 sampai 64 karakter." });
+      }
+      if (orgType !== "war_damage" && orgType !== "productivity") {
+        return jsonRes(req, 400, { ok: false, error: "Tipe organisasi tidak valid." });
+      }
+      if (recruitment !== "open" && recruitment !== "closed") {
+        return jsonRes(req, 400, { ok: false, error: "Status rekrutmen tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_create", {
+        p_firebase_uid: uid,
+        p_name: name,
+        p_org_type: orgType,
+        p_recruitment: recruitment,
+        p_display_name: displayName || "Player",
+        p_avatar_url: avatarUrl && /^https?:\/\//i.test(avatarUrl) ? avatarUrl : null,
+        p_country_code: /^[A-Z]{2,3}$/.test(countryCode) ? countryCode : "ID",
+        p_country_name: countryName || "Indonesia",
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal membuat organisasi." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "org_apply") {
+      const orgId = typeof body.orgId === "string" ? body.orgId.trim().toLowerCase() : "";
+      const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0, 64) : "Player";
+      const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 500) : "";
+      const countryCode = typeof body.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "ID";
+      const countryName = typeof body.countryName === "string" ? body.countryName.trim().slice(0, 64) : "Indonesia";
+      const message = typeof body.message === "string" ? body.message.trim().slice(0, 200) : "";
+      if (!orgId || !/^[a-z0-9_-]{3,80}$/.test(orgId)) {
+        return jsonRes(req, 400, { ok: false, error: "ID organisasi tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_apply", {
+        p_firebase_uid: uid,
+        p_org_id: orgId,
+        p_display_name: displayName || "Player",
+        p_avatar_url: avatarUrl && /^https?:\/\//i.test(avatarUrl) ? avatarUrl : null,
+        p_country_code: /^[A-Z]{2,3}$/.test(countryCode) ? countryCode : "ID",
+        p_country_name: countryName || "Indonesia",
+        p_message: message,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal mengirim lamaran." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "org_decide_applicant") {
+      const applicantId = typeof body.applicantId === "string" ? body.applicantId.trim() : "";
+      const decision = typeof body.decision === "string" ? body.decision.trim().toLowerCase() : "";
+      if (!applicantId || (decision !== "accept" && decision !== "reject")) {
+        return jsonRes(req, 400, { ok: false, error: "Data keputusan lamaran tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_decide_applicant", {
+        p_actor_uid: uid,
+        p_applicant_id: applicantId,
+        p_decision: decision,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal memproses lamaran." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "org_change_role") {
+      const targetUid = typeof body.targetUid === "string" ? body.targetUid.trim() : "";
+      const newRole = typeof body.newRole === "string" ? body.newRole.trim().toLowerCase() : "";
+      if (!targetUid || !/^[a-zA-Z0-9_-]{1,128}$/.test(targetUid)) {
+        return jsonRes(req, 400, { ok: false, error: "Target anggota tidak valid." });
+      }
+      if (newRole !== "leader" && newRole !== "officer" && newRole !== "member") {
+        return jsonRes(req, 400, { ok: false, error: "Pangkat tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_change_member_role", {
+        p_actor_uid: uid,
+        p_target_uid: targetUid,
+        p_new_role: newRole,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal mengubah pangkat anggota." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "org_kick") {
+      const targetUid = typeof body.targetUid === "string" ? body.targetUid.trim() : "";
+      if (!targetUid || !/^[a-zA-Z0-9_-]{1,128}$/.test(targetUid)) {
+        return jsonRes(req, 400, { ok: false, error: "Target anggota tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_kick_member", {
+        p_actor_uid: uid,
+        p_target_uid: targetUid,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal mengeluarkan anggota." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "org_leave") {
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_leave", {
+        p_firebase_uid: uid,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal keluar dari organisasi." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "org_update_settings") {
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const orgType = typeof body.orgType === "string" ? body.orgType.trim().toLowerCase() : "";
+      const recruitment = typeof body.recruitment === "string" ? body.recruitment.trim().toLowerCase() : "";
+      if (name.length < 3 || name.length > 64) {
+        return jsonRes(req, 400, { ok: false, error: "Nama organisasi harus 3 sampai 64 karakter." });
+      }
+      if (orgType !== "war_damage" && orgType !== "productivity") {
+        return jsonRes(req, 400, { ok: false, error: "Tipe organisasi tidak valid." });
+      }
+      if (recruitment !== "open" && recruitment !== "closed") {
+        return jsonRes(req, 400, { ok: false, error: "Status rekrutmen tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("org_update_settings", {
+        p_actor_uid: uid,
+        p_name: name,
+        p_org_type: orgType,
+        p_recruitment: recruitment,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal memperbarui pengaturan organisasi." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
     // 4) Mode eksekusi Kerja Gathering (memanggil RPC work_shift via service_role)
     const workplaceId = typeof body.workplaceId === "string"
       ? body.workplaceId.trim()

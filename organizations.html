@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=1280">
+	<title>Glory Verse - Organisasi</title>
+	<meta name="description" content="Glory Verse - Halaman Organisasi: kelola anggota, lamaran masuk, keuangan, perang, region taklukan, dan pengaturan organisasi.">
+	<meta name="copyright" content="Glory Verse">
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
+	<link rel="apple-touch-icon" href="/img/favicon.png">
+	<meta name="theme-color" content="#0b1e3a">
+
+	<!-- Google Fonts: Roboto Slab & Roboto -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
+
+	<!-- Core Stylesheets -->
+	<link rel="stylesheet" href="/dashboard.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+	<!-- jQuery & Base Bootstrap helpers -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="/js/base.js"></script>
+
+	<style>
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
+		}
+
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
+		}
+
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+		}
+
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+
+		body.foe-desktop .row {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			margin: 0 -8px;
+		}
+		body.foe-desktop .row > [class*="col-"] { padding: 0 8px; }
+		body.foe-desktop .col-sm-12 { flex: 0 0 100% !important; max-width: 100% !important; }
+
+		/* HERO BANNER STAGE (FULL 1280px, BRIGHT, NO OVERLAY) */
+		.foe-hero {
+			position: relative;
+			width: 1280px;
+			min-width: 1280px;
+			margin: 0;
+			padding: 0;
+			background: #10211d;
+			overflow: visible;
+		}
+		.org-hero-card {
+			position: relative;
+			width: 1280px;
+			margin: 0;
+			border: 0;
+			overflow: hidden;
+			background: #dbeafe;
+		}
+		.org-hero-stage {
+			position: relative;
+			width: 1280px;
+			height: 430px;
+			line-height: 0;
+			overflow: hidden;
+		}
+		.org-hero-img {
+			display: block;
+			width: 1280px;
+			height: 430px;
+			object-fit: cover;
+			object-position: center;
+			user-select: none;
+			-webkit-user-drag: none;
+		}
+
+		/* FLOATING HUD TOPBAR & MENU (identical to existing pages) */
+		.foe-hud-top {
+			position: absolute;
+			top: 10px;
+			left: 12px;
+			right: 12px;
+			z-index: 25;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			pointer-events: none;
+		}
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			display: flex !important;
+			flex-direction: row !important;
+			align-items: center !important;
+			justify-content: space-between !important;
+			flex-wrap: nowrap !important;
+			gap: 12px;
+			padding: 0 !important;
+		}
+		body.foe-desktop .foe-hud-top .brand img { max-height: 36px; width: auto; }
+		body.foe-desktop .foe-hud-top .game-head .pull-right {
+			float: none !important;
+			flex-wrap: nowrap !important;
+			gap: 10px !important;
+		}
+		body.foe-desktop .foe-hud-top .game-head .label-light {
+			background: rgba(255, 255, 255, 0.14);
+			border: 1px solid rgba(228, 190, 91, 0.35);
+			color: #fff6d9;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control {
+			background: rgba(7, 18, 15, 0.65);
+			border: 1px solid rgba(228, 190, 91, 0.45);
+			color: #f8f5ec;
+			padding: 5px 10px;
+			font-size: 12px;
+			height: 30px;
+			border-radius: 6px;
+		}
+		body.foe-desktop .foe-hud-top .game-head .form-control::placeholder { color: rgba(235, 226, 200, 0.72); }
+
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto;
+			position: static !important;
+			background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 9px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+		}
+		body.foe-desktop .foe-hud-top .topnav .container {
+			width: 100% !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			padding: 0 8px !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav {
+			display: flex !important;
+			flex-wrap: nowrap !important;
+			align-items: center;
+			gap: 2px;
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important;
+			padding: 8px 13px !important;
+			font-size: 11.5px !important;
+			font-weight: 700;
+			letter-spacing: 0.45px;
+			border-bottom: 2px solid transparent;
+			border-radius: 6px;
+			white-space: nowrap;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.is-open > a {
+			color: var(--foe-gold) !important;
+			background: rgba(228, 190, 91, 0.14) !important;
+			border-bottom-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu,
+		body.foe-desktop .foe-hud-top .topnav li.is-open > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu {
+			background: rgba(10, 22, 19, 0.92);
+			border: 1px solid var(--foe-gold-border);
+			box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover {
+			background: rgba(228, 190, 91, 0.18);
+			color: var(--foe-gold);
+		}
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
+
+		/* FLOATING LEFT SIDEBAR (identical to existing pages) */
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute;
+			top: 108px;
+			left: 12px;
+			width: 222px !important;
+			z-index: 20;
+			float: none !important;
+			margin: 0 !important;
+			padding: 10px 10px !important;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 229, 148, 0.14) !important;
+			color: var(--foe-text) !important;
+			font-size: 11px;
+			line-height: 1.35;
+			max-height: 310px;
+			overflow-y: auto;
+		}
+		body.foe-desktop .foe-hero .leftbar #player-username { color: var(--foe-gold) !important; font-size: 12.5px; }
+		body.foe-desktop .foe-hero .leftbar #player-avatar { border-color: var(--foe-gold-border) !important; }
+		body.foe-desktop .foe-hero .leftbar .small,
+		body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
+		body.foe-desktop .foe-hero .leftbar .progress {
+			background: rgba(255, 255, 255, 0.16);
+			border-color: rgba(228, 190, 91, 0.35);
+			margin-bottom: 6px;
+			height: 5px;
+		}
+		body.foe-desktop .foe-hero .leftbar .well {
+			margin: 7px 0 !important;
+			padding: 6px 8px !important;
+			background: rgba(6, 15, 13, 0.52) !important;
+			border: 1px solid var(--foe-gold-soft) !important;
+			border-radius: 7px;
+			color: #f8f5ec;
+		}
+		body.foe-desktop .foe-hero .leftbar .well > div { border-bottom-color: rgba(228, 190, 91, 0.22) !important; padding: 2px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .well b { color: var(--foe-gold); }
+		body.foe-desktop .foe-hero .leftbar .list-group { margin: 7px 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item {
+			background: rgba(6, 15, 13, 0.48) !important;
+			border: 1px solid rgba(228, 190, 91, 0.28) !important;
+			border-radius: 6px;
+			padding: 5px 8px !important;
+			margin-bottom: 3px;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f8f5ec !important; font-size: 11px; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover {
+			background: rgba(228, 190, 91, 0.18) !important;
+			border-color: var(--foe-gold) !important;
+		}
+		body.foe-desktop .foe-hero .leftbar .list-group-item:hover a { color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hero .leftbar #auth-prompt-sidebar { margin-top: 7px !important; }
+
+		/* BELOW-BANNER LIGHT CONTENT AREA */
+		.org-below {
+			width: 1280px;
+			padding: 18px 18px 22px;
+			background: #f4f5f8;
+		}
+		.org-shell {
+			background: #ffffff;
+			border: 1px solid #d5dbe3;
+			border-radius: 10px;
+			padding: 18px;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+			color: #0f172a;
+		}
+		.org-breadcrumb {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+			color: #334155;
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 9px 14px;
+		}
+		.org-breadcrumb a { color: #1d4ed8; text-decoration: none; font-weight: 700; }
+		.org-breadcrumb a:hover { text-decoration: underline; }
+		.org-breadcrumb .sep { color: #94a3b8; font-size: 10px; }
+		.org-breadcrumb .current { color: #0f172a; font-weight: 700; }
+
+		.org-feedback {
+			display: none;
+			border-radius: 8px;
+			padding: 10px 14px;
+			font-size: 12.5px;
+			font-weight: 600;
+		}
+		.org-feedback.is-ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+		.org-feedback.is-err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+		.org-feedback.is-warn { display: block; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+
+		/* ORG HEADER SUMMARY BAR */
+		.org-header-card {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 10px;
+			padding: 14px 16px;
+		}
+		.org-header-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+		.org-thumb {
+			width: 112px;
+			height: 64px;
+			border-radius: 8px;
+			object-fit: cover;
+			border: 1px solid #cbd5e1;
+			flex-shrink: 0;
+			display: block;
+		}
+		.org-header-title h1 {
+			margin: 0 0 6px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 22px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.org-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+		.org-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 3px 9px;
+			border-radius: 6px;
+			font-size: 11px;
+			font-weight: 700;
+			background: #f1f5f9;
+			border: 1px solid #cbd5e1;
+			color: #334155;
+		}
+		.org-badge.is-war { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+		.org-badge.is-prod { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+		.org-badge.is-open { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+		.org-badge.is-closed { background: #f1f5f9; border-color: #94a3b8; color: #475569; }
+		.org-badge.is-leader { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+		.org-badge.is-officer { background: #e0f2fe; border-color: #38bdf8; color: #075985; }
+		.org-badge.is-member { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+		/* TAB NAVIGATION */
+		.org-tabs {
+			display: flex;
+			flex-wrap: nowrap;
+			gap: 6px;
+			border-bottom: 2px solid #cbd5e1;
+			padding-bottom: 0;
+			background: #f8fafc;
+			border-radius: 8px 8px 0 0;
+			padding: 8px 8px 0;
+			border-top: 1px solid #d5dbe3;
+			border-left: 1px solid #d5dbe3;
+			border-right: 1px solid #d5dbe3;
+		}
+		.org-tab-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			padding: 10px 18px;
+			font-size: 13px;
+			font-weight: 700;
+			border: 1px solid transparent;
+			border-bottom: 3px solid transparent;
+			border-radius: 8px 8px 0 0;
+			background: transparent;
+			color: #475569;
+			cursor: pointer;
+			transition: background 0.15s ease, color 0.15s ease;
+			margin-bottom: -2px;
+		}
+		.org-tab-btn:hover {
+			background: #e2e8f0;
+			color: #0f172a;
+		}
+		.org-tab-btn.is-active {
+			background: linear-gradient(180deg, #fffbeb, #fef3c7);
+			color: #92400e;
+			border-color: #d97706;
+			border-bottom: 3px solid #b45309;
+			box-shadow: 0 -2px 6px rgba(180, 83, 9, 0.12);
+		}
+		.org-tab-panel {
+			display: none;
+			background: #ffffff;
+			border: 1px solid #d5dbe3;
+			border-top: none;
+			border-radius: 0 0 10px 10px;
+			padding: 18px;
+		}
+		.org-tab-panel.is-active { display: block; }
+		.org-tabs-wrap { display: flex; flex-direction: column; gap: 0; }
+
+		/* CARDS, TABLES, FORMS, BUTTONS */
+		.org-panel-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin-bottom: 12px;
+			padding-bottom: 8px;
+			border-bottom: 1px solid #e2e8f0;
+		}
+		.org-panel-head h2, .org-panel-head h3 {
+			margin: 0;
+			font-family: 'Roboto Slab', serif;
+			font-size: 16px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.org-grid-2 {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 14px;
+		}
+		.org-card {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 10px;
+			padding: 14px;
+		}
+		.org-dir-card {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+			background: #ffffff;
+			border: 1px solid #d5dbe3;
+			border-radius: 10px;
+			padding: 12px;
+		}
+		.org-dir-img {
+			width: 112px;
+			height: 64px;
+			border-radius: 8px;
+			object-fit: cover;
+			border: 1px solid #cbd5e1;
+			flex-shrink: 0;
+			display: block;
+		}
+		.org-dir-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+		.org-dir-body b { font-family: 'Roboto Slab', serif; font-size: 15px; color: #0f172a; }
+		.org-empty {
+			background: #f8fafc;
+			border: 1px dashed #cbd5e1;
+			border-radius: 8px;
+			padding: 22px;
+			text-align: center;
+			color: #64748b;
+			font-size: 13px;
+		}
+		.org-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 12.5px;
+		}
+		.org-table th, .org-table td {
+			padding: 10px 10px;
+			border-bottom: 1px solid #e2e8f0;
+			text-align: left;
+			vertical-align: middle;
+		}
+		.org-table th {
+			background: #f1f5f9;
+			color: #0f172a;
+			font-size: 11px;
+			text-transform: uppercase;
+			letter-spacing: 0.35px;
+			font-weight: 700;
+		}
+		.org-table tr:last-child td { border-bottom: none; }
+		.org-member-cell { display: flex; align-items: center; gap: 10px; }
+		.org-avatar {
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			object-fit: cover;
+			border: 1px solid #cbd5e1;
+			flex-shrink: 0;
+			background: #e2e8f0;
+		}
+		.org-flag {
+			width: 22px;
+			height: 15px;
+			border-radius: 2px;
+			object-fit: cover;
+			border: 1px solid #cbd5e1;
+			vertical-align: middle;
+			margin-right: 5px;
+		}
+		.org-energy-wrap { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+		.org-energy-track {
+			flex: 1;
+			height: 8px;
+			background: #e2e8f0;
+			border-radius: 4px;
+			overflow: hidden;
+			border: 1px solid #cbd5e1;
+		}
+		.org-energy-fill {
+			height: 100%;
+			background: linear-gradient(90deg, #22c55e, #15803d);
+		}
+		.org-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 6px 12px;
+			border-radius: 6px;
+			font-size: 12px;
+			font-weight: 700;
+			border: 1px solid transparent;
+			cursor: pointer;
+			white-space: nowrap;
+		}
+		.org-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+		.org-btn-gold { background: linear-gradient(180deg, #f5d36d, #e4b53c); border-color: #b4831c; color: #3a2600; }
+		.org-btn-blue { background: #1d4ed8; border-color: #1e40af; color: #ffffff; }
+		.org-btn-green { background: #15803d; border-color: #166534; color: #ffffff; }
+		.org-btn-red { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+		.org-btn-sec { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+		.org-btn-sm { padding: 4px 9px; font-size: 11px; }
+		.org-actions-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+		.org-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+		.org-form-group label { font-size: 12px; font-weight: 700; color: #1e293b; }
+		.org-input, .org-select {
+			width: 100%;
+			padding: 8px 10px;
+			border: 1px solid #cbd5e1;
+			border-radius: 6px;
+			font-size: 13px;
+			background: #ffffff;
+			color: #0f172a;
+			box-sizing: border-box;
+		}
+		.org-kpi-box {
+			background: linear-gradient(180deg, #fffbeb, #fef9c3);
+			border: 1px solid #f59e0b;
+			border-radius: 10px;
+			padding: 16px 18px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			margin-bottom: 14px;
+		}
+		.org-kpi-val {
+			font-family: 'Roboto Slab', serif;
+			font-size: 26px;
+			font-weight: 700;
+			color: #92400e;
+		}
+		.org-soon-tag {
+			display: inline-block;
+			padding: 2px 7px;
+			border-radius: 4px;
+			font-size: 10.5px;
+			font-weight: 700;
+			background: #e2e8f0;
+			color: #475569;
+			margin-left: 6px;
+		}
+		.org-modal-backdrop {
+			display: none;
+			position: fixed;
+			inset: 0;
+			background: rgba(15, 23, 42, 0.55);
+			z-index: 9999;
+			align-items: center;
+			justify-content: center;
+		}
+		.org-modal-backdrop.is-open { display: flex; }
+		.org-modal {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			border-radius: 10px;
+			width: 420px;
+			max-width: 92vw;
+			padding: 18px;
+			box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+		}
+		.org-modal h4 { margin: 0 0 8px; font-family: 'Roboto Slab', serif; color: #0f172a; }
+		.org-modal p { margin: 0 0 12px; font-size: 12.5px; color: #475569; }
+		body.foe-desktop .footer {
+			width: 1280px;
+			min-width: 1280px;
+			margin-top: 0 !important;
+			padding: 20px 18px;
+		}
+	</style>
+</head>
+<body class="foe-desktop">
+<div class="viewport">
+<div class="page">
+<div class="contents">
+	<div class="foe-hero">
+		<div class="org-hero-card">
+			<div class="org-hero-stage">
+				<img class="org-hero-img" id="org-top-banner" src="/assets/org-banner-default.jpg" alt="Banner Organisasi Glory Verse" referrerpolicy="no-referrer">
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU -->
+		<div class="foe-hud-top">
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<div style="text-align: right;">
+							<span class="label label-light" title="Waktu Resmi Server (London / GMT)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+						<div style="min-width: 200px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
+							</form>
+						</div>
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+							<li><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/pasar-region.html"><i class="fa-solid fa-landmark"></i>&nbsp;&nbsp;Pasar Region</a></li>
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+								</ul>
+							</li>
+							<li class="active"><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li class="active"><a href="/organizations.html"><i class="fa-solid fa-users"></i>&nbsp;&nbsp;Organisasi</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+								</ul>
+							</li>
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<!-- FLOATING LEFT SIDEBAR -->
+		<div class="leftbar">
+			<div style="position: relative; padding-left: 56px; min-height: 48px; margin-bottom: 8px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="46" height="46" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 12.5px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Energy:</b></span>
+				<span id="stat-energy-val" style="font-weight: 700;">...</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Health:</b></span>
+				<span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>XP Level:</b></span>
+				<span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
+			<div class="text-center" style="margin: 6px 0;">
+				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
+			</div>
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
+					<b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span>
+					<b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
+					<b><span id="stat-gold">...</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span>
+					<b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Dashboard</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
+				<li class="list-group-item"><a href="/pasar-region.html"><i class="fa-solid fa-landmark" style="margin-right: 6px;"></i> Pasar Region</a></li>
+				<li class="list-group-item"><a href="/my_companies.html"><i class="fa-solid fa-building" style="margin-right: 6px;"></i> Perusahaan Saya</a></li>
+				<li class="list-group-item"><a href="/inventory.html"><i class="fa-solid fa-boxes-stacked" style="margin-right: 6px;"></i> Inventaris Barang</a></li>
+			</ul>
+			<div id="auth-prompt-sidebar"></div>
+		</div>
+	</div>
+
+	<!-- MAIN CONTENT BELOW BANNER -->
+	<div class="org-below">
+		<div class="org-shell">
+			<nav class="org-breadcrumb" aria-label="Breadcrumb">
+				<a href="/dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+				<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+				<span class="current">Organisasi</span>
+			</nav>
+
+			<div id="org-error-box" class="org-feedback" role="alert"></div>
+			<div id="org-feedback-box" class="org-feedback" role="status"></div>
+
+			<!-- ORG HEADER SUMMARY -->
+			<div class="org-header-card" id="org-summary-header">
+				<div class="org-header-left">
+					<img class="org-thumb" id="org-summary-img" src="/assets/org-banner-default.jpg" alt="Banner Organisasi" referrerpolicy="no-referrer">
+					<div class="org-header-title">
+						<h1 id="org-summary-name">Organisasi Glory Verse</h1>
+						<div class="org-badges" id="org-summary-badges">
+							<span class="org-badge">Memuat data dari Supabase...</span>
+						</div>
+					</div>
+				</div>
+				<div class="org-actions-row" id="org-header-actions">
+					<button type="button" class="org-btn org-btn-sec" id="org-btn-refresh"><i class="fa-solid fa-rotate"></i> Muat Ulang</button>
+				</div>
+			</div>
+
+			<!-- TAB NAVIGATION (ALWAYS VISIBLE BELOW BANNER; SWITCHES PANEL WITHOUT RELOAD) -->
+			<div class="org-tabs-wrap">
+				<div class="org-tabs" role="tablist" aria-label="Tab Organisasi">
+					<button type="button" class="org-tab-btn is-active" data-tab="financial" role="tab" aria-selected="true"><i class="fa-solid fa-coins"></i> Financial</button>
+					<button type="button" class="org-tab-btn" data-tab="alerts" role="tab" aria-selected="false"><i class="fa-solid fa-bell"></i> Alerts</button>
+					<button type="button" class="org-tab-btn" data-tab="members" role="tab" aria-selected="false"><i class="fa-solid fa-users"></i> Members</button>
+					<button type="button" class="org-tab-btn" data-tab="wars" role="tab" aria-selected="false"><i class="fa-solid fa-crosshairs"></i> Wars</button>
+					<button type="button" class="org-tab-btn" data-tab="regions" role="tab" aria-selected="false"><i class="fa-solid fa-map-location-dot"></i> Regions</button>
+					<button type="button" class="org-tab-btn" data-tab="options" role="tab" aria-selected="false"><i class="fa-solid fa-gear"></i> Options</button>
+				</div>
+
+				<!-- TAB: FINANCIAL -->
+				<div class="org-tab-panel is-active" id="tab-financial" role="tabpanel">
+					<div class="org-panel-head">
+						<h2><i class="fa-solid fa-vault" style="color:#b45309;"></i> Keuangan Organisasi</h2>
+					</div>
+					<div id="org-financial-content"></div>
+				</div>
+
+				<!-- TAB: ALERTS -->
+				<div class="org-tab-panel" id="tab-alerts" role="tabpanel">
+					<div class="org-panel-head">
+						<h2><i class="fa-solid fa-clock-rotate-left" style="color:#1d4ed8;"></i> Catatan Kejadian Organisasi (UTC)</h2>
+					</div>
+					<div id="org-alerts-content"></div>
+				</div>
+
+				<!-- TAB: MEMBERS (+ APPLICANTS) -->
+				<div class="org-tab-panel" id="tab-members" role="tabpanel">
+					<div class="org-panel-head">
+						<h2><i class="fa-solid fa-users" style="color:#0f766e;"></i> Daftar Anggota</h2>
+					</div>
+					<div id="org-members-content"></div>
+					<div id="org-applicants-section" style="margin-top: 20px;"></div>
+				</div>
+
+				<!-- TAB: WARS -->
+				<div class="org-tab-panel" id="tab-wars" role="tabpanel">
+					<div class="org-panel-head">
+						<h2><i class="fa-solid fa-crosshairs" style="color:#b91c1c;"></i> Perang Organisasi</h2>
+						<div>
+							<button type="button" class="org-btn org-btn-sec" disabled><i class="fa-solid fa-play"></i> Start War</button>
+							<span class="org-soon-tag">Segera hadir</span>
+						</div>
+					</div>
+					<div id="org-wars-content"></div>
+				</div>
+
+				<!-- TAB: REGIONS -->
+				<div class="org-tab-panel" id="tab-regions" role="tabpanel">
+					<div class="org-panel-head">
+						<h2><i class="fa-solid fa-map-location-dot" style="color:#1d4ed8;"></i> Region Taklukan Organisasi</h2>
+					</div>
+					<div id="org-regions-content"></div>
+				</div>
+
+				<!-- TAB: OPTIONS -->
+				<div class="org-tab-panel" id="tab-options" role="tabpanel">
+					<div class="org-panel-head">
+						<h2><i class="fa-solid fa-sliders" style="color:#475569;"></i> Pengaturan Organisasi</h2>
+					</div>
+					<div id="org-options-content"></div>
+				</div>
+			</div>
+
+			<!-- NO-ORG SECTION: CREATE & DIRECTORY TO APPLY -->
+			<div id="org-guest-and-join-section" style="display: none;">
+				<div class="org-grid-2">
+					<div class="org-card">
+						<div class="org-panel-head">
+							<h3><i class="fa-solid fa-circle-plus" style="color:#15803d;"></i> Buat Organisasi Baru</h3>
+						</div>
+						<form id="org-create-form">
+							<div class="org-form-group">
+								<label for="org-create-name">Nama Organisasi</label>
+								<input type="text" id="org-create-name" class="org-input" minlength="3" maxlength="64" required placeholder="Contoh: Garuda Nusantara">
+							</div>
+							<div class="org-form-group">
+								<label for="org-create-type">Tipe Organisasi</label>
+								<select id="org-create-type" class="org-select">
+									<option value="war_damage">War Damage</option>
+									<option value="productivity">Productivity</option>
+								</select>
+							</div>
+							<div class="org-form-group">
+								<label for="org-create-recruitment">Rekrutmen</label>
+								<select id="org-create-recruitment" class="org-select">
+									<option value="open">Open (menerima lamaran)</option>
+									<option value="closed">Closed (tertutup)</option>
+								</select>
+							</div>
+							<p style="font-size:11.5px; color:#475569; margin:0 0 12px;">
+								Pembuat otomatis menjadi <b>Leader</b>. Banner bawaan yang terang &amp; cerah otomatis dipasang (setiap organisasi wajib memiliki gambar).
+							</p>
+							<button type="submit" class="org-btn org-btn-gold" id="org-create-submit"><i class="fa-solid fa-flag"></i> Dirikan Organisasi</button>
+						</form>
+					</div>
+
+					<div class="org-card">
+						<div class="org-panel-head">
+							<h3><i class="fa-solid fa-circle-info" style="color:#1d4ed8;"></i> Aturan Organisasi</h3>
+						</div>
+						<ul style="margin:0; padding-left:18px; font-size:12.5px; color:#334155; line-height:1.7;">
+							<li>Satu pemain hanya boleh menjadi anggota <b>satu organisasi</b>.</li>
+							<li>Pangkat terdiri dari <b>Leader</b>, <b>Officer</b>, dan <b>Member</b>.</li>
+							<li><b>Leader</b> dapat menaikkan Member menjadi Officer, menurunkan Officer menjadi Member, menyerahkan jabatan Leader ke Officer, dan mengeluarkan anggota.</li>
+							<li><b>Officer</b> hanya dapat menerima/menolak lamaran masuk dan mengubah pengaturan organisasi.</li>
+							<li><b>Leader</b> tidak dapat keluar sebelum menyerahkan kepemimpinan ke Officer lain.</li>
+							<li>Ibu kota tidak dapat diserang dan tidak dapat jatuh.</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="org-card" style="margin-top: 14px;">
+					<div class="org-panel-head">
+						<h3><i class="fa-solid fa-building-flag" style="color:#b45309;"></i> Daftar Organisasi (Lamar Masuk)</h3>
+					</div>
+					<div id="org-directory-list" class="org-grid-2"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div><!-- end .contents -->
+
+<!-- CONFIRMATION MODAL (only for Leave / Kick / Transfer / Apply message) -->
+<div class="org-modal-backdrop" id="org-modal-backdrop">
+	<div class="org-modal" role="dialog" aria-modal="true">
+		<h4 id="org-modal-title">Konfirmasi</h4>
+		<p id="org-modal-desc"></p>
+		<input type="text" id="org-modal-input" class="org-input" maxlength="200" placeholder="Pesan lamaran singkat (opsional)" style="display:none; margin-bottom:12px;">
+		<div style="display:flex; justify-content:flex-end; gap:8px;">
+			<button type="button" class="org-btn org-btn-sec" id="org-modal-cancel">Batal</button>
+			<button type="button" class="org-btn org-btn-gold" id="org-modal-confirm">Konfirmasi</button>
+		</div>
+	</div>
+</div>
+
+<div class="footer">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="copyright">
+					Copyright &copy; 2026 Glory Verse. Seluruh hak cipta dilindungi.<br>
+					<a href="/privacy_policy.html">Kebijakan Privasi</a> | <a href="/tos.html">Syarat &amp; Ketentuan</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</div><!-- end .page -->
+</div><!-- end .viewport -->
+
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import { syncSidebarPlayerState, renderSidebarGuestState, extractBootstrapInitial } from "/js/player-state.js";
+import {
+  DEFAULT_ORG_BANNER_URL,
+  getOrgBannerUrl,
+  formatOrgType,
+  formatRecruitment,
+  formatRoleLabel,
+  formatUtcDateTime,
+  fetchPublicOrganizationsDirectory,
+  fetchMyOrgState,
+  createOrganization,
+  applyToOrganization,
+  decideOrganizationApplicant,
+  changeOrganizationMemberRole,
+  kickOrganizationMember,
+  leaveOrganization,
+  updateOrganizationSettings,
+} from "/js/organizations.js?v=2026-12-30-org-1";
+
+const firebaseConfig = {
+	projectId: "gen-lang-client-0514427323",
+	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
+	apiKey: "AIzaSyAt3OUy0y-K_oNC2KDtIBcXPSujqubxzIc",
+	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
+	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
+	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
+	messagingSenderId: "16121083015",
+	measurementId: "",
+	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
+};
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const auth = getAuth(app);
+
+const DEFAULT_AVATAR_DATA =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23e2e8f0'/><circle cx='34' cy='25' r='12' fill='%2394a3b8'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%2394a3b8'/></svg>";
+
+const el = (id) => document.getElementById(id);
+const setTxt = (id, val) => { const n = el(id); if (n) n.textContent = val; };
+const flagUrl = (cc) => {
+  const c = String(cc || "id").trim().toLowerCase().slice(0, 2);
+  return "https://flagcdn.com/w40/" + (/^[a-z]{2}$/.test(c) ? c : "id") + ".png";
+};
+const safeAvatar = (url) => {
+  const raw = String(url || "").trim();
+  return /^https?:\/\//i.test(raw) ? raw : DEFAULT_AVATAR_DATA;
+};
+
+const state = {
+  user: null,
+  profile: { displayName: "Player", avatarUrl: "", countryCode: "ID", countryName: "Indonesia", regionName: "Jakarta" },
+  activeTab: "financial",
+  orgData: null,
+  directory: [],
+  modalAction: null,
+};
+
+function showFeedback(msg, kind = "ok") {
+  const box = el("org-feedback-box");
+  if (!box) return;
+  box.textContent = msg;
+  box.className = "org-feedback " + (kind === "err" ? "is-err" : kind === "warn" ? "is-warn" : "is-ok");
+}
+
+function showErrorBox(msg) {
+  const box = el("org-error-box");
+  if (!box) return;
+  if (!msg) {
+    box.textContent = "";
+    box.className = "org-feedback";
+    return;
+  }
+  box.textContent = msg;
+  box.className = "org-feedback is-err";
+}
+
+function makeBadge(text, cls = "") {
+  const sp = document.createElement("span");
+  sp.className = "org-badge" + (cls ? " " + cls : "");
+  sp.textContent = text;
+  return sp;
+}
+
+function makeBtn(label, iconCls, cls, onClick, disabled = false) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "org-btn " + cls;
+  b.disabled = disabled;
+  if (iconCls) {
+    const ic = document.createElement("i");
+    ic.className = iconCls;
+    b.appendChild(ic);
+  }
+  b.appendChild(document.createTextNode(" " + label));
+  if (onClick && !disabled) b.addEventListener("click", onClick);
+  return b;
+}
+
+function makeEmpty(text) {
+  const d = document.createElement("div");
+  d.className = "org-empty";
+  d.textContent = text;
+  return d;
+}
+
+function openModal({ title, desc, showInput, inputPlaceholder, confirmLabel, confirmCls, onConfirm }) {
+  setTxt("org-modal-title", title);
+  setTxt("org-modal-desc", desc);
+  const inp = el("org-modal-input");
+  inp.style.display = showInput ? "block" : "none";
+  inp.value = "";
+  if (inputPlaceholder) inp.placeholder = inputPlaceholder;
+  const okBtn = el("org-modal-confirm");
+  okBtn.textContent = confirmLabel || "Konfirmasi";
+  okBtn.className = "org-btn " + (confirmCls || "org-btn-gold");
+  state.modalAction = onConfirm;
+  el("org-modal-backdrop").classList.add("is-open");
+}
+
+function closeModal() {
+  el("org-modal-backdrop").classList.remove("is-open");
+  state.modalAction = null;
+}
+
+el("org-modal-cancel").addEventListener("click", closeModal);
+el("org-modal-confirm").addEventListener("click", async () => {
+  if (!state.modalAction) return;
+  const fn = state.modalAction;
+  const val = el("org-modal-input").value;
+  closeModal();
+  await fn(val);
+});
+
+// TAB SWITCHING (NO RELOAD, NO NAVIGATION)
+document.querySelectorAll(".org-tab-btn[data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const tab = btn.getAttribute("data-tab");
+    state.activeTab = tab;
+    document.querySelectorAll(".org-tab-btn[data-tab]").forEach((b) => {
+      const isAct = b === btn;
+      b.classList.toggle("is-active", isAct);
+      b.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+    document.querySelectorAll(".org-tab-panel").forEach((p) => {
+      p.classList.toggle("is-active", p.id === "tab-" + tab);
+    });
+  });
+});
+
+function renderLoggedInChrome(displayName) {
+  const headerAuth = el("header-auth-container");
+  if (headerAuth) {
+    headerAuth.textContent = "";
+    const profLink = document.createElement("a");
+    profLink.href = "/my_profile.html";
+    profLink.className = "label label-info";
+    profLink.style.textDecoration = "none";
+    const ic = document.createElement("i");
+    ic.className = "fa-solid fa-user";
+    profLink.append(ic, document.createTextNode(" " + displayName));
+    const btnOut = document.createElement("button");
+    btnOut.type = "button";
+    btnOut.className = "btn btn-default btn-sm";
+    btnOut.style.padding = "2px 8px";
+    btnOut.style.marginLeft = "4px";
+    btnOut.title = "Keluar";
+    const outIc = document.createElement("i");
+    outIc.className = "fa-solid fa-right-from-bracket";
+    btnOut.appendChild(outIc);
+    btnOut.addEventListener("click", () => signOut(auth));
+    headerAuth.append(profLink, btnOut);
+  }
+  const authPrompt = el("auth-prompt-sidebar");
+  if (authPrompt) {
+    authPrompt.textContent = "";
+    const box = document.createElement("div");
+    box.className = "alert alert-success alert-sm";
+    box.style.textAlign = "center";
+    box.style.margin = "0";
+    const okIc = document.createElement("i");
+    okIc.className = "fa-solid fa-circle-check";
+    const b = document.createElement("b");
+    b.textContent = displayName;
+    box.append(okIc, document.createTextNode(" Masuk: "), b);
+    authPrompt.appendChild(box);
+  }
+}
+
+function renderGuestChrome() {
+  setTxt("player-username", "Tamu (Belum Login)");
+  setTxt("player-country", "Indonesia");
+  setTxt("player-region", "Jakarta");
+  const headerAuth = el("header-auth-container");
+  if (headerAuth) {
+    headerAuth.textContent = "";
+    const a = document.createElement("a");
+    a.href = "/authys.html";
+    a.className = "btn btn-warning-bvl btn-sm";
+    const ic = document.createElement("i");
+    ic.className = "fa-solid fa-right-to-bracket";
+    a.append(ic, document.createTextNode(" Login"));
+    headerAuth.appendChild(a);
+  }
+  const authPrompt = el("auth-prompt-sidebar");
+  if (authPrompt) {
+    authPrompt.textContent = "";
+    const well = document.createElement("div");
+    well.className = "well well-sm text-center";
+    well.style.margin = "0";
+    well.style.background = "#fdf5df";
+    well.style.borderColor = "#f0ad4e";
+    const sm = document.createElement("small");
+    sm.style.color = "#875508";
+    sm.style.display = "block";
+    sm.style.marginBottom = "6px";
+    sm.textContent = "Masuk untuk membuat atau bergabung organisasi:";
+    const btn = document.createElement("a");
+    btn.href = "/authys.html";
+    btn.className = "btn btn-warning-bvl btn-sm btn-block";
+    btn.textContent = "Masuk Akun";
+    well.append(sm, btn);
+    authPrompt.appendChild(well);
+  }
+}
+
+function renderHeader() {
+  const org = state.orgData?.my_org || null;
+  const mem = state.orgData?.my_membership || null;
+  const bannerUrl = getOrgBannerUrl(org);
+  el("org-top-banner").src = bannerUrl;
+  el("org-summary-img").src = bannerUrl;
+
+  const badges = el("org-summary-badges");
+  badges.textContent = "";
+  const actions = el("org-header-actions");
+  actions.textContent = "";
+  actions.appendChild(makeBtn("Muat Ulang", "fa-solid fa-rotate", "org-btn-sec", () => loadOrgState()));
+
+  if (!org || !mem) {
+    setTxt("org-summary-name", "Organisasi Glory Verse");
+    badges.append(
+      makeBadge(state.user ? "Belum tergabung organisasi" : "Login untuk mengelola organisasi"),
+      makeBadge("Total organisasi: " + state.directory.length)
+    );
+    return;
+  }
+
+  setTxt("org-summary-name", org.name);
+  const memberCount = (state.orgData.members || []).length;
+  badges.append(
+    makeBadge(formatOrgType(org.org_type), org.org_type === "war_damage" ? "is-war" : "is-prod"),
+    makeBadge("Rekrutmen: " + formatRecruitment(org.recruitment), org.recruitment === "open" ? "is-open" : "is-closed"),
+    makeBadge("Pangkat Anda: " + formatRoleLabel(mem.role), "is-" + mem.role),
+    makeBadge(memberCount + " Anggota")
+  );
+
+  if (mem.role === "leader") {
+    const leaveBtn = makeBtn("Keluar", "fa-solid fa-right-from-bracket", "org-btn-sec", null, true);
+    leaveBtn.title = "Serahkan kepemimpinan ke Officer lain terlebih dahulu sebelum keluar.";
+    actions.appendChild(leaveBtn);
+  } else {
+    actions.appendChild(makeBtn("Keluar Organisasi", "fa-solid fa-right-from-bracket", "org-btn-red", () => {
+      openModal({
+        title: "Keluar dari " + org.name,
+        desc: "Yakin ingin keluar dari organisasi ini?",
+        showInput: false,
+        confirmLabel: "Ya, Keluar",
+        confirmCls: "org-btn-red",
+        onConfirm: async () => {
+          try {
+            await leaveOrganization(state.user);
+            showFeedback("Anda telah keluar dari " + org.name + ".", "ok");
+            await loadOrgState();
+          } catch (err) {
+            showFeedback(err.message, "err");
+          }
+        },
+      });
+    }));
+  }
+}
+
+function renderFinancialTab() {
+  const wrap = el("org-financial-content");
+  wrap.textContent = "";
+  const org = state.orgData?.my_org;
+  if (!org) {
+    wrap.appendChild(makeEmpty("Gabung atau buat organisasi terlebih dahulu untuk melihat keuangan organisasi."));
+    return;
+  }
+  const kpi = document.createElement("div");
+  kpi.className = "org-kpi-box";
+  const left = document.createElement("div");
+  const lbl = document.createElement("div");
+  lbl.style.fontSize = "12px";
+  lbl.style.fontWeight = "700";
+  lbl.style.color = "#78350f";
+  lbl.textContent = "SALDO GOLD ORGANISASI";
+  const val = document.createElement("div");
+  val.className = "org-kpi-val";
+  val.textContent = Number(org.gold_balance || 0).toFixed(2) + " Gold";
+  left.append(lbl, val);
+
+  const right = document.createElement("div");
+  right.className = "org-actions-row";
+  right.appendChild(makeBtn("Invest Gold", "fa-solid fa-download", "org-btn-sec", null, true));
+  right.appendChild(makeBtn("Withdraw Gold", "fa-solid fa-upload", "org-btn-sec", null, true));
+  const tag = document.createElement("span");
+  tag.className = "org-soon-tag";
+  tag.textContent = "Segera hadir";
+  right.appendChild(tag);
+  kpi.append(left, right);
+  wrap.appendChild(kpi);
+
+  const note = document.createElement("p");
+  note.style.margin = "0";
+  note.style.fontSize = "12.5px";
+  note.style.color = "#475569";
+  note.textContent = "Pada Tahap 1, saldo awal organisasi dimulai dari 0.00 Gold. Fitur Invest dan Withdraw akan dibuka pada tahap berikutnya.";
+  wrap.appendChild(note);
+}
+
+function renderAlertsTab() {
+  const wrap = el("org-alerts-content");
+  wrap.textContent = "";
+  const org = state.orgData?.my_org;
+  if (!org) {
+    wrap.appendChild(makeEmpty("Gabung atau buat organisasi untuk melihat riwayat kejadian."));
+    return;
+  }
+  const alerts = state.orgData?.alerts || [];
+  if (!alerts.length) {
+    wrap.appendChild(makeEmpty("Belum ada catatan kejadian organisasi."));
+    return;
+  }
+  const table = document.createElement("table");
+  table.className = "org-table";
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["Kejadian", "Waktu (UTC)"].forEach((t) => { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+  thead.appendChild(hr);
+  const tbody = document.createElement("tbody");
+  alerts.forEach((a) => {
+    const tr = document.createElement("tr");
+    const tdMsg = document.createElement("td");
+    tdMsg.textContent = a.message || "-";
+    const tdTime = document.createElement("td");
+    tdTime.style.whiteSpace = "nowrap";
+    tdTime.style.color = "#475569";
+    tdTime.textContent = formatUtcDateTime(a.created_at);
+    tr.append(tdMsg, tdTime);
+    tbody.appendChild(tr);
+  });
+  table.append(thead, tbody);
+  wrap.appendChild(table);
+}
+
+function renderMembersTab() {
+  const wrap = el("org-members-content");
+  const appSec = el("org-applicants-section");
+  wrap.textContent = "";
+  appSec.textContent = "";
+
+  const org = state.orgData?.my_org;
+  const mem = state.orgData?.my_membership;
+  if (!org || !mem) {
+    wrap.appendChild(makeEmpty("Gabung atau buat organisasi untuk melihat daftar anggota dan lamaran masuk."));
+    return;
+  }
+
+  const isLeader = mem.role === "leader";
+  const isOfficer = mem.role === "officer";
+  const members = state.orgData?.members || [];
+
+  const table = document.createElement("table");
+  table.className = "org-table";
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["Anggota", "Kewarganegaraan", "Pangkat", "Energy", ...(isLeader ? ["Aksi Leader"] : [])].forEach((t) => {
+    const th = document.createElement("th");
+    th.textContent = t;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+
+  const tbody = document.createElement("tbody");
+  members.forEach((m) => {
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td");
+    const mCell = document.createElement("div");
+    mCell.className = "org-member-cell";
+    const av = document.createElement("img");
+    av.className = "org-avatar";
+    av.src = safeAvatar(m.avatar_url);
+    av.alt = m.display_name || "Member";
+    av.referrerPolicy = "no-referrer";
+    av.width = 36;
+    av.height = 36;
+    const nm = document.createElement("b");
+    nm.textContent = m.display_name || "Player";
+    mCell.append(av, nm);
+    tdName.appendChild(mCell);
+
+    const tdCountry = document.createElement("td");
+    const fl = document.createElement("img");
+    fl.className = "org-flag";
+    fl.src = flagUrl(m.country_code);
+    fl.alt = m.country_name || m.country_code;
+    tdCountry.append(fl, document.createTextNode(m.country_name || m.country_code || "-"));
+
+    const tdRole = document.createElement("td");
+    tdRole.appendChild(makeBadge(formatRoleLabel(m.role), "is-" + m.role));
+
+    const tdEnergy = document.createElement("td");
+    const eWrap = document.createElement("div");
+    eWrap.className = "org-energy-wrap";
+    const eTrack = document.createElement("div");
+    eTrack.className = "org-energy-track";
+    const eVal = Math.max(0, Math.min(100, Number(m.energy ?? 0)));
+    const eFill = document.createElement("div");
+    eFill.className = "org-energy-fill";
+    eFill.style.width = eVal + "%";
+    eTrack.appendChild(eFill);
+    const eLbl = document.createElement("b");
+    eLbl.style.fontSize = "12px";
+    eLbl.textContent = eVal + "%";
+    eWrap.append(eTrack, eLbl);
+    tdEnergy.appendChild(eWrap);
+
+    tr.append(tdName, tdCountry, tdRole, tdEnergy);
+
+    if (isLeader) {
+      const tdAct = document.createElement("td");
+      const actRow = document.createElement("div");
+      actRow.className = "org-actions-row";
+      if (m.firebase_uid === mem.firebase_uid) {
+        const selfNote = document.createElement("span");
+        selfNote.style.fontSize = "11px";
+        selfNote.style.color = "#64748b";
+        selfNote.textContent = "(Anda)";
+        actRow.appendChild(selfNote);
+      } else {
+        if (m.role === "member") {
+          actRow.appendChild(makeBtn("Jadikan Officer", "fa-solid fa-arrow-up", "org-btn-blue org-btn-sm", async () => {
+            try {
+              await changeOrganizationMemberRole(state.user, m.firebase_uid, "officer");
+              showFeedback(m.display_name + " dinaikkan menjadi Officer.", "ok");
+              await loadOrgState();
+            } catch (err) { showFeedback(err.message, "err"); }
+          }));
+        } else if (m.role === "officer") {
+          actRow.appendChild(makeBtn("Turunkan Member", "fa-solid fa-arrow-down", "org-btn-sec org-btn-sm", async () => {
+            try {
+              await changeOrganizationMemberRole(state.user, m.firebase_uid, "member");
+              showFeedback(m.display_name + " diturunkan menjadi Member.", "ok");
+              await loadOrgState();
+            } catch (err) { showFeedback(err.message, "err"); }
+          }));
+          actRow.appendChild(makeBtn("Serahkan Leader", "fa-solid fa-crown", "org-btn-gold org-btn-sm", () => {
+            openModal({
+              title: "Serahkan Kepemimpinan",
+              desc: "Serahkan jabatan Leader kepada " + m.display_name + "? Anda akan berubah menjadi Officer.",
+              showInput: false,
+              confirmLabel: "Serahkan Leader",
+              confirmCls: "org-btn-gold",
+              onConfirm: async () => {
+                try {
+                  await changeOrganizationMemberRole(state.user, m.firebase_uid, "leader");
+                  showFeedback("Kepemimpinan diserahkan kepada " + m.display_name + ".", "ok");
+                  await loadOrgState();
+                } catch (err) { showFeedback(err.message, "err"); }
+              },
+            });
+          }));
+        }
+        actRow.appendChild(makeBtn("Keluarkan", "fa-solid fa-user-xmark", "org-btn-red org-btn-sm", () => {
+          openModal({
+            title: "Keluarkan Anggota",
+            desc: "Keluarkan " + m.display_name + " dari organisasi?",
+            showInput: false,
+            confirmLabel: "Keluarkan",
+            confirmCls: "org-btn-red",
+            onConfirm: async () => {
+              try {
+                await kickOrganizationMember(state.user, m.firebase_uid);
+                showFeedback(m.display_name + " telah dikeluarkan.", "ok");
+                await loadOrgState();
+              } catch (err) { showFeedback(err.message, "err"); }
+            },
+          });
+        }));
+      }
+      tdAct.appendChild(actRow);
+      tr.appendChild(tdAct);
+    }
+    tbody.appendChild(tr);
+  });
+  table.append(thead, tbody);
+  wrap.appendChild(table);
+
+  if (isLeader) {
+    const tip = document.createElement("p");
+    tip.style.margin = "10px 0 0";
+    tip.style.fontSize = "11.5px";
+    tip.style.color = "#64748b";
+    tip.textContent = "Catatan: Untuk keluar dari organisasi, Leader wajib menyerahkan jabatan Leader ke salah satu Officer terlebih dahulu.";
+    wrap.appendChild(tip);
+  }
+
+  // Applicants section (Leader & Officer)
+  if (isLeader || isOfficer) {
+    const head = document.createElement("div");
+    head.className = "org-panel-head";
+    const h3 = document.createElement("h3");
+    const ic = document.createElement("i");
+    ic.className = "fa-solid fa-user-plus";
+    ic.style.color = "#1d4ed8";
+    h3.append(ic, document.createTextNode(" Applicants (Lamaran Masuk)"));
+    head.appendChild(h3);
+    appSec.appendChild(head);
+
+    const apps = state.orgData?.applicants || [];
+    if (!apps.length) {
+      appSec.appendChild(makeEmpty("Saat ini belum ada lamaran masuk yang menunggu persetujuan."));
+      return;
+    }
+    const atbl = document.createElement("table");
+    atbl.className = "org-table";
+    const ath = document.createElement("thead");
+    const ahr = document.createElement("tr");
+    ["Pelamar", "Kewarganegaraan", "Pesan", "Waktu (UTC)", "Keputusan"].forEach((t) => {
+      const th = document.createElement("th"); th.textContent = t; ahr.appendChild(th);
+    });
+    ath.appendChild(ahr);
+    const atb = document.createElement("tbody");
+    apps.forEach((ap) => {
+      const tr = document.createElement("tr");
+      const tdN = document.createElement("td");
+      const cell = document.createElement("div");
+      cell.className = "org-member-cell";
+      const av = document.createElement("img");
+      av.className = "org-avatar";
+      av.src = safeAvatar(ap.avatar_url);
+      av.alt = ap.display_name || "Pelamar";
+      av.referrerPolicy = "no-referrer";
+      const nm = document.createElement("b");
+      nm.textContent = ap.display_name || "Player";
+      cell.append(av, nm);
+      tdN.appendChild(cell);
+
+      const tdC = document.createElement("td");
+      const fl = document.createElement("img");
+      fl.className = "org-flag";
+      fl.src = flagUrl(ap.country_code);
+      fl.alt = ap.country_name || ap.country_code;
+      tdC.append(fl, document.createTextNode(ap.country_name || ap.country_code || "-"));
+
+      const tdM = document.createElement("td");
+      tdM.textContent = ap.message || "-";
+
+      const tdT = document.createElement("td");
+      tdT.style.whiteSpace = "nowrap";
+      tdT.style.fontSize = "11.5px";
+      tdT.textContent = formatUtcDateTime(ap.created_at);
+
+      const tdD = document.createElement("td");
+      const dr = document.createElement("div");
+      dr.className = "org-actions-row";
+      dr.appendChild(makeBtn("Terima", "fa-solid fa-check", "org-btn-green org-btn-sm", async () => {
+        try {
+          await decideOrganizationApplicant(state.user, ap.id, "accept");
+          showFeedback(ap.display_name + " diterima bergabung ke organisasi.", "ok");
+          await loadOrgState();
+        } catch (err) { showFeedback(err.message, "err"); }
+      }));
+      dr.appendChild(makeBtn("Tolak", "fa-solid fa-xmark", "org-btn-red org-btn-sm", async () => {
+        try {
+          await decideOrganizationApplicant(state.user, ap.id, "reject");
+          showFeedback("Lamaran " + ap.display_name + " ditolak.", "warn");
+          await loadOrgState();
+        } catch (err) { showFeedback(err.message, "err"); }
+      }));
+      tdD.appendChild(dr);
+      tr.append(tdN, tdC, tdM, tdT, tdD);
+      atb.appendChild(tr);
+    });
+    atbl.append(ath, atb);
+    appSec.appendChild(atbl);
+  }
+}
+
+function renderWarsTab() {
+  const wrap = el("org-wars-content");
+  wrap.textContent = "";
+  const wars = state.orgData?.wars || [];
+  if (!wars.length) {
+    wrap.appendChild(makeEmpty("Belum ada perang untuk organisasi ini. Fitur Start War segera hadir — ibu kota tidak boleh diserang dan tidak boleh jatuh."));
+    return;
+  }
+  const tbl = document.createElement("table");
+  tbl.className = "org-table";
+  const thd = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["Region Target", "Status", "Waktu Mulai (UTC)"].forEach((t) => { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+  thd.appendChild(hr);
+  const tb = document.createElement("tbody");
+  wars.forEach((w) => {
+    const tr = document.createElement("tr");
+    const tdR = document.createElement("td"); tdR.textContent = w.target_region_name || "-";
+    const tdS = document.createElement("td"); tdS.appendChild(makeBadge(String(w.status || "-").toUpperCase()));
+    const tdT = document.createElement("td"); tdT.textContent = formatUtcDateTime(w.started_at || w.created_at);
+    tr.append(tdR, tdS, tdT);
+    tb.appendChild(tr);
+  });
+  tbl.append(thd, tb);
+  wrap.appendChild(tbl);
+}
+
+function renderRegionsTab() {
+  const wrap = el("org-regions-content");
+  wrap.textContent = "";
+  const regs = state.orgData?.regions || [];
+  if (!regs.length) {
+    wrap.appendChild(makeEmpty("Organisasi ini belum menaklukkan region mana pun."));
+    return;
+  }
+  const grid = document.createElement("div");
+  grid.className = "org-grid-2";
+  regs.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "org-dir-card";
+    const img = document.createElement("img");
+    img.className = "org-dir-img";
+    img.src = r.image_url || "/assets/region-bandung.jpg";
+    img.alt = r.region_name || r.region_id;
+    img.style.width = "80px";
+    img.style.height = "64px";
+    const body = document.createElement("div");
+    body.className = "org-dir-body";
+    const b = document.createElement("b");
+    b.textContent = r.region_name || r.region_id;
+    const meta = document.createElement("div");
+    meta.style.fontSize = "12px";
+    meta.style.color = "#475569";
+    meta.textContent = "Ditaklukkan: " + formatUtcDateTime(r.conquered_at);
+    body.append(b, meta);
+    card.append(img, body);
+    grid.appendChild(card);
+  });
+  wrap.appendChild(grid);
+}
+
+function renderOptionsTab() {
+  const wrap = el("org-options-content");
+  wrap.textContent = "";
+  const org = state.orgData?.my_org;
+  const mem = state.orgData?.my_membership;
+  if (!org || !mem) {
+    wrap.appendChild(makeEmpty("Gabung atau buat organisasi untuk mengakses pengaturan."));
+    return;
+  }
+  if (mem.role !== "leader" && mem.role !== "officer") {
+    wrap.appendChild(makeEmpty("Hanya Leader dan Officer yang dapat mengubah pengaturan organisasi."));
+    return;
+  }
+
+  const form = document.createElement("form");
+  form.style.maxWidth = "520px";
+
+  const g1 = document.createElement("div");
+  g1.className = "org-form-group";
+  const l1 = document.createElement("label");
+  l1.htmlFor = "opt-org-name";
+  l1.textContent = "Nama Organisasi";
+  const i1 = document.createElement("input");
+  i1.id = "opt-org-name";
+  i1.type = "text";
+  i1.className = "org-input";
+  i1.minLength = 3;
+  i1.maxLength = 64;
+  i1.required = true;
+  i1.value = org.name;
+  g1.append(l1, i1);
+
+  const g2 = document.createElement("div");
+  g2.className = "org-form-group";
+  const l2 = document.createElement("label");
+  l2.htmlFor = "opt-org-type";
+  l2.textContent = "Tipe Organisasi";
+  const s2 = document.createElement("select");
+  s2.id = "opt-org-type";
+  s2.className = "org-select";
+  [["war_damage", "War Damage"], ["productivity", "Productivity"]].forEach(([v, txt]) => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = txt;
+    if (org.org_type === v) o.selected = true;
+    s2.appendChild(o);
+  });
+  g2.append(l2, s2);
+
+  const g3 = document.createElement("div");
+  g3.className = "org-form-group";
+  const l3 = document.createElement("label");
+  l3.htmlFor = "opt-org-rec";
+  l3.textContent = "Status Rekrutmen";
+  const s3 = document.createElement("select");
+  s3.id = "opt-org-rec";
+  s3.className = "org-select";
+  [["open", "Open (menerima lamaran)"], ["closed", "Closed (tertutup)"]].forEach(([v, txt]) => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = txt;
+    if (org.recruitment === v) o.selected = true;
+    s3.appendChild(o);
+  });
+  g3.append(l3, s3);
+
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "submit";
+  submitBtn.className = "org-btn org-btn-gold";
+  const ic = document.createElement("i");
+  ic.className = "fa-solid fa-floppy-disk";
+  submitBtn.append(ic, document.createTextNode(" Simpan Perubahan"));
+
+  form.append(g1, g2, g3, submitBtn);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    try {
+      await updateOrganizationSettings(state.user, {
+        name: i1.value,
+        orgType: s2.value,
+        recruitment: s3.value,
+      });
+      showFeedback("Pengaturan organisasi berhasil diperbarui.", "ok");
+      await loadOrgState();
+    } catch (err) {
+      showFeedback(err.message, "err");
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+  wrap.appendChild(form);
+}
+
+function renderDirectory() {
+  const sec = el("org-guest-and-join-section");
+  const list = el("org-directory-list");
+  list.textContent = "";
+  const inOrg = Boolean(state.orgData?.my_org);
+  sec.style.display = inOrg ? "none" : "block";
+
+  if (inOrg) return;
+
+  const createBtn = el("org-create-submit");
+  if (createBtn) createBtn.disabled = !state.user;
+
+  if (!state.directory.length) {
+    const emp = makeEmpty("Belum ada organisasi yang berdiri di Supabase. Jadilah yang pertama mendirikan organisasi!");
+    emp.style.gridColumn = "1 / -1";
+    list.appendChild(emp);
+    return;
+  }
+
+  const pendingIds = new Set((state.orgData?.my_pending_applications || []).map((p) => p.org_id));
+
+  state.directory.forEach((o) => {
+    const card = document.createElement("div");
+    card.className = "org-dir-card";
+    const img = document.createElement("img");
+    img.className = "org-dir-img";
+    img.src = getOrgBannerUrl(o);
+    img.alt = o.name;
+    img.referrerPolicy = "no-referrer";
+
+    const body = document.createElement("div");
+    body.className = "org-dir-body";
+    const nm = document.createElement("b");
+    nm.textContent = o.name;
+
+    const badges = document.createElement("div");
+    badges.className = "org-badges";
+    badges.append(
+      makeBadge(formatOrgType(o.org_type), o.org_type === "war_damage" ? "is-war" : "is-prod"),
+      makeBadge(formatRecruitment(o.recruitment), o.recruitment === "open" ? "is-open" : "is-closed"),
+      makeBadge((o.member_count || 0) + " Anggota")
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "org-actions-row";
+    actions.style.marginTop = "4px";
+    if (pendingIds.has(o.id)) {
+      actions.appendChild(makeBadge("Menunggu Persetujuan", "is-leader"));
+    } else if (o.recruitment !== "open") {
+      actions.appendChild(makeBtn("Tertutup", "fa-solid fa-lock", "org-btn-sec org-btn-sm", null, true));
+    } else {
+      actions.appendChild(makeBtn("Lamar Masuk", "fa-solid fa-paper-plane", "org-btn-gold org-btn-sm", () => {
+        if (!state.user) {
+          showFeedback("Silakan login terlebih dahulu untuk melamar masuk.", "warn");
+          return;
+        }
+        openModal({
+          title: "Lamar Masuk — " + o.name,
+          desc: "Kirim lamaran bergabung ke organisasi ini (opsional tambahkan pesan singkat).",
+          showInput: true,
+          inputPlaceholder: "Contoh: Siap aktif setiap hari untuk organisasi!",
+          confirmLabel: "Kirim Lamaran",
+          confirmCls: "org-btn-gold",
+          onConfirm: async (msg) => {
+            try {
+              await applyToOrganization(state.user, {
+                orgId: o.id,
+                message: msg,
+                profile: state.profile,
+              });
+              showFeedback("Lamaran Anda berhasil dikirim ke " + o.name + ".", "ok");
+              await loadOrgState();
+            } catch (err) {
+              showFeedback(err.message, "err");
+            }
+          },
+        });
+      }));
+    }
+
+    body.append(nm, badges, actions);
+    card.append(img, body);
+    list.appendChild(card);
+  });
+}
+
+function renderAll() {
+  renderHeader();
+  renderFinancialTab();
+  renderAlertsTab();
+  renderMembersTab();
+  renderWarsTab();
+  renderRegionsTab();
+  renderOptionsTab();
+  renderDirectory();
+}
+
+async function loadOrgState() {
+  showErrorBox("");
+  try {
+    if (state.user) {
+      const data = await fetchMyOrgState(state.user);
+      state.orgData = data;
+      state.directory = Array.isArray(data.directory) ? data.directory : [];
+    } else {
+      state.orgData = null;
+      state.directory = await fetchPublicOrganizationsDirectory();
+    }
+    renderAll();
+  } catch (err) {
+    state.orgData = null;
+    state.directory = [];
+    showErrorBox("Gagal memuat data organisasi dari Supabase: " + (err?.message || String(err)));
+    renderAll();
+  }
+}
+
+el("org-btn-refresh").addEventListener("click", loadOrgState);
+
+el("org-create-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!state.user) {
+    showFeedback("Silakan login terlebih dahulu untuk membuat organisasi.", "warn");
+    return;
+  }
+  const btn = el("org-create-submit");
+  btn.disabled = true;
+  try {
+    const res = await createOrganization(state.user, {
+      name: el("org-create-name").value,
+      orgType: el("org-create-type").value,
+      recruitment: el("org-create-recruitment").value,
+      profile: state.profile,
+    });
+    el("org-create-name").value = "";
+    showFeedback("Organisasi " + res.name + " berhasil didirikan! Anda kini menjadi Leader.", "ok");
+    await loadOrgState();
+  } catch (err) {
+    showFeedback(err.message, "err");
+  } finally {
+    btn.disabled = !state.user;
+  }
+});
+
+// Jam server GMT/UTC
+function tickClock() {
+  const s = new Date().toISOString().slice(11, 19) + " UTC";
+  setTxt("server_time", s);
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+onAuthStateChanged(auth, async (user) => {
+  state.user = user || null;
+  if (!user) {
+    renderGuestChrome();
+    renderSidebarGuestState();
+    await loadOrgState();
+    return;
+  }
+
+  state.profile.displayName = user.displayName || user.email || "Pemain";
+  state.profile.avatarUrl = user.photoURL || "";
+  setTxt("player-username", state.profile.displayName);
+  if (user.photoURL) {
+    const av = el("player-avatar");
+    if (av) av.src = user.photoURL;
+  }
+  renderLoggedInChrome(state.profile.displayName);
+
+  let legacyInitial = undefined;
+  try {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (snap.exists()) {
+      const p = snap.data() || {};
+      legacyInitial = extractBootstrapInitial(p);
+      state.profile.displayName = p.username || p.name || state.profile.displayName;
+      state.profile.countryCode = String(p.citizenship_code || p.country_code || "ID").toUpperCase();
+      state.profile.countryName = p.citizenship_name || p.country_name || "Indonesia";
+      state.profile.regionName = p.region_name || p.region || "Jakarta";
+      setTxt("player-username", state.profile.displayName);
+      setTxt("player-country", state.profile.countryName);
+      setTxt("player-region", state.profile.regionName);
+
+      const health = Number(p.health !== undefined ? p.health : 100);
+      const level = Number(p.level || 1);
+      const xp = Number(p.xp || 0);
+      setTxt("stat-health-val", health + "%");
+      const hb = el("stat-health-bar");
+      if (hb) hb.style.width = Math.min(100, Math.max(0, health)) + "%";
+      setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
+      const xb = el("stat-xp-bar");
+      if (xb) xb.style.width = Math.min(100, xp % 100) + "%";
+      setTxt("stat-svct", Number(p.svct || 0).toFixed(3));
+      setTxt("stat-euro", Number(p.euro || 0).toFixed(2));
+      setTxt("stat-currency", Number(p.currency || 0).toFixed(2));
+      setTxt("player-income-badge", `Income (${p.income || 0})`);
+      setTxt("player-alerts-badge", `Alerts (${p.alerts || 0})`);
+      setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
+      renderLoggedInChrome(state.profile.displayName);
+    }
+  } catch (err) {
+    console.warn("Gagal membaca profil Firestore:", err);
+  }
+
+  try {
+    await syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true });
+  } catch {}
+
+  await loadOrgState();
+});
+</script>
+</body>
+</html>
