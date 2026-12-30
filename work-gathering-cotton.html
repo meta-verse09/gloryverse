@@ -1023,6 +1023,15 @@
 		}
 		.bank-pill.is-refill { background: rgba(239, 246, 255, 0.92); border-color: #93c5fd; color: #1e40af; }
 		.bank-pill.is-refill i { color: #2563eb; }
+		.bank-pill.is-weather { background: rgba(254, 249, 195, 0.9); border-color: #fde047; color: #713f12; }
+		.bank-pill.is-weather[data-weather-code="cerah"] { background: rgba(254, 243, 199, 0.95); border-color: #fbbf24; color: #92400e; }
+		.bank-pill.is-weather[data-weather-code="berawan"] { background: rgba(241, 245, 249, 0.95); border-color: #cbd5e1; color: #334155; }
+		.bank-pill.is-weather[data-weather-code="hujan"] { background: rgba(219, 234, 254, 0.95); border-color: #93c5fd; color: #1e3a8a; }
+		.bank-pill.is-weather[data-weather-code="hujan_lebat"] { background: rgba(226, 232, 240, 0.95); border-color: #64748b; color: #0f172a; }
+		.bank-pill.is-weather[data-weather-code="kemarau"] { background: rgba(255, 237, 213, 0.95); border-color: #fdba74; color: #9a3412; }
+		.bank-pill.is-forecast { opacity: 0.92; }
+		.gv-weather-icon-slot { display: inline-flex; align-items: center; line-height: 0; }
+		.gv-weather-svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
 	</style>
 </head>
 
@@ -1250,6 +1259,8 @@
 							<span class="bank-pill is-energy"><i class="fa-solid fa-bolt"></i> Energi: -20% / Shift (Min. 40%)</span>
 							<span class="bank-pill is-shift" id="bank-shift-badge"><i class="fa-solid fa-user-clock"></i> Shift Hari Ini: Login</span>
 						<span class="bank-pill is-refill" id="bank-refill-badge" title="Jadwal refill otomatis: tanggal 1 jam 00:00 UTC dan tanggal 15 jam 12:00 UTC"><i class="fa-solid fa-arrows-rotate"></i> Refill berikutnya: <span id="bank-refill-next">—</span></span>
+						<span class="bank-pill is-weather" id="bank-weather-badge" title="Cuaca harian region UTC untuk Gathering"><span class="gv-weather-icon-slot" id="bank-weather-icon"></span> <span id="bank-weather-text">Cuaca hari ini: —</span></span>
+						<span class="bank-pill is-weather is-forecast" id="bank-forecast-badge" title="Prakiraan cuaca besok (~70% tepat, bisa meleset 1 tingkat)"><span class="gv-weather-icon-slot" id="bank-forecast-icon"></span> <span id="bank-forecast-text">Besok: —</span></span>
 						</div>
 					</div>
 
@@ -2149,6 +2160,11 @@ else initPage();
 import { renderNextRefillBadge } from "/js/resource-refill.js";
 renderNextRefillBadge("bank-refill-next");
 setInterval(() => renderNextRefillBadge("bank-refill-next"), 60000);
+</script>
+
+<script type="module">
+import { initGatheringWeatherBadges } from "/js/region-weather.js";
+initGatheringWeatherBadges();
 </script>
 </body>
 </html>
