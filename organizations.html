@@ -844,11 +844,8 @@
 				<div class="org-tab-panel" id="tab-wars" role="tabpanel">
 					<div class="org-panel-head">
 						<h2><i class="fa-solid fa-crosshairs" style="color:#b91c1c;"></i> Perang Organisasi</h2>
-						<div>
-							<button type="button" class="org-btn org-btn-sec" disabled><i class="fa-solid fa-play"></i> Start War</button>
-							<span class="org-soon-tag">Segera hadir</span>
-						</div>
 					</div>
+					<div id="org-war-start-panel" style="margin-bottom: 18px;"></div>
 					<div id="org-wars-content"></div>
 				</div>
 
@@ -979,6 +976,11 @@ import {
   leaveOrganization,
   updateOrganizationSettings,
 } from "/js/organizations.js?v=2026-12-30-org-2";
+import {
+  fetchWarTargets,
+  startWar,
+  formatWarStatusLabel,
+} from "/js/war-arena.js?v=2026-12-30-war-2";
 
 const firebaseConfig = {
 	projectId: "gen-lang-client-0514427323",
@@ -1283,11 +1285,51 @@ function renderFinancialTab() {
   wrap.appendChild(kpi);
 
   const note = document.createElement("p");
-  note.style.margin = "0";
+  note.style.margin = "0 0 14px";
   note.style.fontSize = "12.5px";
   note.style.color = "#475569";
-  note.textContent = "Pada Tahap 1, saldo awal organisasi dimulai dari 0.00 Gold. Fitur Invest dan Withdraw akan dibuka pada tahap berikutnya.";
+  note.textContent = "Gold organisasi menerima porsi bonus perang (gold ÷ 6) dari medali anggota organisasi pembuka perang. Fitur Invest dan Withdraw akan dibuka pada tahap berikutnya.";
   wrap.appendChild(note);
+
+  const txHead = document.createElement("div");
+  txHead.className = "org-panel-head";
+  const txTitle = document.createElement("h3");
+  txTitle.textContent = "Riwayat Transaksi Gold Organisasi";
+  txHead.appendChild(txTitle);
+  wrap.appendChild(txHead);
+
+  const txs = state.orgData?.transactions || [];
+  if (!txs.length) {
+    wrap.appendChild(makeEmpty("Belum ada transaksi Gold organisasi dari perang."));
+    return;
+  }
+  const tbl = document.createElement("table");
+  tbl.className = "org-table";
+  const thd = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["Keterangan", "Pemain", "Medali", "Nominal Gold", "Waktu (UTC)"].forEach((t) => {
+    const th = document.createElement("th"); th.textContent = t; hr.appendChild(th);
+  });
+  thd.appendChild(hr);
+  const tb = document.createElement("tbody");
+  txs.forEach((tx) => {
+    const tr = document.createElement("tr");
+    const tdN = document.createElement("td"); tdN.textContent = tx.note || "Bonus Gold Organisasi (Perang)";
+    const tdP = document.createElement("td"); tdP.textContent = tx.player_name || "-";
+    const tdM = document.createElement("td"); tdM.textContent = tx.medal_tier || "-";
+    const tdA = document.createElement("td");
+    tdA.style.fontWeight = "700";
+    tdA.style.color = "#166534";
+    tdA.textContent = "+" + Number(tx.amount_gold || 0).toFixed(2) + " Gold";
+    const tdT = document.createElement("td");
+    tdT.style.whiteSpace = "nowrap";
+    tdT.style.fontSize = "11.5px";
+    tdT.textContent = formatUtcDateTime(tx.created_at);
+    tr.append(tdN, tdP, tdM, tdA, tdT);
+    tb.appendChild(tr);
+  });
+  tbl.append(thd, tb);
+  wrap.appendChild(tbl);
 }
 
 function renderAlertsTab() {
@@ -1560,27 +1602,227 @@ function renderMembersTab() {
   }
 }
 
+async function renderWarStartPanel() {
+  const panel = el("org-war-start-panel");
+  if (!panel) return;
+  panel.textContent = "";
+  const org = state.orgData?.my_org;
+  const mem = state.orgData?.my_membership;
+  if (!org || !mem || !state.user) return;
+  if (mem.role !== "leader" && mem.role !== "officer") {
+    const info = document.createElement("p");
+    info.style.margin = "0";
+    info.style.fontSize = "12.5px";
+    info.style.color = "#64748b";
+    info.textContent = "Hanya Leader dan Officer organisasi yang dapat memulai perang.";
+    panel.appendChild(info);
+    return;
+  }
+
+  const card = document.createElement("div");
+  card.className = "org-card";
+  card.style.background = "#f8fafc";
+  const head = document.createElement("div");
+  head.className = "org-panel-head";
+  const h3 = document.createElement("h3");
+  h3.textContent = "Mulai Perang Baru (Start War)";
+  head.appendChild(h3);
+  card.appendChild(head);
+
+  const loadingMsg = document.createElement("div");
+  loadingMsg.style.fontSize = "12.5px";
+  loadingMsg.style.color = "#475569";
+  loadingMsg.textContent = "Memuat daftar negara dan region yang dapat diserang...";
+  card.appendChild(loadingMsg);
+  panel.appendChild(card);
+
+  let targetData;
+  try {
+    targetData = await fetchWarTargets(state.user);
+  } catch (err) {
+    loadingMsg.textContent = err.message || "Belum dapat memuat target perang. Pastikan SQL Tahap 2 sudah dijalankan dan layanan server sudah diperbarui.";
+    loadingMsg.style.color = "#991b1b";
+    return;
+  }
+
+  loadingMsg.remove();
+  const costGold = Number(targetData.cost_gold || 7);
+  const fakeCnt = Number(targetData.fake_war_count || 0);
+  const myGold = Number(targetData.my_gold || 0);
+  const regions = Array.isArray(targetData.regions) ? targetData.regions : [];
+
+  const meta = document.createElement("div");
+  meta.style.fontSize = "12.5px";
+  meta.style.color = "#334155";
+  meta.style.marginBottom = "12px";
+  meta.textContent = `Negara Penyerang: ${targetData.attacker_country_name} (${targetData.attacker_country_code}) • Biaya Start War: ${costGold.toFixed(2)} Gold${fakeCnt > 0 ? " (termasuk penalti " + fakeCnt + " Fake War × 7 Gold)" : ""} • Gold Pribadi Anda: ${myGold.toFixed(2)} Gold.`;
+  card.appendChild(meta);
+
+  if (targetData.has_active_org_war) {
+    const warn = document.createElement("div");
+    warn.className = "org-feedback is-warn";
+    warn.style.display = "block";
+    warn.textContent = "Organisasi Anda sedang memiliki 1 perang aktif. Selesaikan perang tersebut sebelum memulai perang baru.";
+    card.appendChild(warn);
+    return;
+  }
+
+  if (!regions.length) {
+    card.appendChild(makeEmpty("Saat ini tidak ada region non-ibu kota di negara lain yang bebas dari War Safe dan perang aktif."));
+    return;
+  }
+
+  // Kelompokkan negara yang punya region valid
+  const countryMap = new Map();
+  regions.forEach((r) => {
+    const cc = String(r.country_code || "").toUpperCase();
+    if (!countryMap.has(cc)) countryMap.set(cc, r.country_name || cc);
+  });
+
+  const form = document.createElement("form");
+  form.style.display = "flex";
+  form.style.flexWrap = "wrap";
+  form.style.gap = "12px";
+  form.style.alignItems = "flex-end";
+
+  const gCountry = document.createElement("div");
+  gCountry.style.minWidth = "200px";
+  const lCountry = document.createElement("label");
+  lCountry.style.display = "block";
+  lCountry.style.fontSize = "12px";
+  lCountry.style.fontWeight = "700";
+  lCountry.style.marginBottom = "4px";
+  lCountry.textContent = "Pilih Negara Target";
+  const sCountry = document.createElement("select");
+  sCountry.className = "org-select";
+  countryMap.forEach((cname, cc) => {
+    const opt = document.createElement("option");
+    opt.value = cc;
+    opt.textContent = `${cname} (${cc})`;
+    sCountry.appendChild(opt);
+  });
+  gCountry.append(lCountry, sCountry);
+
+  const gRegion = document.createElement("div");
+  gRegion.style.minWidth = "220px";
+  const lRegion = document.createElement("label");
+  lRegion.style.display = "block";
+  lRegion.style.fontSize = "12px";
+  lRegion.style.fontWeight = "700";
+  lRegion.style.marginBottom = "4px";
+  lRegion.textContent = "Pilih Region Target (Non-Ibu Kota)";
+  const sRegion = document.createElement("select");
+  sRegion.className = "org-select";
+  gRegion.append(lRegion, sRegion);
+
+  function fillRegions() {
+    const cc = sCountry.value;
+    sRegion.textContent = "";
+    regions
+      .filter((r) => String(r.country_code || "").toUpperCase() === cc)
+      .forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.region_id;
+        opt.textContent = r.region_name;
+        sRegion.appendChild(opt);
+      });
+  }
+  sCountry.addEventListener("change", fillRegions);
+  fillRegions();
+
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "submit";
+  submitBtn.className = "org-btn org-btn-red";
+  submitBtn.disabled = myGold < costGold;
+  const sic = document.createElement("i");
+  sic.className = "fa-solid fa-fire";
+  submitBtn.append(sic, document.createTextNode(` Start War (-${costGold} Gold)`));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const targetRegionId = sRegion.value;
+    if (!targetRegionId) return;
+    submitBtn.disabled = true;
+    try {
+      const res = await startWar(state.user, {
+        targetRegionId,
+        actorName: state.profile.displayName || "Player",
+      });
+      showFeedback(`Perang terhadap ${res.target_region_name} dimulai! Biaya: ${Number(res.cost_gold).toFixed(2)} Gold.`, "ok");
+      await loadOrgState();
+      if (res.war_id) {
+        window.location.href = "/war-arena.html?id=" + encodeURIComponent(res.war_id);
+      }
+    } catch (err) {
+      showFeedback(err.message || "Gagal memulai perang.", "err");
+      submitBtn.disabled = myGold < costGold;
+    }
+  });
+
+  form.append(gCountry, gRegion, submitBtn);
+  card.appendChild(form);
+
+  if (myGold < costGold) {
+    const low = document.createElement("div");
+    low.style.marginTop = "8px";
+    low.style.fontSize = "12px";
+    low.style.color = "#991b1b";
+    low.textContent = `Gold pribadi Anda tidak cukup untuk memulai perang (kurang ${(costGold - myGold).toFixed(2)} Gold).`;
+    card.appendChild(low);
+  }
+}
+
 function renderWarsTab() {
   const wrap = el("org-wars-content");
   wrap.textContent = "";
+  renderWarStartPanel();
+
   const wars = state.orgData?.wars || [];
   if (!wars.length) {
-    wrap.appendChild(makeEmpty("Belum ada perang untuk organisasi ini. Fitur Start War segera hadir — ibu kota tidak boleh diserang dan tidak boleh jatuh."));
+    wrap.appendChild(makeEmpty("Belum ada perang untuk organisasi ini. Ibu kota tidak dapat diserang dan tidak masuk daftar target."));
     return;
   }
   const tbl = document.createElement("table");
   tbl.className = "org-table";
   const thd = document.createElement("thead");
   const hr = document.createElement("tr");
-  ["Region Target", "Status", "Waktu Mulai (UTC)"].forEach((t) => { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+  ["Pertempuran", "Status", "Total Damage", "Berakhir (UTC)", "Arena"].forEach((t) => {
+    const th = document.createElement("th"); th.textContent = t; hr.appendChild(th);
+  });
   thd.appendChild(hr);
   const tb = document.createElement("tbody");
   wars.forEach((w) => {
     const tr = document.createElement("tr");
-    const tdR = document.createElement("td"); tdR.textContent = w.target_region_name || "-";
-    const tdS = document.createElement("td"); tdS.appendChild(makeBadge(String(w.status || "-").toUpperCase()));
-    const tdT = document.createElement("td"); tdT.textContent = formatUtcDateTime(w.started_at || w.created_at);
-    tr.append(tdR, tdS, tdT);
+    const tdR = document.createElement("td");
+    const b = document.createElement("b");
+    b.textContent = w.target_region_name || "-";
+    const sub = document.createElement("div");
+    sub.style.fontSize = "11px";
+    sub.style.color = "#64748b";
+    sub.textContent = `${w.attacker_country_name || w.attacker_country_code || "?"} vs ${w.defender_country_name || w.defender_country_code || "?"}`;
+    tdR.append(b, sub);
+
+    const tdS = document.createElement("td");
+    const stCls = w.status === "won" ? "is-leader" : w.status === "active" ? "is-closed" : "";
+    tdS.appendChild(makeBadge(formatWarStatusLabel(w.status), stCls));
+
+    const tdD = document.createElement("td");
+    tdD.style.fontSize = "11.5px";
+    tdD.textContent = `${Math.round(Number(w.attacker_damage || 0)).toLocaleString("en-US")} vs ${Math.round(Number(w.defender_damage || 0)).toLocaleString("en-US")}`;
+
+    const tdT = document.createElement("td");
+    tdT.style.whiteSpace = "nowrap";
+    tdT.style.fontSize = "11.5px";
+    tdT.textContent = formatUtcDateTime(w.ends_at || w.ended_at || w.created_at);
+
+    const tdA = document.createElement("td");
+    const link = document.createElement("a");
+    link.href = "/war-arena.html?id=" + encodeURIComponent(w.id);
+    link.className = "org-btn org-btn-blue org-btn-sm";
+    link.textContent = "Masuk Arena";
+    tdA.appendChild(link);
+
+    tr.append(tdR, tdS, tdD, tdT, tdA);
     tb.appendChild(tr);
   });
   tbl.append(thd, tb);

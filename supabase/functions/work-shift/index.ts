@@ -400,7 +400,7 @@ Deno.serve(async (req: Request) => {
           .limit(60),
         supabaseAdmin
           .from("organization_wars")
-          .select("id, org_id, target_region_id, target_region_name, status, started_at, ended_at, created_at")
+          .select("id, org_id, opener_org_name, target_region_id, target_region_name, status, attacker_country_code, attacker_country_name, defender_country_code, defender_country_name, started_by_name, cost_gold, fake_war_count, started_at, ends_at, ended_at, attacker_damage, defender_damage, winner_side, winner_country_code, winner_country_name, region_master_uid, region_master_name, is_fake_war, settled_at, created_at")
           .eq("org_id", myOrgId)
           .order("created_at", { ascending: false }),
         supabaseAdmin
@@ -417,6 +417,40 @@ Deno.serve(async (req: Request) => {
               .order("created_at", { ascending: true })
           : Promise.resolve({ data: [], error: null }),
       ]);
+
+      // Tutup otomatis perang aktif organisasi yang sudah melewati batas 24 jam
+      let orgWars = wars || [];
+      const expiredWar = orgWars.find(
+        (w: Record<string, unknown>) =>
+          w.status === "active" && w.ends_at && Date.parse(String(w.ends_at)) <= Date.now(),
+      );
+      if (expiredWar) {
+        try {
+          await supabaseAdmin.rpc("war_settle", { p_war_id: String(expiredWar.id) });
+          const { data: refreshedWars } = await supabaseAdmin
+            .from("organization_wars")
+            .select("id, org_id, opener_org_name, target_region_id, target_region_name, status, attacker_country_code, attacker_country_name, defender_country_code, defender_country_name, started_by_name, cost_gold, fake_war_count, started_at, ends_at, ended_at, attacker_damage, defender_damage, winner_side, winner_country_code, winner_country_name, region_master_uid, region_master_name, is_fake_war, settled_at, created_at")
+            .eq("org_id", myOrgId)
+            .order("created_at", { ascending: false });
+          if (refreshedWars) orgWars = refreshedWars;
+        } catch {
+          // Abaikan jika SQL Tahap 2 belum dijalankan
+        }
+      }
+
+      // Ambil transaksi gold organisasi (tab Financial) jika tabel sudah tersedia
+      let orgTxs: Record<string, unknown>[] = [];
+      try {
+        const { data: txRows } = await supabaseAdmin
+          .from("organization_transactions")
+          .select("id, org_id, tx_type, war_id, player_name, medal_tier, amount_gold, note, created_at")
+          .eq("org_id", myOrgId)
+          .order("created_at", { ascending: false })
+          .limit(60);
+        orgTxs = txRows || [];
+      } catch {
+        orgTxs = [];
+      }
 
       // Ambil energy live tiap anggota dari public.player_economy (tanpa membocorkan saldo gold pribadi)
       const memberUids = (rawMembers || []).map((m: { firebase_uid: string }) => m.firebase_uid);
@@ -463,10 +497,12 @@ Deno.serve(async (req: Request) => {
         ok: true,
         my_membership: myMembership,
         my_org: myOrg || null,
+        my_gold: Number(player.gold ?? 0),
         members,
         applicants: applicantsRes.data || [],
         alerts: alerts || [],
-        wars: wars || [],
+        wars: orgWars,
+        transactions: orgTxs,
         regions: enrichedRegions,
         my_pending_applications: [],
         directory,
@@ -601,6 +637,191 @@ Deno.serve(async (req: Request) => {
         p_recruitment: recruitment,
       });
       if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal memperbarui pengaturan organisasi." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    // 3e) Mode Organisasi Tahap 2: Start War & Arena Perang
+    if (action === "war_targets") {
+      const { data: myMem } = await supabaseAdmin
+        .from("organization_members")
+        .select("firebase_uid, org_id, role")
+        .eq("firebase_uid", uid)
+        .maybeSingle();
+
+      if (!myMem) {
+        return jsonRes(req, 400, { ok: false, error: "Anda belum tergabung dalam organisasi." });
+      }
+      if (myMem.role !== "leader" && myMem.role !== "officer") {
+        return jsonRes(req, 403, { ok: false, error: "Hanya Leader dan Officer yang dapat memulai perang." });
+      }
+
+      const [{ data: myOrg }, { data: leaderRow }, { data: allRegions }, { data: warSafeRows }, { data: activeWars }, { data: last5Wars }] =
+        await Promise.all([
+          supabaseAdmin.from("organizations").select("id, name, country_code, country_name").eq("id", myMem.org_id).single(),
+          supabaseAdmin.from("organization_members").select("country_code, country_name").eq("org_id", myMem.org_id).eq("role", "leader").maybeSingle(),
+          supabaseAdmin.from("region_masters").select("region_id, region_name, country_code, country_name, is_capital, image_url").eq("is_capital", false),
+          supabaseAdmin.from("region_war_safe").select("region_id, active_until"),
+          supabaseAdmin.from("organization_wars").select("id, org_id, target_region_id, status").eq("status", "active"),
+          supabaseAdmin.from("organization_wars").select("is_fake_war, settled_at, ended_at, created_at").eq("org_id", myMem.org_id).in("status", ["won", "lost", "draw"]).order("settled_at", { ascending: false }).limit(5),
+        ]);
+
+      const attackerCode = String(leaderRow?.country_code || myOrg?.country_code || "ID").toUpperCase();
+      const attackerName = String(leaderRow?.country_name || myOrg?.country_name || attackerCode);
+      const nowMs = Date.now();
+      const safeSet = new Set(
+        (warSafeRows || [])
+          .filter((ws: { active_until?: string | null }) => ws.active_until && Date.parse(ws.active_until) > nowMs)
+          .map((ws: { region_id: string }) => ws.region_id),
+      );
+      const activeRegSet = new Set(
+        (activeWars || [])
+          .map((w: { target_region_id?: string | null }) => String(w.target_region_id || ""))
+          .filter(Boolean),
+      );
+      const hasActiveOrgWar = (activeWars || []).some((w: { org_id: string }) => w.org_id === myMem.org_id);
+      const fakeWarCount = (last5Wars || []).filter((w: { is_fake_war?: boolean }) => w.is_fake_war === true).length;
+      const costGold = 7 + (7 * fakeWarCount);
+
+      const eligibleRegions = (allRegions || []).filter((r: { region_id: string; country_code: string; is_capital: boolean }) => {
+        if (r.is_capital) return false;
+        if (String(r.country_code || "").toUpperCase() === attackerCode) return false;
+        if (safeSet.has(r.region_id)) return false;
+        if (activeRegSet.has(r.region_id)) return false;
+        return true;
+      });
+
+      return jsonRes(req, 200, {
+        ok: true,
+        attacker_country_code: attackerCode,
+        attacker_country_name: attackerName,
+        my_gold: Number(player.gold ?? 0),
+        cost_gold: costGold,
+        fake_war_count: fakeWarCount,
+        has_active_org_war: hasActiveOrgWar,
+        regions: eligibleRegions,
+      });
+    }
+
+    if (action === "war_start") {
+      const targetRegionId = typeof body.targetRegionId === "string" ? body.targetRegionId.trim().toLowerCase() : "";
+      const actorName = typeof body.actorName === "string" ? body.actorName.trim().slice(0, 64) : "Player";
+      if (!targetRegionId || !/^[a-z0-9_-]{1,64}$/.test(targetRegionId)) {
+        return jsonRes(req, 400, { ok: false, error: "Region target tidak valid." });
+      }
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("war_start", {
+        p_actor_uid: uid,
+        p_target_region_id: targetRegionId,
+        p_actor_name: actorName || "Player",
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Gagal memulai perang." });
+      return jsonRes(req, 200, { ok: true, result });
+    }
+
+    if (action === "war_state") {
+      const warId = typeof body.warId === "string" ? body.warId.trim() : "";
+      if (!warId || !/^[a-zA-Z0-9_-]{3,80}$/.test(warId)) {
+        return jsonRes(req, 400, { ok: false, error: "ID perang tidak valid." });
+      }
+
+      let { data: warRow, error: wErr } = await supabaseAdmin
+        .from("organization_wars")
+        .select("id, org_id, opener_org_name, target_region_id, target_region_name, status, attacker_country_code, attacker_country_name, defender_country_code, defender_country_name, started_by_uid, started_by_name, cost_gold, fake_war_count, started_at, ends_at, ended_at, attacker_damage, defender_damage, winner_side, winner_country_code, winner_country_name, region_master_uid, region_master_name, is_fake_war, settled_at, created_at")
+        .eq("id", warId)
+        .maybeSingle();
+      if (wErr || !warRow) {
+        return jsonRes(req, 404, { ok: false, error: "Data perang tidak ditemukan." });
+      }
+
+      if (warRow.status === "active" && warRow.ends_at && Date.parse(String(warRow.ends_at)) <= Date.now()) {
+        await supabaseAdmin.rpc("war_settle", { p_war_id: warId });
+        const { data: refreshed } = await supabaseAdmin
+          .from("organization_wars")
+          .select("id, org_id, opener_org_name, target_region_id, target_region_name, status, attacker_country_code, attacker_country_name, defender_country_code, defender_country_name, started_by_uid, started_by_name, cost_gold, fake_war_count, started_at, ends_at, ended_at, attacker_damage, defender_damage, winner_side, winner_country_code, winner_country_name, region_master_uid, region_master_name, is_fake_war, settled_at, created_at")
+          .eq("id", warId)
+          .single();
+        if (refreshed) warRow = refreshed;
+      }
+
+      const [{ data: participants }, { data: wfRow }, { data: myMem }, { data: milRank }] = await Promise.all([
+        supabaseAdmin
+          .from("war_player_stats")
+          .select("war_id, firebase_uid, side, display_name, avatar_url, country_code, country_name, org_id, org_name, hits, total_damage, last_org_bonus, last_military_bonus, last_hit_at, medal_highest, medals_earned, gold_reward, gold_paid, org_gold_reward, settled")
+          .eq("war_id", warId)
+          .order("total_damage", { ascending: false }),
+        supabaseAdmin.from("war_fund").select("balance_gold").eq("id", "global").maybeSingle(),
+        supabaseAdmin.from("organization_members").select("org_id, role").eq("firebase_uid", uid).maybeSingle(),
+        supabaseAdmin.rpc("war_calc_military_rank", { p_firebase_uid: uid }),
+      ]);
+
+      let orgMeta: { name?: string; org_type?: string } | null = null;
+      if (myMem?.org_id) {
+        const { data: orgRow } = await supabaseAdmin
+          .from("organizations")
+          .select("name, org_type")
+          .eq("id", myMem.org_id)
+          .maybeSingle();
+        orgMeta = orgRow || null;
+      }
+      const orgBonus = orgMeta?.org_type === "war_damage" ? 1.05 : 1.0;
+
+      return jsonRes(req, 200, {
+        ok: true,
+        war: warRow,
+        participants: participants || [],
+        war_fund_gold: Number(wfRow?.balance_gold ?? 0),
+        player_preview: {
+          energy: Number(player.energy ?? 0),
+          gold: Number(player.gold ?? 0),
+          energy_cost: 5,
+          weapon_min: 20,
+          weapon_max: 45,
+          weapon_name: "Tangan Kosong (Infanteri Dasar)",
+          org_id: myMem?.org_id || null,
+          org_name: orgMeta?.name || null,
+          org_type: orgMeta?.org_type || null,
+          org_bonus: orgBonus,
+          military_rank: String((milRank as { rank_name?: string } | null)?.rank_name || "Recruit"),
+          military_bonus_pct: Number((milRank as { bonus_pct?: number } | null)?.bonus_pct ?? 0),
+          military_bonus: Number((milRank as { multiplier?: number } | null)?.multiplier ?? 1),
+        },
+      });
+    }
+
+    if (action === "war_attack") {
+      const warId = typeof body.warId === "string" ? body.warId.trim() : "";
+      const displayName = typeof body.displayName === "string" ? body.displayName.trim().slice(0, 64) : "Player";
+      const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 500) : "";
+      const rawCountryCode = typeof body.countryCode === "string" ? body.countryCode.trim().toUpperCase() : "";
+      const rawCountryName = typeof body.countryName === "string" ? body.countryName.trim().slice(0, 64) : "";
+
+      if (!warId || !/^[a-zA-Z0-9_-]{3,80}$/.test(warId)) {
+        return jsonRes(req, 400, { ok: false, error: "ID perang tidak valid." });
+      }
+      if (!/^[A-Z]{2,3}$/.test(rawCountryCode)) {
+        return jsonRes(req, 400, { ok: false, error: "Kewarganegaraan pemain tidak valid." });
+      }
+
+      // Jika pemain terdaftar di organisasi, gunakan kewarganegaraan tersimpan di server
+      const { data: myMem } = await supabaseAdmin
+        .from("organization_members")
+        .select("country_code, country_name, display_name, avatar_url")
+        .eq("firebase_uid", uid)
+        .maybeSingle();
+
+      const countryCode = myMem?.country_code ? String(myMem.country_code).toUpperCase() : rawCountryCode;
+      const countryName = myMem?.country_name || rawCountryName || countryCode;
+      const finalName = displayName || myMem?.display_name || "Player";
+      const finalAvatar = (avatarUrl && /^https?:\/\//i.test(avatarUrl) ? avatarUrl : (myMem?.avatar_url || null));
+
+      const { data: result, error: rpcErr } = await supabaseAdmin.rpc("war_attack", {
+        p_war_id: warId,
+        p_firebase_uid: uid,
+        p_display_name: finalName,
+        p_avatar_url: finalAvatar,
+        p_country_code: countryCode,
+        p_country_name: countryName,
+      });
+      if (rpcErr) return jsonRes(req, 400, { ok: false, error: rpcErr.message || "Serangan gagal diproses." });
       return jsonRes(req, 200, { ok: true, result });
     }
 

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="id">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=1280">
+	<title>Glory Verse - Arena Perang</title>
+	<meta name="description" content="Glory Verse - Arena Perang: pertempuran 24 jam antar negara, total damage, hitung mundur, peringkat prajurit, dan tabel medali.">
+	<meta name="copyright" content="Glory Verse">
+
+	<link rel="icon" type="image/png" sizes="512x512" href="/img/favicon.png">
+	<link rel="apple-touch-icon" href="/img/favicon.png">
+	<meta name="theme-color" content="#0b1e3a">
+
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400,700|Roboto:400,500,700">
+	<link rel="stylesheet" href="/dashboard.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+	<script src="/js/base.js"></script>
+
+	<style>
+		:root {
+			--foe-bg: rgba(11, 26, 22, 0.62);
+			--foe-bg-soft: rgba(11, 26, 22, 0.56);
+			--foe-gold: #e4be5b;
+			--foe-gold-border: rgba(228, 190, 91, 0.62);
+			--foe-gold-soft: rgba(228, 190, 91, 0.32);
+			--foe-text: #f8f5ec;
+			--foe-muted: #d6ceb6;
+		}
+		html, body {
+			min-width: 1280px !important;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-x: auto;
+			background: #0d161b;
+		}
+		body.foe-desktop .viewport,
+		body.foe-desktop .page,
+		body.foe-desktop .contents {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+			background: #f4f5f8;
+			box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
+		}
+		body.foe-desktop .container {
+			width: 1280px !important;
+			min-width: 1280px !important;
+			max-width: 1280px !important;
+			margin: 0 auto !important;
+			padding: 0 !important;
+		}
+		.foe-hero { position: relative; width: 1280px; min-width: 1280px; background: #10211d; overflow: visible; }
+		.wa-hero-card { position: relative; width: 1280px; overflow: hidden; background: #dbeafe; }
+		.wa-hero-stage { position: relative; width: 1280px; height: 430px; line-height: 0; overflow: hidden; }
+		.wa-hero-img { display: block; width: 1280px; height: 430px; object-fit: cover; object-position: center; user-select: none; -webkit-user-drag: none; }
+
+		.foe-hud-top { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 25; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+		body.foe-desktop .foe-hud-top .game-head {
+			pointer-events: auto;
+			background: var(--foe-bg) !important;
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important;
+			border-radius: 10px;
+			padding: 7px 14px !important;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 229, 148, 0.16);
+			color: var(--foe-text);
+		}
+		body.foe-desktop .foe-hud-top .game-head::before { display: none !important; }
+		body.foe-desktop .foe-hud-top .game-head > .container {
+			width: 100% !important; min-width: 0 !important; max-width: none !important;
+			display: flex !important; flex-direction: row !important; align-items: center !important;
+			justify-content: space-between !important; flex-wrap: nowrap !important; gap: 12px; padding: 0 !important;
+		}
+		body.foe-desktop .foe-hud-top .brand img { max-height: 36px; width: auto; }
+		body.foe-desktop .foe-hud-top .game-head .pull-right { float: none !important; flex-wrap: nowrap !important; gap: 10px !important; }
+		body.foe-desktop .foe-hud-top .game-head .label-light { background: rgba(255,255,255,0.14); border: 1px solid rgba(228,190,91,0.35); color: #fff6d9; }
+		body.foe-desktop .foe-hud-top .game-head .form-control { background: rgba(7,18,15,0.65); border: 1px solid rgba(228,190,91,0.45); color: #f8f5ec; padding: 5px 10px; font-size: 12px; height: 30px; border-radius: 6px; }
+		body.foe-desktop .foe-hud-top .topnav {
+			pointer-events: auto; position: static !important; background: var(--foe-bg-soft) !important;
+			backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 9px; box-shadow: 0 4px 16px rgba(0,0,0,0.34);
+		}
+		body.foe-desktop .foe-hud-top .topnav .container { width: 100% !important; min-width: 0 !important; max-width: none !important; padding: 0 8px !important; }
+		body.foe-desktop .foe-hud-top .topnav-nav { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 2px; }
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a {
+			color: #f8f5ec !important; padding: 8px 13px !important; font-size: 11.5px !important; font-weight: 700;
+			letter-spacing: 0.45px; border-bottom: 2px solid transparent; border-radius: 6px; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+		}
+		body.foe-desktop .foe-hud-top .topnav-nav > li > a:hover,
+		body.foe-desktop .foe-hud-top .topnav-nav > li.active > a { color: var(--foe-gold) !important; background: rgba(228,190,91,0.14) !important; border-bottom-color: var(--foe-gold) !important; }
+		body.foe-desktop .foe-hud-top .topnav li:hover > .dropdown-menu { display: block; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu { background: rgba(10,22,19,0.92); border: 1px solid var(--foe-gold-border); box-shadow: 0 10px 24px rgba(0,0,0,0.48); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a { color: #f3eedd; }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu li a:hover { background: rgba(228,190,91,0.18); color: var(--foe-gold); }
+		body.foe-desktop .foe-hud-top .topnav .dropdown-menu .divider { background: var(--foe-gold-soft); }
+
+		body.foe-desktop .foe-hero .leftbar {
+			position: absolute; top: 108px; left: 12px; width: 222px !important; z-index: 20; float: none !important; margin: 0 !important;
+			padding: 10px 10px !important; background: var(--foe-bg) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+			border: 1px solid var(--foe-gold-border) !important; border-radius: 10px !important;
+			box-shadow: 0 8px 24px rgba(0,0,0,0.44), inset 0 1px 0 rgba(255,229,148,0.14) !important;
+			color: var(--foe-text) !important; font-size: 11px; line-height: 1.35; max-height: 310px; overflow-y: auto;
+		}
+		body.foe-desktop .foe-hero .leftbar #player-username { color: var(--foe-gold) !important; font-size: 12.5px; }
+		body.foe-desktop .foe-hero .leftbar .small, body.foe-desktop .foe-hero .leftbar #player-location-text { color: var(--foe-muted) !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-energy-val { color: #86efac !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-health-val { color: #fca5a5 !important; }
+		body.foe-desktop .foe-hero .leftbar #stat-level-val { color: #7dd3fc !important; }
+		body.foe-desktop .foe-hero .leftbar .progress { background: rgba(255,255,255,0.16); border-color: rgba(228,190,91,0.35); margin-bottom: 6px; height: 5px; }
+		body.foe-desktop .foe-hero .leftbar .well { margin: 7px 0 !important; padding: 6px 8px !important; background: rgba(6,15,13,0.52) !important; border: 1px solid rgba(228,190,91,0.3) !important; color: #f8f5ec; }
+		body.foe-desktop .foe-hero .leftbar .list-group { margin: 6px 0 0 !important; background: transparent !important; border: 0 !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item { padding: 4px 6px !important; background: transparent !important; border-color: rgba(228,190,91,0.2) !important; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item a { color: #f3eedd !important; font-size: 11px; text-decoration: none; }
+		body.foe-desktop .foe-hero .leftbar .list-group-item a:hover { color: var(--foe-gold) !important; }
+
+		/* WAR ARENA CONTENT BELOW BANNER */
+		.wa-below { width: 1280px; padding: 20px 24px 36px; box-sizing: border-box; background: #f4f5f8; font-family: 'Roboto', sans-serif; color: #1e293b; }
+		.wa-card { background: #ffffff; border: 1px solid #d7dfe9; border-radius: 10px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); margin-bottom: 18px; }
+		.wa-feedback { display: none; padding: 11px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 500; border: 1px solid transparent; }
+		.wa-feedback.is-ok { display: block; background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+		.wa-feedback.is-err { display: block; background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+		.wa-feedback.is-warn { display: block; background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+
+		.wa-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
+		.wa-title { margin: 0 0 6px; font-family: 'Roboto Slab', serif; font-size: 24px; color: #0f172a; line-height: 1.25; }
+		.wa-subtitle { margin: 0; font-size: 13px; color: #475569; }
+		.wa-countdown-box { background: #0f172a; color: #f8fafc; border-radius: 10px; padding: 10px 18px; text-align: center; min-width: 190px; border: 1px solid #cbd5e1; }
+		.wa-countdown-lbl { font-size: 10.5px; letter-spacing: 0.7px; text-transform: uppercase; color: #e4be5b; font-weight: 700; }
+		.wa-countdown-val { font-family: 'Roboto Slab', serif; font-size: 26px; font-weight: 700; margin-top: 2px; color: #ffffff; letter-spacing: 1px; }
+
+		.wa-status-badge { display: inline-block; padding: 3px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-left: 8px; vertical-align: middle; }
+		.wa-status-active { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+		.wa-status-won { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+		.wa-status-lost { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+		.wa-status-draw { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+		.wa-vs-scores { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 10px; }
+		.wa-side-stat { flex: 1; }
+		.wa-side-stat.right { text-align: right; }
+		.wa-side-country { font-size: 15px; font-weight: 700; color: #0f172a; display: inline-flex; align-items: center; gap: 8px; }
+		.wa-side-dmg { font-family: 'Roboto Slab', serif; font-size: 26px; font-weight: 700; margin-top: 3px; }
+		.wa-side-dmg.atk { color: #b91c1c; }
+		.wa-side-dmg.def { color: #1d4ed8; }
+		.wa-side-pct { font-size: 12.5px; font-weight: 700; color: #475569; }
+		.wa-flag { width: 24px; height: 16px; border-radius: 2px; object-fit: cover; border: 1px solid #cbd5e1; vertical-align: middle; }
+		.wa-flag-sm { width: 18px; height: 12px; border-radius: 2px; object-fit: cover; border: 1px solid #cbd5e1; vertical-align: middle; margin-right: 5px; }
+
+		.wa-bar-track { width: 100%; height: 24px; border-radius: 8px; overflow: hidden; display: flex; background: #e2e8f0; border: 1px solid #cbd5e1; }
+		.wa-bar-atk { height: 100%; background: linear-gradient(90deg, #991b1b, #dc2626); transition: width 0.35s ease; }
+		.wa-bar-def { height: 100%; background: linear-gradient(90deg, #2563eb, #1e40af); transition: width 0.35s ease; }
+		.wa-bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: #64748b; margin-top: 6px; }
+
+		.wa-attack-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px 20px; margin-top: 16px; }
+		.wa-dmg-preview { flex: 1; }
+		.wa-dmg-big { font-family: 'Roboto Slab', serif; font-size: 22px; font-weight: 700; color: #0f172a; }
+		.wa-breakdown-toggle { background: none; border: 0; padding: 0; color: #1d4ed8; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; margin-top: 4px; }
+		.wa-breakdown-box { display: none; margin-top: 12px; padding: 12px 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; color: #334155; }
+		.wa-breakdown-box.is-open { display: block; }
+		.wa-bd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin-top: 8px; }
+		.wa-bd-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 10px; }
+		.wa-bd-item b { display: block; color: #0f172a; font-size: 13px; margin-top: 2px; }
+
+		.wa-btn-attack {
+			display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+			padding: 15px 34px; border-radius: 8px; border: 1px solid #991b1b;
+			background: linear-gradient(180deg, #dc2626, #b91c1c); color: #ffffff;
+			font-family: 'Roboto Slab', serif; font-size: 18px; font-weight: 700;
+			cursor: pointer; box-shadow: 0 4px 12px rgba(185,28,28,0.28); white-space: nowrap;
+		}
+		.wa-btn-attack:hover:not(:disabled) { filter: brightness(1.06); }
+		.wa-btn-attack:disabled { opacity: 0.55; cursor: not-allowed; }
+		.wa-btn-sec { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
+
+		.wa-finished-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 16px 20px; margin-top: 16px; }
+		.wa-finished-box.is-def { background: #eff6ff; border-color: #93c5fd; }
+		.wa-finished-box.is-draw { background: #f8fafc; border-color: #cbd5e1; }
+		.wa-finished-title { font-family: 'Roboto Slab', serif; font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
+
+		.wa-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+		.wa-col-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; }
+		.wa-col-head h3 { margin: 0; font-family: 'Roboto Slab', serif; font-size: 16px; }
+		.wa-col-head.atk { border-bottom-color: #dc2626; }
+		.wa-col-head.def { border-bottom-color: #2563eb; }
+
+		.wa-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+		.wa-table th { text-align: left; background: #f8fafc; border-bottom: 2px solid #dbe2ea; padding: 8px 9px; font-size: 11px; text-transform: uppercase; color: #475569; }
+		.wa-table td { border-bottom: 1px solid #eef2f6; padding: 8px 9px; vertical-align: middle; }
+		.wa-table td.right, .wa-table th.right { text-align: right; }
+		.wa-player-cell { display: flex; align-items: center; gap: 8px; }
+		.wa-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0; }
+		.wa-empty { padding: 24px 16px; text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; color: #64748b; font-size: 12.5px; }
+
+		body.foe-desktop .footer { width: 1280px; min-width: 1280px; margin-top: 0 !important; padding: 20px 18px; }
+	</style>
+</head>
+<body class="foe-desktop">
+<div class="viewport">
+<div class="page">
+<div class="contents">
+	<div class="foe-hero">
+		<div class="wa-hero-card">
+			<div class="wa-hero-stage">
+				<img class="wa-hero-img" src="/assets/war-arena-banner.jpg" alt="Arena Perang Glory Verse">
+			</div>
+		</div>
+
+		<!-- FLOATING HUD TOPBAR & MENU -->
+		<div class="foe-hud-top">
+			<div class="game-head">
+				<div class="container">
+					<div class="brand">
+						<a href="/dashboard.html"><img alt="Glory Verse" src="/img/logo-site.png" onerror="this.src='/koa/bendera.png'"></a>
+					</div>
+					<div class="pull-right" style="display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;">
+						<div style="text-align: right;">
+							<span class="label label-light" title="Waktu Resmi Server (UTC)"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i><b id="server_time">--:--:--</b></span>
+							<div style="height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; margin-top: 3px;">
+								<div style="height: 100%; width: 50%; border-radius: 2px; background: #e4be5b;"></div>
+							</div>
+						</div>
+						<div style="min-width: 200px;">
+							<form method="get" action="/leaderboard.html" onsubmit="event.preventDefault(); window.location.href='/leaderboard.html';">
+								<input type="text" class="form-control" placeholder="Cari Lowongan / Pemain..." style="width: 200px;">
+							</form>
+						</div>
+						<div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+							<span class="label label-success" id="player-income-badge">Income (0)</span>
+							<span class="label label-warning" id="player-alerts-badge">Alerts (0)</span>
+							<span class="label label-light" id="player-messages-badge">Messages (0)</span>
+							<div id="header-auth-container" style="display: inline-block;">
+								<a href="/authys.html" class="btn btn-warning-bvl btn-sm"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<nav class="topnav">
+				<div class="topnav-inner">
+					<div class="container">
+						<ul class="nav topnav-nav">
+							<li><a href="/dashboard.html"><i class="fa-solid fa-house" style="margin-right: 4px;"></i> Home</a></li>
+							<li><a>Activities <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/workplaces.html"><i class="fa-solid fa-briefcase"></i>&nbsp;&nbsp;Work</a></li>
+									<li class="divider"></li>
+									<li><a href="/wars.html"><i class="fa-solid fa-crosshairs"></i>&nbsp;&nbsp;War Activity</a></li>
+									<li><a href="/activity_work.html"><i class="fa-solid fa-hammer"></i>&nbsp;&nbsp;Activity Work</a></li>
+								</ul>
+							</li>
+							<li><a>Markets <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/pasar-region.html"><i class="fa-solid fa-landmark"></i>&nbsp;&nbsp;Pasar Region</a></li>
+									<li><a href="/marketplace.html"><i class="fa-solid fa-store"></i>&nbsp;&nbsp;Local Goods Market</a></li>
+									<li><a href="/financial.html"><i class="fa-solid fa-chart-line"></i>&nbsp;&nbsp;Financial Market</a></li>
+									<li class="divider"></li>
+									<li><a href="/topup.html"><i class="fa-solid fa-coins yellow"></i>&nbsp;&nbsp;Top Up Gold</a></li>
+								</ul>
+							</li>
+							<li><a>Rankings <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/leaderboard.html"><i class="fa-solid fa-trophy yellow"></i>&nbsp;&nbsp;Leaderboard</a></li>
+									<li><a href="/rankings_country.html"><i class="fa-solid fa-flag"></i>&nbsp;&nbsp;Countries by Citizenship</a></li>
+									<li><a href="/rankings_gold.html"><i class="fa-solid fa-coins"></i>&nbsp;&nbsp;Gold Ranking</a></li>
+								</ul>
+							</li>
+							<li><a>Community <span class="caret"></span></a>
+								<ul class="dropdown-menu">
+									<li><a href="/forum.html"><i class="fa-solid fa-comments"></i>&nbsp;&nbsp;Forums</a></li>
+									<li><a href="/alliances.html"><i class="fa-solid fa-handshake"></i>&nbsp;&nbsp;Alliances</a></li>
+									<li><a href="/documentation.html"><i class="fa-solid fa-book"></i>&nbsp;&nbsp;Documentation</a></li>
+								</ul>
+							</li>
+							<li class="active"><a href="/organizations.html"><i class="fa-solid fa-users" style="margin-right: 4px;"></i> Organizations</a></li>
+							<li><a href="/inventory.html"><i class="fa-solid fa-box-open" style="margin-right: 4px;"></i> Inventory</a></li>
+							<li><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 4px;"></i> Dashboard</a></li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</div>
+
+		<!-- FLOATING LEFT SIDEBAR -->
+		<div class="leftbar">
+			<div style="position: relative; padding-left: 56px; min-height: 48px; margin-bottom: 8px;">
+				<div style="position: absolute; left: 0; top: 0;">
+					<img id="player-avatar" title="Avatar Pemain" width="46" height="46" class="img-circle"
+					     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23f1f3f6'/><circle cx='34' cy='25' r='12' fill='%239aa0ac'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%239aa0ac'/></svg>"
+					     style="border: 2px solid #e4be5b; object-fit: cover;">
+				</div>
+				<div style="padding-top: 2px;">
+					<b style="font-size: 12.5px;"><a href="/my_profile.html" id="player-username">Tamu (Belum Login)</a></b><br>
+					<span class="small" id="player-location-text">
+						<i class="fa-solid fa-location-dot" style="color: #e4be5b; margin-right: 3px;"></i>
+						<span id="player-country">Indonesia</span> &bull; <span id="player-region">Jakarta</span>
+					</span>
+				</div>
+			</div>
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Energy:</b></span>
+				<span id="stat-energy-val" style="font-weight: 700;">...</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-energy-bar" class="progress-bar progress-bar-success" style="width: 0%;"></div></div>
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>Health:</b></span>
+				<span id="stat-health-val" style="font-weight: 700;">100%</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-health-bar" class="progress-bar progress-bar-danger" style="width: 100%;"></div></div>
+			<div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px;">
+				<span><b>XP Level:</b></span>
+				<span id="stat-level-val" style="font-weight: 700;">Level 1 (0 XP)</span>
+			</div>
+			<div class="progress progress-xs"><div id="stat-xp-bar" class="progress-bar progress-bar-info" style="width: 0%;"></div></div>
+			<div class="text-center" style="margin: 6px 0;">
+				<span class="label label-info" id="work-shift-status" style="font-size: 10px; padding: 3px 8px;">Memuat Shift...</span>
+			</div>
+			<div class="well well-sm">
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-v yellow" style="margin-right: 4px;"></i> sVCT:</span>
+					<b><span id="stat-svct">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-euro-sign" style="color: #7dd3fc; margin-right: 4px;"></i> Euro:</span>
+					<b><span id="stat-euro">0.00</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(228,190,91,0.25);">
+					<span><i class="fa-solid fa-coins yellow" style="margin-right: 4px;"></i> Gold:</span>
+					<b><span id="stat-gold">...</span></b>
+				</div>
+				<div style="display: flex; justify-content: space-between;">
+					<span><i class="fa-solid fa-money-bill-wave" style="color: #86efac; margin-right: 4px;"></i> Uang Lokal:</span>
+					<b><span id="stat-currency">0.00</span></b>
+				</div>
+			</div>
+			<ul class="list-group">
+				<li class="list-group-item"><a href="/organizations.html"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Kembali ke Organisasi</a></li>
+				<li class="list-group-item"><a href="/pasar-region.html"><i class="fa-solid fa-landmark" style="margin-right: 6px;"></i> Pasar Region</a></li>
+				<li class="list-group-item"><a href="/workplaces.html"><i class="fa-solid fa-briefcase" style="margin-right: 6px;"></i> Lowongan Tempat Kerja</a></li>
+				<li class="list-group-item"><a href="/dashboard.html"><i class="fa-solid fa-gauge-high" style="margin-right: 6px;"></i> Dashboard</a></li>
+			</ul>
+			<div id="auth-prompt-sidebar"></div>
+		</div>
+	</div>
+
+	<!-- MAIN ARENA CONTENT BELOW BANNER -->
+	<div class="wa-below">
+		<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+			<a href="/organizations.html" class="wa-btn-sec"><i class="fa-solid fa-arrow-left"></i> Kembali ke Halaman Organisasi</a>
+			<button type="button" class="wa-btn-sec" id="wa-btn-refresh"><i class="fa-solid fa-rotate"></i> Perbarui Data Arena</button>
+		</div>
+
+		<div id="wa-feedback-box" class="wa-feedback" role="alert"></div>
+
+		<!-- TOP ARENA SCOREBOARD CARD -->
+		<div class="wa-card" id="wa-main-card">
+			<div class="wa-header-row">
+				<div>
+					<h1 class="wa-title" id="wa-title">Memuat Arena Perang...</h1>
+					<p class="wa-subtitle" id="wa-subtitle">Mengambil data pertempuran dari server.</p>
+				</div>
+				<div class="wa-countdown-box">
+					<div class="wa-countdown-lbl" id="wa-timer-label">SISA WAKTU PERANG</div>
+					<div class="wa-countdown-val" id="wa-countdown">--:--:--</div>
+				</div>
+			</div>
+
+			<div class="wa-vs-scores">
+				<div class="wa-side-stat">
+					<div class="wa-side-country" id="wa-atk-country-label">Penyerang</div>
+					<div class="wa-side-dmg atk" id="wa-atk-damage">0 DMG</div>
+					<div class="wa-side-pct" id="wa-atk-pct">50.0%</div>
+				</div>
+				<div style="font-family: 'Roboto Slab', serif; font-weight: 700; color: #64748b; padding-bottom: 14px;">VS</div>
+				<div class="wa-side-stat right">
+					<div class="wa-side-country" id="wa-def-country-label">Bertahan</div>
+					<div class="wa-side-dmg def" id="wa-def-damage">0 DMG</div>
+					<div class="wa-side-pct" id="wa-def-pct">50.0%</div>
+				</div>
+			</div>
+
+			<div class="wa-bar-track">
+				<div class="wa-bar-atk" id="wa-bar-atk" style="width: 50%;"></div>
+				<div class="wa-bar-def" id="wa-bar-def" style="width: 50%;"></div>
+			</div>
+			<div class="wa-bar-meta">
+				<span id="wa-atk-meta">0 prajurit penyerang</span>
+				<span id="wa-fake-threshold">Batas Fake War: 450,000 DMG penyerang</span>
+				<span id="wa-def-meta">0 prajurit bertahan</span>
+			</div>
+
+			<!-- ATTACK ACTION PANEL (shown while active) -->
+			<div id="wa-attack-panel" class="wa-attack-panel" style="display: none;">
+				<div class="wa-dmg-preview">
+					<div style="font-size: 11.5px; text-transform: uppercase; font-weight: 700; color: #475569;">Perkiraan Effective Damage / Hit Anda</div>
+					<div class="wa-dmg-big" id="wa-effective-dmg-range">-</div>
+					<div style="font-size: 12px; color: #475569; margin-top: 2px;" id="wa-player-side-note">Login untuk mengetahui kubu dan damage Anda.</div>
+					<button type="button" class="wa-breakdown-toggle" id="wa-btn-breakdown">Lihat rincian rumus damage</button>
+				</div>
+				<div>
+					<button type="button" class="wa-btn-attack" id="wa-btn-attack">
+						<i class="fa-solid fa-fire"></i> Attack (-5 Energy)
+					</button>
+				</div>
+			</div>
+
+			<div id="wa-breakdown-box" class="wa-breakdown-box">
+				<div style="font-weight: 700; color: #0f172a;">Rincian Rumus Effective Damage (dihitung ulang di server)</div>
+				<div style="font-size: 12px; color: #475569; margin-top: 3px;">
+					EffectiveDamage = WeaponDamage &times; (Energy / 100) &times; OrgBonus &times; MilitaryBonus
+				</div>
+				<div class="wa-bd-grid" id="wa-bd-grid"></div>
+			</div>
+
+			<!-- FINISHED STATE BANNER (shown when settled) -->
+			<div id="wa-finished-box" class="wa-finished-box" style="display: none;">
+				<div class="wa-finished-title" id="wa-finished-title">Perang Selesai</div>
+				<div id="wa-finished-details" style="font-size: 13px; color: #1e293b;"></div>
+			</div>
+		</div>
+
+		<!-- LEADERBOARDS: ATTACKERS vs DEFENDERS -->
+		<div class="wa-grid-2" style="margin-bottom: 18px;">
+			<div class="wa-card" style="margin-bottom: 0;">
+				<div class="wa-col-head atk">
+					<h3 style="color: #991b1b;"><i class="fa-solid fa-crosshairs"></i> Attackers (<span id="wa-atk-count">0</span>)</h3>
+					<span style="font-size: 12px; font-weight: 700; color: #991b1b;" id="wa-atk-sum-lbl">0 DMG</span>
+				</div>
+				<div id="wa-atk-table-wrap"></div>
+			</div>
+			<div class="wa-card" style="margin-bottom: 0;">
+				<div class="wa-col-head def">
+					<h3 style="color: #1e40af;"><i class="fa-solid fa-shield-halved"></i> Defenders (<span id="wa-def-count">0</span>)</h3>
+					<span style="font-size: 12px; font-weight: 700; color: #1e40af;" id="wa-def-sum-lbl">0 DMG</span>
+				</div>
+				<div id="wa-def-table-wrap"></div>
+			</div>
+		</div>
+
+		<!-- MEDAL TABLE BELOW ARENA -->
+		<div class="wa-card">
+			<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+				<h2 style="margin: 0; font-family: 'Roboto Slab', serif; font-size: 18px; color: #0f172a;">
+					<i class="fa-solid fa-medal" style="color: #b45309;"></i> Tabel Medali &amp; Gold Rank
+				</h2>
+				<div style="font-size: 12.5px; font-weight: 700; color: #78350f; background: #fffbeb; border: 1px solid #fcd34d; padding: 5px 12px; border-radius: 6px;">
+					Saldo War Fund Saat Ini: <span id="wa-war-fund-val">0.00 Gold</span>
+				</div>
+			</div>
+			<p style="margin: 0 0 12px; font-size: 12.5px; color: #475569;">
+				Dibayarkan otomatis dari War Fund saat durasi 24 jam berakhir. Gold organisasi = <b>Gold &divide; 6</b> dan hanya masuk ke organisasi pembuka perang bila pemain adalah anggotanya (jika bukan anggota, gold organisasi hangus).
+			</p>
+			<table class="wa-table">
+				<thead>
+					<tr>
+						<th>Medali</th>
+						<th class="right">Target Total Damage</th>
+						<th class="right">Gold Rank (Pemain)</th>
+						<th class="right">Gold Organisasi (Gold &divide; 6)</th>
+					</tr>
+				</thead>
+				<tbody id="wa-medal-tbody"></tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="footer">
+		<div class="container">
+			<div class="copyright">
+				Copyright &copy; 2026 Glory Verse. Seluruh hak cipta dilindungi.<br>
+				<a href="/privacy_policy.html">Kebijakan Privasi</a> | <a href="/tos.html">Syarat &amp; Ketentuan</a>
+			</div>
+		</div>
+	</div>
+</div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+import { syncSidebarPlayerState, renderSidebarGuestState, extractBootstrapInitial } from "/js/player-state.js";
+import {
+  MEDAL_TIERS,
+  formatUtcDateTime,
+  formatCountdown,
+  formatWarStatusLabel,
+  fetchPublicWarState,
+  fetchWarState,
+  attackInWar,
+} from "/js/war-arena.js?v=2026-12-30-war-2";
+
+const firebaseConfig = {
+	projectId: "gen-lang-client-0514427323",
+	appId: "1:16121083015:web:3d017df91f8ec727fcf422",
+	apiKey: "AIzaSyAt3OUy0y-K_oNC2KDtIBcXPSujqubxzIc",
+	authDomain: "gen-lang-client-0514427323.firebaseapp.com",
+	firestoreDatabaseId: "ai-studio-gloryverse-0730533f-7a64-4d8a-ae24-862b182ccd86",
+	storageBucket: "gen-lang-client-0514427323.firebasestorage.app",
+	messagingSenderId: "16121083015",
+	measurementId: "",
+	oAuthClientId: "16121083015-8cap9l3knpnie8g4hfnapn4qh970sjt4.apps.googleusercontent.com",
+	recaptchaSiteKey: ""
+};
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const auth = getAuth(app);
+
+const DEFAULT_AVATAR =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'><rect width='68' height='68' fill='%23e2e8f0'/><circle cx='34' cy='25' r='12' fill='%2394a3b8'/><path d='M10 62c0-14 11-20 24-20s24 6 24 20z' fill='%2394a3b8'/></svg>";
+
+const el = (id) => document.getElementById(id);
+const setTxt = (id, v) => { const n = el(id); if (n) n.textContent = v; };
+const flagUrl = (cc) => {
+  const c = String(cc || "id").trim().toLowerCase().slice(0, 2);
+  return "https://flagcdn.com/w40/" + (/^[a-z]{2}$/.test(c) ? c : "id") + ".png";
+};
+const safeAvatar = (url) => {
+  const raw = String(url || "").trim();
+  return /^https?:\/\//i.test(raw) ? raw : DEFAULT_AVATAR;
+};
+const fmtInt = (n) => Math.round(Number(n || 0)).toLocaleString("en-US");
+
+const params = new URLSearchParams(window.location.search);
+const warId = (params.get("id") || "").trim();
+
+const state = {
+  user: null,
+  profile: { displayName: "Player", avatarUrl: "", countryCode: "ID", countryName: "Indonesia", regionName: "Jakarta" },
+  warData: null,
+  attacking: false,
+  autoSettleTried: false,
+};
+
+function showFeedback(msg, kind = "ok") {
+  const box = el("wa-feedback-box");
+  if (!box) return;
+  if (!msg) {
+    box.textContent = "";
+    box.className = "wa-feedback";
+    return;
+  }
+  box.textContent = msg;
+  box.className = "wa-feedback " + (kind === "err" ? "is-err" : kind === "warn" ? "is-warn" : "is-ok");
+}
+
+function renderMedalTable() {
+  const tb = el("wa-medal-tbody");
+  tb.textContent = "";
+  MEDAL_TIERS.forEach((m) => {
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td");
+    const b = document.createElement("b");
+    b.textContent = m.tier;
+    td1.appendChild(b);
+    const td2 = document.createElement("td");
+    td2.className = "right";
+    td2.textContent = fmtInt(m.damage) + " DMG";
+    const td3 = document.createElement("td");
+    td3.className = "right";
+    td3.textContent = m.gold.toFixed(2) + " Gold";
+    const td4 = document.createElement("td");
+    td4.className = "right";
+    td4.style.color = "#92400e";
+    td4.textContent = m.orgGold.toFixed(2) + " Gold";
+    tr.append(td1, td2, td3, td4);
+    tb.appendChild(tr);
+  });
+}
+
+function renderCountryLabel(container, code, name) {
+  container.textContent = "";
+  const fl = document.createElement("img");
+  fl.className = "wa-flag";
+  fl.src = flagUrl(code);
+  fl.alt = name || code || "";
+  container.append(fl, document.createTextNode(name || code || "-"));
+}
+
+function renderParticipantTable(containerId, list, sideTotal, isFinished) {
+  const wrap = el(containerId);
+  wrap.textContent = "";
+  if (!list.length) {
+    const emp = document.createElement("div");
+    emp.className = "wa-empty";
+    emp.textContent = "Belum ada prajurit yang menghasilkan damage di kubu ini.";
+    wrap.appendChild(emp);
+    return;
+  }
+  const tbl = document.createElement("table");
+  tbl.className = "wa-table";
+  const thd = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["Prajurit", "Total DMG", "Kontribusi", ...(isFinished ? ["Medali / Gold"] : [])].forEach((t, idx) => {
+    const th = document.createElement("th");
+    th.textContent = t;
+    if (idx >= 1) th.className = "right";
+    hr.appendChild(th);
+  });
+  thd.appendChild(hr);
+  const tb = document.createElement("tbody");
+
+  list.forEach((p) => {
+    const tr = document.createElement("tr");
+    const tdP = document.createElement("td");
+    const cell = document.createElement("div");
+    cell.className = "wa-player-cell";
+    const av = document.createElement("img");
+    av.className = "wa-avatar";
+    av.src = safeAvatar(p.avatar_url);
+    av.alt = p.display_name || "Prajurit";
+    av.referrerPolicy = "no-referrer";
+    const info = document.createElement("div");
+    const fl = document.createElement("img");
+    fl.className = "wa-flag-sm";
+    fl.src = flagUrl(p.country_code);
+    fl.alt = p.country_code || "";
+    const nm = document.createElement("b");
+    nm.textContent = p.display_name || "Player";
+    const sub = document.createElement("div");
+    sub.style.fontSize = "10.5px";
+    sub.style.color = "#64748b";
+    sub.textContent = (p.hits || 0) + " hit" + (p.org_name ? " • " + p.org_name : "");
+    info.append(fl, nm, sub);
+    cell.append(av, info);
+    tdP.appendChild(cell);
+
+    const dmg = Number(p.total_damage || 0);
+    const pct = sideTotal > 0 ? (dmg / sideTotal) * 100 : 0;
+    const tdD = document.createElement("td");
+    tdD.className = "right";
+    const dbld = document.createElement("b");
+    dbld.textContent = fmtInt(dmg);
+    tdD.appendChild(dbld);
+
+    const tdPct = document.createElement("td");
+    tdPct.className = "right";
+    tdPct.textContent = pct.toFixed(1) + "%";
+
+    tr.append(tdP, tdD, tdPct);
+
+    if (isFinished) {
+      const tdM = document.createElement("td");
+      tdM.className = "right";
+      tdM.style.fontSize = "11px";
+      if (p.medal_highest) {
+        const mb = document.createElement("b");
+        mb.textContent = p.medal_highest;
+        const gb = document.createElement("div");
+        gb.style.color = "#92400e";
+        gb.textContent =
+          Number(p.gold_paid || 0).toFixed(2) + " G" +
+          (Number(p.org_gold_reward || 0) > 0 ? " (Org +" + Number(p.org_gold_reward).toFixed(2) + " G)" : "");
+        tdM.append(mb, gb);
+      } else {
+        tdM.textContent = "-";
+      }
+      tr.appendChild(tdM);
+    }
+    tb.appendChild(tr);
+  });
+
+  tbl.append(thd, tb);
+  wrap.appendChild(tbl);
+}
+
+function renderBreakdown(preview) {
+  const grid = el("wa-bd-grid");
+  grid.textContent = "";
+  const items = preview
+    ? [
+        { k: "Energy", v: `${Number(preview.energy || 0).toFixed(2)}% (faktor ${(Number(preview.energy || 0) / 100).toFixed(2)}x, -${preview.energy_cost} / hit)` },
+        { k: "WeaponDamage", v: `${preview.weapon_min} - ${preview.weapon_max} DMG (${preview.weapon_name})` },
+        { k: "OrgBonus", v: `${Number(preview.org_bonus || 1).toFixed(2)}x (${preview.org_type === "war_damage" ? "War Damage +5%" : "Tanpa boost perang"})` },
+        { k: "MilitaryBonus", v: `${Number(preview.military_bonus || 1).toFixed(2)}x (${preview.military_rank} +${preview.military_bonus_pct || 0}%)` },
+        { k: "Native / Clothes / Bunker", v: "1.00x (belum terhubung ke inventaris)" },
+        { k: "War Handicap", v: "1.00x (belum diaktifkan)" },
+      ]
+    : [{ k: "Status", v: "Login untuk melihat rincian modifier pribadi Anda." }];
+  items.forEach((it) => {
+    const box = document.createElement("div");
+    box.className = "wa-bd-item";
+    const lbl = document.createElement("span");
+    lbl.style.fontSize = "11px";
+    lbl.style.color = "#64748b";
+    lbl.textContent = it.k;
+    const val = document.createElement("b");
+    val.textContent = it.v;
+    box.append(lbl, val);
+    grid.appendChild(box);
+  });
+}
+
+function renderArena() {
+  const data = state.warData;
+  if (!data || !data.war) return;
+  const w = data.war;
+  const parts = Array.isArray(data.participants) ? data.participants : [];
+  const isActive = w.status === "active";
+  const isFinished = !isActive;
+
+  // Title & badge
+  const titleEl = el("wa-title");
+  titleEl.textContent = `${w.attacker_country_name || w.attacker_country_code || "?"} vs ${w.defender_country_name || w.defender_country_code || "?"} for ${w.target_region_name || "Region"}`;
+  const badge = document.createElement("span");
+  badge.className = "wa-status-badge wa-status-" + (["active","won","lost","draw"].includes(w.status) ? w.status : "draw");
+  badge.textContent = formatWarStatusLabel(w.status);
+  titleEl.appendChild(badge);
+
+  setTxt(
+    "wa-subtitle",
+    `Dimulai oleh organisasi ${w.opener_org_name || "-"}${w.started_by_name ? " (" + w.started_by_name + ")" : ""} • Mulai: ${formatUtcDateTime(w.started_at)} • Berakhir: ${formatUtcDateTime(w.ends_at)}`,
+  );
+
+  renderCountryLabel(el("wa-atk-country-label"), w.attacker_country_code, w.attacker_country_name);
+  renderCountryLabel(el("wa-def-country-label"), w.defender_country_code, w.defender_country_name);
+
+  const atkDmg = Number(w.attacker_damage || 0);
+  const defDmg = Number(w.defender_damage || 0);
+  const total = atkDmg + defDmg;
+  const atkPct = total > 0 ? (atkDmg / total) * 100 : 50;
+  const defPct = total > 0 ? 100 - atkPct : 50;
+
+  setTxt("wa-atk-damage", fmtInt(atkDmg) + " DMG");
+  setTxt("wa-def-damage", fmtInt(defDmg) + " DMG");
+  setTxt("wa-atk-pct", atkPct.toFixed(1) + "%");
+  setTxt("wa-def-pct", defPct.toFixed(1) + "%");
+  el("wa-bar-atk").style.width = atkPct.toFixed(2) + "%";
+  el("wa-bar-def").style.width = defPct.toFixed(2) + "%";
+
+  const atkList = parts.filter((p) => p.side === "attacker").sort((a, b) => Number(b.total_damage) - Number(a.total_damage));
+  const defList = parts.filter((p) => p.side === "defender").sort((a, b) => Number(b.total_damage) - Number(a.total_damage));
+  setTxt("wa-atk-meta", `${atkList.length} prajurit penyerang`);
+  setTxt("wa-def-meta", `${defList.length} prajurit bertahan`);
+  setTxt("wa-atk-count", String(atkList.length));
+  setTxt("wa-def-count", String(defList.length));
+  setTxt("wa-atk-sum-lbl", fmtInt(atkDmg) + " DMG");
+  setTxt("wa-def-sum-lbl", fmtInt(defDmg) + " DMG");
+  setTxt("wa-war-fund-val", Number(data.war_fund_gold || 0).toFixed(2) + " Gold");
+
+  renderParticipantTable("wa-atk-table-wrap", atkList, atkDmg, isFinished);
+  renderParticipantTable("wa-def-table-wrap", defList, defDmg, isFinished);
+
+  // Timer
+  if (isActive) {
+    setTxt("wa-timer-label", "SISA WAKTU PERANG");
+    setTxt("wa-countdown", formatCountdown(w.ends_at));
+  } else {
+    setTxt("wa-timer-label", "STATUS PERANG");
+    setTxt("wa-countdown", formatWarStatusLabel(w.status));
+  }
+
+  // Attack panel vs Finished box
+  const atkPanel = el("wa-attack-panel");
+  const finBox = el("wa-finished-box");
+  if (isActive) {
+    atkPanel.style.display = "flex";
+    finBox.style.display = "none";
+    const prev = data.player_preview;
+    const btnAtk = el("wa-btn-attack");
+    if (prev) {
+      const eFac = Math.max(0, Math.min(100, Number(prev.energy || 0))) / 100;
+      const mult = eFac * Number(prev.org_bonus || 1) * Number(prev.military_bonus || 1);
+      const minEst = Math.max(1, Math.round(prev.weapon_min * mult));
+      const maxEst = Math.max(minEst, Math.round(prev.weapon_max * mult));
+      setTxt("wa-effective-dmg-range", `${fmtInt(minEst)} - ${fmtInt(maxEst)} DMG / hit`);
+      const cc = String(state.profile.countryCode || "").toUpperCase();
+      if (cc === String(w.attacker_country_code || "").toUpperCase()) {
+        setTxt("wa-player-side-note", `Anda bertempur di kubu ATTACKERS (${w.attacker_country_name}). Energy Anda: ${Number(prev.energy).toFixed(2)}%.`);
+        btnAtk.disabled = state.attacking || Number(prev.energy) < 5;
+      } else if (cc === String(w.defender_country_code || "").toUpperCase()) {
+        setTxt("wa-player-side-note", `Anda bertempur di kubu DEFENDERS (${w.defender_country_name}). Energy Anda: ${Number(prev.energy).toFixed(2)}%.`);
+        btnAtk.disabled = state.attacking || Number(prev.energy) < 5;
+      } else {
+        setTxt("wa-player-side-note", `Kewarganegaraan Anda (${state.profile.countryName}) bukan bagian dari kedua kubu perang ini.`);
+        btnAtk.disabled = true;
+      }
+      renderBreakdown(prev);
+    } else {
+      setTxt("wa-effective-dmg-range", "Login untuk melihat estimasi");
+      setTxt("wa-player-side-note", "Silakan login terlebih dahulu untuk ikut bertempur.");
+      btnAtk.disabled = true;
+      renderBreakdown(null);
+    }
+  } else {
+    atkPanel.style.display = "none";
+    finBox.style.display = "block";
+    finBox.className = "wa-finished-box" + (w.winner_side === "defender" ? " is-def" : w.winner_side === "draw" ? " is-draw" : "");
+    setTxt(
+      "wa-finished-title",
+      w.winner_side === "attacker"
+        ? `Pemenang: ${w.attacker_country_name} (ATTACKERS)`
+        : w.winner_side === "defender"
+          ? `Pemenang: ${w.defender_country_name} (DEFENDERS)`
+          : `Hasil: SERI — Region tetap dikuasai ${w.defender_country_name}`,
+    );
+    const det = el("wa-finished-details");
+    det.textContent = "";
+    const line1 = document.createElement("div");
+    line1.textContent = w.region_master_name
+      ? `Region Master baru untuk ${w.target_region_name}: ${w.region_master_name} (${w.winner_country_name}).`
+      : `Region ${w.target_region_name} tetap dikuasai oleh ${w.defender_country_name}.`;
+    det.appendChild(line1);
+    if (w.is_fake_war) {
+      const fw = document.createElement("div");
+      fw.style.color = "#991b1b";
+      fw.style.fontWeight = "700";
+      fw.style.marginTop = "4px";
+      fw.textContent = "Perang ini berstatus Fake War (total damage penyerang < 450,000).";
+      det.appendChild(fw);
+    }
+    const totalGoldPaid = parts.reduce((s, p) => s + Number(p.gold_paid || 0), 0);
+    const totalOrgGold = parts.reduce((s, p) => s + Number(p.org_gold_reward || 0), 0);
+    const line2 = document.createElement("div");
+    line2.style.marginTop = "4px";
+    line2.textContent = `Total Gold dibayarkan dari War Fund: ${totalGoldPaid.toFixed(2)} Gold • Total Gold masuk ke organisasi pembuka: ${totalOrgGold.toFixed(2)} Gold.`;
+    det.appendChild(line2);
+  }
+}
+
+async function loadWar() {
+  if (!warId) {
+    setTxt("wa-title", "Perang Tidak Dipilih");
+    setTxt("wa-subtitle", "Buka arena perang melalui tab Wars di halaman Organisasi.");
+    showFeedback("Parameter ?id perang tidak ditemukan di URL.", "warn");
+    return;
+  }
+  try {
+    const res = state.user ? await fetchWarState(state.user, warId) : await fetchPublicWarState(warId);
+    state.warData = res;
+    renderArena();
+  } catch (err) {
+    console.error("[WarArena] Gagal memuat data perang:", err);
+    try {
+      const fallback = await fetchPublicWarState(warId);
+      state.warData = fallback;
+      renderArena();
+    } catch (fbErr) {
+      console.error("[WarArena] Fallback gagal:", fbErr);
+      setTxt("wa-title", "Arena Tidak Tersedia");
+      showFeedback(err.message || "Gagal memuat data arena perang.", "err");
+    }
+  }
+}
+
+el("wa-btn-breakdown").addEventListener("click", () => {
+  el("wa-breakdown-box").classList.toggle("is-open");
+});
+
+el("wa-btn-refresh").addEventListener("click", loadWar);
+
+el("wa-btn-attack").addEventListener("click", async () => {
+  if (!state.user || !warId || state.attacking) return;
+  state.attacking = true;
+  const btn = el("wa-btn-attack");
+  btn.disabled = true;
+  try {
+    const res = await attackInWar(state.user, { warId, profile: state.profile });
+    showFeedback(
+      `Serangan berhasil! +${fmtInt(res.damage)} DMG untuk ${res.side === "attacker" ? "Attackers" : "Defenders"} (Senjata: ${res.weapon_roll}, Energy: ${Number(res.energy_before).toFixed(1)}% -> ${Number(res.energy_after).toFixed(1)}%, OrgBonus: ${Number(res.org_bonus).toFixed(2)}x, Rank: ${res.military_rank} ${Number(res.military_bonus).toFixed(2)}x).`,
+      "ok",
+    );
+    await Promise.all([loadWar(), syncSidebarPlayerState(state.user, { swallowError: true }).catch(() => {})]);
+  } catch (err) {
+    showFeedback(err.message || "Gagal melancarkan serangan.", "err");
+  } finally {
+    state.attacking = false;
+    renderArena();
+  }
+});
+
+// Jam server UTC & hitung mundur arena tiap detik
+function tick() {
+  setTxt("server_time", new Date().toISOString().slice(11, 19) + " UTC");
+  const w = state.warData?.war;
+  if (w && w.status === "active" && w.ends_at) {
+    setTxt("wa-countdown", formatCountdown(w.ends_at));
+    if (Date.parse(w.ends_at) <= Date.now() && !state.autoSettleTried) {
+      state.autoSettleTried = true;
+      loadWar();
+    }
+  }
+}
+tick();
+setInterval(tick, 1000);
+// Auto-refresh periodik tiap 10 detik tanpa reload halaman
+setInterval(() => { if (warId && !state.attacking) loadWar(); }, 10000);
+
+renderMedalTable();
+
+function renderLoggedInChrome(displayName) {
+  const ha = el("header-auth-container");
+  if (ha) {
+    ha.textContent = "";
+    const a = document.createElement("a");
+    a.href = "/my_profile.html";
+    a.className = "label label-info";
+    a.style.textDecoration = "none";
+    const ic = document.createElement("i");
+    ic.className = "fa-solid fa-user";
+    a.append(ic, document.createTextNode(" " + displayName));
+    const bo = document.createElement("button");
+    bo.type = "button";
+    bo.className = "btn btn-default btn-sm";
+    bo.style.padding = "2px 8px";
+    bo.style.marginLeft = "4px";
+    bo.title = "Keluar";
+    const oi = document.createElement("i");
+    oi.className = "fa-solid fa-right-from-bracket";
+    bo.appendChild(oi);
+    bo.addEventListener("click", () => signOut(auth));
+    ha.append(a, bo);
+  }
+  const ap = el("auth-prompt-sidebar");
+  if (ap) {
+    ap.textContent = "";
+    const box = document.createElement("div");
+    box.className = "alert alert-success alert-sm";
+    box.style.textAlign = "center";
+    box.style.margin = "0";
+    const ic = document.createElement("i");
+    ic.className = "fa-solid fa-circle-check";
+    const b = document.createElement("b");
+    b.textContent = displayName;
+    box.append(ic, document.createTextNode(" Masuk: "), b);
+    ap.appendChild(box);
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  state.user = user || null;
+  if (!user) {
+    renderSidebarGuestState();
+    await loadWar();
+    return;
+  }
+  state.profile.displayName = user.displayName || user.email || "Pemain";
+  state.profile.avatarUrl = user.photoURL || "";
+  setTxt("player-username", state.profile.displayName);
+  if (user.photoURL && el("player-avatar")) el("player-avatar").src = user.photoURL;
+  renderLoggedInChrome(state.profile.displayName);
+
+  let legacyInitial;
+  try {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (snap.exists()) {
+      const p = snap.data() || {};
+      legacyInitial = extractBootstrapInitial(p);
+      state.profile.displayName = p.username || p.name || state.profile.displayName;
+      state.profile.countryCode = String(p.citizenship_code || p.country_code || "ID").toUpperCase();
+      state.profile.countryName = p.citizenship_name || p.country_name || "Indonesia";
+      state.profile.regionName = p.region_name || p.region || "Jakarta";
+      setTxt("player-username", state.profile.displayName);
+      setTxt("player-country", state.profile.countryName);
+      setTxt("player-region", state.profile.regionName);
+      const health = Number(p.health !== undefined ? p.health : 100);
+      const level = Number(p.level || 1);
+      const xp = Number(p.xp || 0);
+      setTxt("stat-health-val", health + "%");
+      if (el("stat-health-bar")) el("stat-health-bar").style.width = Math.min(100, Math.max(0, health)) + "%";
+      setTxt("stat-level-val", `Level ${level} (${xp} XP)`);
+      if (el("stat-xp-bar")) el("stat-xp-bar").style.width = Math.min(100, xp % 100) + "%";
+      setTxt("stat-svct", Number(p.svct || 0).toFixed(3));
+      setTxt("stat-euro", Number(p.euro || 0).toFixed(2));
+      setTxt("stat-currency", Number(p.currency || 0).toFixed(2));
+      setTxt("player-income-badge", `Income (${p.income || 0})`);
+      setTxt("player-alerts-badge", `Alerts (${p.alerts || 0})`);
+      setTxt("player-messages-badge", `Messages (${p.messages || 0})`);
+      renderLoggedInChrome(state.profile.displayName);
+    }
+  } catch (err) {
+    console.warn("Gagal membaca profil Firestore:", err);
+  }
+  try { await syncSidebarPlayerState(user, { initial: legacyInitial, swallowError: true }); } catch {}
+  await loadWar();
+});
+</script>
+</body>
+</html>

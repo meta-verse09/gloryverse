@@ -131,10 +131,11 @@ export async function fetchPublicOrgSnapshot(firebaseUid) {
     .sort((a, b) => (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9));
 
   const encOrg = encodeURIComponent(orgId);
-  const [alerts, wars, rawRegions] = await Promise.all([
+  const [alerts, wars, rawRegions, transactions] = await Promise.all([
     fetchPublic(`organization_alerts?org_id=eq.${encOrg}&select=id,org_id,event_type,message,actor_name,target_name,created_at&order=created_at.desc&limit=60`).catch(() => []),
-    fetchPublic(`organization_wars?org_id=eq.${encOrg}&select=id,org_id,target_region_id,target_region_name,status,started_at,ended_at,created_at&order=created_at.desc`).catch(() => []),
+    fetchPublic(`organization_wars?org_id=eq.${encOrg}&select=id,org_id,opener_org_name,target_region_id,target_region_name,status,attacker_country_code,attacker_country_name,defender_country_code,defender_country_name,started_by_name,cost_gold,fake_war_count,started_at,ends_at,ended_at,attacker_damage,defender_damage,winner_side,winner_country_name,region_master_name,is_fake_war,settled_at,created_at&order=created_at.desc`).catch(() => []),
     fetchPublic(`organization_regions?org_id=eq.${encOrg}&select=region_id,org_id,conquered_at&order=conquered_at.desc`).catch(() => []),
+    fetchPublic(`organization_transactions?org_id=eq.${encOrg}&select=id,org_id,tx_type,war_id,player_name,medal_tier,amount_gold,note,created_at&order=created_at.desc&limit=60`).catch(() => []),
   ]);
 
   let regions = Array.isArray(rawRegions) ? rawRegions : [];
@@ -156,6 +157,7 @@ export async function fetchPublicOrgSnapshot(firebaseUid) {
     applicants: [],
     alerts: Array.isArray(alerts) ? alerts : [],
     wars: Array.isArray(wars) ? wars : [],
+    transactions: Array.isArray(transactions) ? transactions : [],
     regions,
     my_pending_applications: [],
     directory,
