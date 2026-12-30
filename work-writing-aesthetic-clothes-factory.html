@@ -1021,6 +1021,9 @@
 			border: 1px solid #86efac;
 			color: #166534;
 		}
+		body.foe-desktop .refresh-notice-bar {
+			display: none !important;
+		}
 	</style>
 </head>
 
@@ -1196,7 +1199,7 @@
 	</div>
 
 	<!-- REFRESH NOTICE BAR -->
-	<div class="refresh-notice-bar">
+	<div class="refresh-notice-bar" style="display:none !important;" aria-hidden="true">
 		<div>
 			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
 			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Clothes Factory lewat <code>js/supabase-clothes-factory.js</code>.</span>
@@ -1226,7 +1229,6 @@
 					<a href="/work-writing-aesthetic.html">Writing and Aesthetic</a>
 					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
 					<span class="current">Clothes Factory</span>
-					<span style="margin-left:auto; font-size:10px; color:#64748b;">build 2026-12-28-supabase-39</span>
 				</nav>
 
 				<!-- Title, Region Ruling Country & Skill Card -->
@@ -1655,9 +1657,10 @@ function fmt2(n) {
 
 function normalizeRegionName(region) {
 	const r = String(region || '').trim().toLowerCase();
-	if (r === 'capital' || r === 'reg_id_capital') return 'jakarta';
-	if (r === 'reg_id_bandung') return 'bandung';
-	return r;
+	if (!r) return '';
+	if (r === 'capital' || r === 'reg_id_capital' || r.startsWith('jakarta')) return 'jakarta';
+	if (r === 'reg_id_bandung' || r.startsWith('bandung')) return 'bandung';
+	return r.replace(/\s*\([^)]*\)\s*/g, '').trim();
 }
 
 // Mount static SVG icons
@@ -1788,7 +1791,7 @@ function buildCombinedBranches() {
 
 	// 1. Supabase Nusantara Bank Co. branch (if seeded for this region)
 	if (state.bankSupa && state.bankSupa.seeded) {
-		const regId = resolveClothesRegionId(state.regionName);
+		const regId = resolveClothesRegionId(targetRegionNorm || state.regionName);
 		const wp = (state.bankSupa.workplaces || []).find((w) => w.regionId === regId && w.active);
 		if (wp) {
 			const ownerCode = normalizeCountryCode(CF_SUPABASE_IDS.ownerCountryCode, CF_SUPABASE_IDS.ownerCountryName);
@@ -1811,7 +1814,7 @@ function buildCombinedBranches() {
 		}
 	}
 
-	// 2. Real Firestore companies with type matching "Bank" in this region
+	// 2. Real Firestore companies with type matching "Clothes Factory" in this region
 	(state.firestoreBranches || []).forEach((c) => {
 		const compRegionNorm = normalizeRegionName(c.region || c.region_name || '');
 		if (compRegionNorm && compRegionNorm !== targetRegionNorm) return;

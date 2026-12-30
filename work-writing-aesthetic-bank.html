@@ -956,6 +956,61 @@
 			margin-top: 0 !important;
 			padding: 20px 18px;
 		}
+		.cf-recipe-card {
+			background: #fafbfc;
+			border: 1px solid #d5dbe3;
+			border-radius: 8px;
+			padding: 12px 14px;
+		}
+		.cf-recipe-card h4 {
+			margin: 0 0 8px;
+			font-family: 'Roboto Slab', serif;
+			font-size: 13.5px;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 7px;
+		}
+		.cf-recipe-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 11.5px;
+		}
+		.cf-recipe-table th,
+		.cf-recipe-table td {
+			padding: 6px 8px;
+			border-bottom: 1px solid #e2e8f0;
+			text-align: left;
+			vertical-align: top;
+			color: #334155;
+		}
+		.cf-recipe-table th {
+			background: #f1f5f9;
+			color: #0f172a;
+			font-weight: 700;
+			font-size: 10.5px;
+			text-transform: uppercase;
+			letter-spacing: 0.25px;
+		}
+		.cf-recipe-table tr.is-primary td {
+			background: #fefce8;
+			color: #0f172a;
+		}
+		.cf-recipe-table tr:last-child td { border-bottom: none; }
+		.cf-primary-tag {
+			display: inline-block;
+			margin-left: 5px;
+			padding: 1px 6px;
+			font-size: 9.5px;
+			font-weight: 700;
+			border-radius: 4px;
+			background: #dcfce7;
+			border: 1px solid #86efac;
+			color: #166534;
+		}
+		body.foe-desktop .refresh-notice-bar {
+			display: none !important;
+		}
 	</style>
 </head>
 
@@ -1131,7 +1186,7 @@
 	</div>
 
 	<!-- REFRESH NOTICE BAR -->
-	<div class="refresh-notice-bar">
+	<div class="refresh-notice-bar" style="display:none !important;" aria-hidden="true">
 		<div>
 			<i class="fa-solid fa-cloud-arrow-down" style="color: #e4be5b; margin-right: 6px;"></i>
 			<span>Mode Arsitektur Data: <b>Pembaharuan Refresh (Page Load)</b> — Ekonomi dari Supabase (<code>js/player-state.js</code>), produksi Bank lewat <code>js/supabase-bank.js</code>.</span>
@@ -1161,7 +1216,6 @@
 					<a href="/work-writing-aesthetic.html">Writing and Aesthetic</a>
 					<span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
 					<span class="current">Bank</span>
-					<span style="margin-left:auto; font-size:10px; color:#64748b;">build 2026-12-28-supabase-38</span>
 				</nav>
 
 				<!-- Title, Region Ruling Country & Skill Card -->
@@ -1262,6 +1316,31 @@
 							</div>
 						</div>
 					</div>
+				</div>
+
+				<!-- Recipe Reference Table (documentation.html) -->
+				<div class="cf-recipe-card">
+					<h4><i class="fa-solid fa-building-columns" style="color:#b45309;"></i> Resep Produksi Bank — Receipts (<code>documentation.html</code>)</h4>
+					<table class="cf-recipe-table">
+						<thead>
+							<tr>
+								<th>Produk Output</th>
+								<th>Bahan Utama (Paper Mill &amp; Medal Shop)</th>
+								<th>Energi &amp; Air (Ref)</th>
+								<th>Jam Kerja / Lisensi</th>
+								<th>Fungsi</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr class="is-primary">
+								<td><b>Receipts</b> (Storage 100)<span class="cf-primary-tag">Aktif RPC</span></td>
+								<td><b>Paper 0.05, Ink 0.02</b></td>
+								<td>Electricity 0.1, Water 0.02</td>
+								<td>0.20 jam / 800 uses</td>
+								<td>Digunakan untuk transfer dan pinjaman uang.</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 
 				<!-- Bank Companies / Branches in Current Region -->
@@ -1513,9 +1592,10 @@ function fmt2(n) {
 
 function normalizeRegionName(region) {
 	const r = String(region || '').trim().toLowerCase();
-	if (r === 'capital' || r === 'reg_id_capital') return 'jakarta';
-	if (r === 'reg_id_bandung') return 'bandung';
-	return r;
+	if (!r) return '';
+	if (r === 'capital' || r === 'reg_id_capital' || r.startsWith('jakarta')) return 'jakarta';
+	if (r === 'reg_id_bandung' || r.startsWith('bandung')) return 'bandung';
+	return r.replace(/\s*\([^)]*\)\s*/g, '').trim();
 }
 
 // Mount static SVG icons
@@ -1644,7 +1724,7 @@ function buildCombinedBranches() {
 
 	// 1. Supabase Nusantara Bank Co. branch (if seeded for this region)
 	if (state.bankSupa && state.bankSupa.seeded) {
-		const regId = resolveBankRegionId(state.regionName);
+		const regId = resolveBankRegionId(targetRegionNorm || state.regionName);
 		const wp = (state.bankSupa.workplaces || []).find((w) => w.regionId === regId && w.active);
 		if (wp) {
 			const ownerCode = normalizeCountryCode(BANK_SUPABASE_IDS.ownerCountryCode, BANK_SUPABASE_IDS.ownerCountryName);
